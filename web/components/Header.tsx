@@ -81,11 +81,15 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-garis bg-dasar/85 text-tinta backdrop-blur-xl">
+    <header className="sticky top-0 z-30 bg-dasar/80 text-tinta backdrop-blur-xl">
       <Container className="flex h-16 items-center gap-3">
         <Logo />
-        <nav className="ml-4 hidden items-center gap-0.5 xl:flex">{nav.map((n) => link(n))}</nav>
-        <div className="ml-auto flex items-center gap-2">
+        {/* Garis rambut menembus header, seperti situs acuan: menyambungkan logo,
+            menu, dan tombol jadi satu baris horizontal, bukan tiga kelompok terpisah. */}
+        <span className="ml-5 hidden h-px flex-1 bg-garis xl:block" aria-hidden />
+        <nav className="hidden items-center gap-0.5 xl:flex">{nav.map((n) => link(n))}</nav>
+        <span className="mr-2 hidden h-px flex-1 bg-garis xl:block" aria-hidden />
+        <div className="ml-auto flex items-center gap-2 xl:ml-0">
           <div className="hidden sm:block">
             <FaucetButton />
           </div>
@@ -98,7 +102,7 @@ export function Header() {
           <LangToggle className="ml-1 sm:ml-4" />
         </div>
       </Container>
-      <div className="border-t border-garis/70 xl:hidden">
+      <div className="border-t border-garis xl:hidden">
         <Container className="flex items-center gap-2 py-2">
           <nav className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto">{nav.map((n) => link(n, true))}</nav>
           <div className="sm:hidden">

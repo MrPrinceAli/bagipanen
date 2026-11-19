@@ -212,7 +212,7 @@ export default function TransparencyPage() {
               </div>
             ) : (
               <>
-                <div className="hidden gap-4 border-b border-krem-200 py-3 text-xs font-semibold tracking-wide text-stone-500 uppercase md:grid md:grid-cols-[1.6fr_repeat(4,1fr)]">
+                <div className="label-atas hidden gap-4 rounded-[0.625rem] bg-daun-lembut px-3 py-2.5 text-daun-tua/75 md:grid md:grid-cols-[1.6fr_repeat(4,1fr)]">
                   <span>{tr("Proyek", "Project")}</span>
                   <span className="text-right">{tr("Didanai", "Funded")}</span>
                   <span className="text-right">{tr("Cair ke petani", "Released to farmer")}</span>

@@ -2,7 +2,6 @@
 
 import { getLang, tr, trTerm } from "@/lib/i18n";
 import {
-  ArrowDown,
   ArrowRight,
   BadgeCheck,
   Blocks,
@@ -93,88 +92,92 @@ export default function HomePage() {
 
   return (
     <>
-      {/* ------------------------------------------------------------ Hero */}
-      <section className="relative isolate flex min-h-[calc(100svh-7rem)] flex-col overflow-hidden bg-dasar text-tinta lg:min-h-[calc(100svh-4rem)]">
-        {/* Foto tidak dipotong kotak: tepinya dilarutkan kabut sampai lebur ke warna latar. */}
-        <div className="hero-zoom lebur-kabut absolute inset-0 -z-20">
-          <Image
-            src={heroImage}
-            alt=""
-            fill
-            sizes="100vw"
-            placeholder="blur"
-            loading="eager"
-            fetchPriority="high"
-            className="object-cover object-center opacity-30"
-          />
-        </div>
-        <div className="absolute inset-0 -z-10 bg-linear-to-b from-dasar/75 via-dasar/55 to-dasar" aria-hidden />
+      {/* ------------------------------------------------------------ Hero
+          Pola situs acuan: judul besar rata tengah, lalu foto full-bleed yang
+          tepinya lebur jadi kabut, dengan kartu produk mengambang di atasnya. */}
+      <section className="relative isolate overflow-hidden bg-dasar text-tinta">
         <div
-          className="absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_82%_-5%,rgb(87_199_106/0.14),transparent_70%),radial-gradient(55%_60%_at_-5%_105%,rgb(30_133_56/0.10),transparent_70%)]"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_-10%,rgb(87_199_106/0.13),transparent_70%)]"
           aria-hidden
         />
 
-        <Container className="hero-exit flex flex-1 items-center py-12 sm:py-16">
-          <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-            <div className="animate-fade-up">
-              <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu px-3 py-1 text-xs font-medium text-redup">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-daun-terang opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-daun" />
-                </span>
-                {IS_LOCAL ? tr("Mode demo lokal", "Local demo mode") : tr("Sudah berjalan di BNB Smart Chain Testnet", "Live on BNB Smart Chain Testnet")}
+        <Container className="hero-exit pt-10 pb-8 sm:pt-16">
+          <div className="mx-auto flex max-w-4xl flex-col items-center text-center animate-fade-up">
+            <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu px-3.5 py-1.5 text-xs font-medium text-redup">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-daun-terang opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-daun" />
               </span>
-              <h1 className="judul mt-6 text-[2.4rem] sm:text-[3.4rem] xl:text-[4.1rem]">
-                {tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}{" "}
-                <span className="tekan pe-[0.08em]">
-                  {tr("Hasil panen dibagi smart\u00a0contract.", "The harvest is split by smart\u00a0contract.")}
-                </span>
-              </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-redup">
-                {tr(
-                  "Pendanaan modal tanam berbasis RWA di BNB\u00a0Chain. Investor mendanai petani sejak awal musim tanam dan mendapat bagian hasil panen saat proyek berhasil. Agen AI beridentitas ERC-8004 bersama koperasi memverifikasi setiap tahap, sehingga penggunaan modal sampai pembagian hasil tercatat transparan.",
-                  "RWA-based crop financing on BNB\u00a0Chain. Investors back farmers from the start of the planting season and earn a share of the harvest when the project succeeds. An ERC-8004 AI agent and the cooperative verify every stage, so everything from how the capital is used to how the harvest is shared is recorded in the open.",
-                )}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href="/#proyek" variant="daun" size="lg">
-                  {tr("Lihat proyek tanam", "See crop projects")} <ArrowRight className="size-4" aria-hidden />
-                </ButtonLink>
-                {role === "petani" ? (
-                  <ButtonLink href="/create" variant="garis" size="lg">
-                    {tr("Ajukan proyek tanam", "Propose a crop project")}
-                  </ButtonLink>
-                ) : (
-                  <ButtonLink href="/#cara-kerja" variant="garis" size="lg">
-                    {tr("Begini cara kerjanya", "See how it works")}
-                  </ButtonLink>
-                )}
-              </div>
-              <ul aria-label={tr("Teknologi yang dipakai", "Technologies used")} className="mt-8 flex flex-wrap gap-2">
-                {TECH_STACK.map(({ icon: Icon, label }) => (
-                  <li
-                    key={label}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-xs font-medium text-redup sm:text-sm"
-                  >
-                    <Icon className="size-3.5 text-daun sm:size-4" aria-hidden /> {label}
-                  </li>
-                ))}
-              </ul>
-            </div>
+              {IS_LOCAL ? tr("Mode demo lokal", "Local demo mode") : tr("Sudah berjalan di BNB Smart Chain Testnet", "Live on BNB Smart Chain Testnet")}
+            </span>
 
-            <div className="min-w-0 animate-fade-up [animation-delay:150ms]">
-              {featured.length > 0 ? <FeaturedCarousel items={featured.slice(0, 6)} /> : <Skeleton className="h-96 bg-dasar-lembut" />}
+            {/* Dua baris, dua tingkat hijau — bukan hitam lalu hijau. */}
+            <h1 className="judul mt-7 text-[2.6rem] text-balance sm:text-[4rem] xl:text-[5.25rem]">
+              <span className="text-[#176c2d]">{tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}</span>{" "}
+              <span className="tekan pe-[0.08em] text-[#2f9c49]">
+                {tr("Panen dibagi smart\u00a0contract.", "The harvest is split by smart\u00a0contract.")}
+              </span>
+            </h1>
+
+            <p className="mt-7 max-w-2xl text-lg leading-relaxed text-pretty text-redup">
+              {tr(
+                "Investor mendanai petani sejak awal musim tanam dan menerima bagian hasil saat panen berhasil. Agen AI beridentitas ERC-8004 bersama koperasi memeriksa tiap tahap, jadi aliran modal sampai pembagian hasil tercatat terbuka di BNB\u00a0Chain.",
+                "Investors back farmers from the first day of the season and share the harvest when it succeeds. An ERC-8004 AI agent and the cooperative check every stage, so the money and the split stay in the open on BNB\u00a0Chain.",
+              )}
+            </p>
+
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <ButtonLink href="/#proyek" variant="daun" size="lg">
+                {tr("Lihat proyek tanam", "See crop projects")} <ArrowRight className="size-4" aria-hidden />
+              </ButtonLink>
+              {role === "petani" ? (
+                <ButtonLink href="/create" variant="garis" size="lg">
+                  {tr("Ajukan proyek tanam", "Propose a crop project")}
+                </ButtonLink>
+              ) : (
+                <ButtonLink href="/#cara-kerja" variant="garis" size="lg">
+                  {tr("Begini cara kerjanya", "See how it works")}
+                </ButtonLink>
+              )}
             </div>
           </div>
         </Container>
 
-        <a
-          href="#kenapa"
-          className="mx-auto mb-6 hidden flex-col items-center gap-1.5 text-xs font-medium tracking-wide text-redup transition hover:text-tinta sm:flex"
-        >
-          {tr("Gulir untuk lanjut", "Scroll to continue")}
-          <ArrowDown className="scroll-cue size-4" aria-hidden />
-        </a>
+        {/* Foto lebar penuh; kartu proyek mengambang menutupi sepertiga bawahnya. */}
+        <div className="relative">
+          <div className="lebur-pita relative -mt-6 h-[46svh] min-h-72 w-full sm:h-[56svh] lg:h-[64svh]">
+            <Image
+              src={heroImage}
+              alt=""
+              fill
+              sizes="100vw"
+              placeholder="blur"
+              loading="eager"
+              fetchPriority="high"
+              className="hero-zoom object-cover object-center opacity-75"
+            />
+          </div>
+
+          <Container className="relative -mt-24 pb-10 sm:-mt-36 lg:-mt-56">
+            <div className="mx-auto w-full max-w-md animate-fade-up [animation-delay:150ms]">
+              {featured.length > 0 ? <FeaturedCarousel items={featured.slice(0, 6)} /> : <Skeleton className="h-96 bg-dasar-lembut" />}
+            </div>
+
+            <ul
+              aria-label={tr("Teknologi yang dipakai", "Technologies used")}
+              className="mt-10 flex flex-wrap justify-center gap-2"
+            >
+              {TECH_STACK.map(({ icon: Icon, label }) => (
+                <li
+                  key={label}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-xs font-medium text-redup sm:text-sm"
+                >
+                  <Icon className="size-3.5 text-daun sm:size-4" aria-hidden /> {label}
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </div>
       </section>
 
       {/* ------------------------------------------------- Kenapa (gulir) */}
@@ -324,7 +327,7 @@ export default function HomePage() {
             <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
               <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />
               <div>
-                <p className="label-atas text-daun">{tr("Dua kunci pencairan", "Two-key release")}</p>
+                <div className="label-baris"><span className="label-pil label-atas text-tinta">{tr("Dua kunci pencairan", "Two-key release")}</span></div>
                 <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Uang baru keluar kalau dua pihak setuju", "Money only moves when both sides agree")}</h2>
                 <p className="mt-2 text-pretty text-redup">
                   {tr(
@@ -364,7 +367,7 @@ export default function HomePage() {
             <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
               <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />
               <div>
-                <p className="label-atas text-daun">{tr("Bagi hasil", "Profit sharing")}</p>
+                <div className="label-baris"><span className="label-pil label-atas text-tinta">{tr("Bagi hasil", "Profit sharing")}</span></div>
                 <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Modal kembali dulu, baru untung dibagi", "Capital comes back first, then profit is shared")}</h2>
                 <p className="mt-2 text-pretty text-redup">
                   {tr(
@@ -484,7 +487,9 @@ function ProblemStatement() {
       <div className="sticky top-28 flex h-[calc(100svh-7rem)] items-center overflow-hidden lg:top-16 lg:h-[calc(100svh-4rem)]">
         <div className="pola-bedengan absolute inset-0" aria-hidden />
         <Container className="relative">
-          <p className="label-atas mb-4 text-daun sm:mb-6">{tr("Kenapa BagiPanen", "Why BagiPanen")}</p>
+          <div className="label-baris mb-6 max-w-5xl sm:mb-8">
+            <span className="label-pil label-atas text-tinta">{tr("Kenapa BagiPanen", "Why BagiPanen")}</span>
+          </div>
           {paragraphs.map((words, p) => (
             <p
               key={p}
@@ -704,7 +709,7 @@ function AgentSection() {
       <div className="pola-bedengan absolute inset-0" aria-hidden />
       <Container className="relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
         <Reveal>
-          <p className="label-atas text-daun-terang">{tr("Agen AI verifikator", "AI verifier agent")}</p>
+          <div className="label-baris [&::after]:bg-white/20"><span className="label-pil label-atas border-white/20 bg-white/5 text-white">{tr("Agen AI verifikator", "AI verifier agent")}</span></div>
           <h2 className="judul-sedang mt-3 text-[2rem] sm:text-[2.6rem]">{tr("Pemeriksa lapangan yang punya identitas dan rekam jejak", "A field inspector with an identity and a track record")}</h2>
           <p className="mt-4 max-w-xl leading-relaxed text-pretty text-white/70">
             {tr(

@@ -196,7 +196,7 @@ export function InitialLoader() {
 export function NavigationLoader() {
   const pathname = usePathname();
   const [value, setValue] = useState<number | null>(null);
-  const [showCard, setShowCard] = useState(false);
+  
   const timers = useRef<number[]>([]);
   const prevPath = useRef(pathname);
 
@@ -211,7 +211,6 @@ export function NavigationLoader() {
     timers.current.push(
       window.setTimeout(() => {
         setValue(null);
-        setShowCard(false);
       }, 420),
     );
   }, []);
@@ -225,7 +224,6 @@ export function NavigationLoader() {
       if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
       clear();
       setValue(8);
-      setShowCard(false);
       let v = 8;
       const step = () => {
         v = Math.min(90, v + (90 - v) * 0.12);
@@ -233,7 +231,6 @@ export function NavigationLoader() {
         timers.current.push(window.setTimeout(step, 120));
       };
       timers.current.push(window.setTimeout(step, 120));
-      timers.current.push(window.setTimeout(() => setShowCard(true), 220));
       timers.current.push(window.setTimeout(done, 8000)); // pengaman bila navigasi batal
     };
     document.addEventListener("click", onClick, true);
@@ -256,20 +253,6 @@ export function NavigationLoader() {
           style={{ width: `${value}%` }}
         />
       </div>
-      {showCard && (
-        <div className="pointer-events-none fixed inset-0 z-[85] grid place-items-center bg-dasar/40 backdrop-blur-[2px]">
-          <div className="flex items-center gap-4 rounded-3xl bg-dasar-kartu px-6 py-4 text-tinta shadow-lift ring-1 ring-garis">
-            <PlantProgress value={value} className="size-16" />
-            <div>
-              <p className="judul-sedang text-3xl tabular-nums">
-                {value}
-                <span className="text-daun">%</span>
-              </p>
-              <p className="text-xs text-redup">{messageFor(value)}</p>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

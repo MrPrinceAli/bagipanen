@@ -48,7 +48,11 @@ export function PageHero({
       <Container className="relative pt-10 pb-24 sm:pt-14 sm:pb-28">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl animate-fade-up">
-            {eyebrow && <p className="label-atas mb-3 text-daun">{eyebrow}</p>}
+            {eyebrow && (
+              <div className="label-baris mb-5">
+                <span className="label-pil label-atas text-tinta">{eyebrow}</span>
+              </div>
+            )}
             <h1 className="judul text-[2.2rem] sm:text-[3.2rem]">{title}</h1>
             {description && <div className="mt-5 max-w-2xl text-base text-pretty text-redup sm:text-lg">{description}</div>}
           </div>
@@ -111,8 +115,12 @@ export function SectionTitle({
 }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-      <div className="max-w-2xl">
-        {eyebrow && <p className="label-atas mb-2.5 text-daun">{eyebrow}</p>}
+      <div className="w-full max-w-2xl">
+        {eyebrow && (
+          <div className="label-baris mb-5">
+            <span className="label-pil label-atas text-tinta">{eyebrow}</span>
+          </div>
+        )}
         <h2 className="judul-sedang text-[1.9rem] text-tinta sm:text-[2.4rem]">{children}</h2>
         {description && <p className="mt-2.5 text-balance text-redup">{description}</p>}
       </div>
@@ -310,15 +318,15 @@ export function Stat({
     <div
       className={cn(
         "flex flex-col gap-1 rounded-3xl p-5",
-        glass ? "border border-white/10 bg-white/[0.06] backdrop-blur-md" : "border border-garis bg-dasar-kartu shadow-soft",
+        glass ? "border border-white/10 bg-white/[0.06] backdrop-blur-md" : "border border-daun/25 bg-daun-lembut",
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className={cn("label-atas", glass ? "text-white/60" : "text-redup")}>{label}</p>
+        <p className={cn("label-atas", glass ? "text-white/60" : "text-daun-tua/65")}>{label}</p>
         {Icon && <Icon className={cn("size-4", glass ? "text-daun-terang" : "text-daun")} aria-hidden />}
       </div>
-      <p className={cn("judul-sedang text-3xl tabular-nums", glass ? "text-white" : "text-tinta")}>{value}</p>
-      {sub && <p className={cn("text-xs leading-relaxed", glass ? "text-white/55" : "text-redup")}>{sub}</p>}
+      <p className={cn("judul-sedang text-3xl tabular-nums", glass ? "text-white" : "text-daun-tua")}>{value}</p>
+      {sub && <p className={cn("text-xs leading-relaxed", glass ? "text-white/55" : "text-daun-tua/70")}>{sub}</p>}
     </div>
   );
 }
