@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans, Fraunces, Space_Grotesk } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { InitialLoader, NavigationLoader } from "@/components/PageLoader";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+// Tiga peran, tiga font: Space Grotesk untuk judul besar, DM Sans untuk isi,
+// Fraunces italic khusus klausa penekanan (maksimal satu per halaman).
+const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"] });
+const dmSans = DM_Sans({ variable: "--font-dm", subsets: ["latin"] });
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: "BagiPanen · Modal tanam tanpa ijon",
@@ -16,12 +19,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1d15",
+  themeColor: "#f4f5f1",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="id" className={`${grotesk.variable} ${dmSans.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         {/* Tanpa JavaScript, layar pembuka tidak pernah selesai → sembunyikan. */}
         <noscript>

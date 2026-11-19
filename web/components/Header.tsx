@@ -37,9 +37,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2.5 text-white", className)}>
+    <Link href="/" className={cn("flex items-center gap-2.5 text-tinta", className)}>
       <LogoMark className="size-8" />
-      <span className="font-display text-xl font-semibold tracking-tight">BagiPanen</span>
+      <span className="judul-kecil text-xl font-semibold">BagiPanen</span>
     </Link>
   );
 }
@@ -73,7 +73,7 @@ export function Header() {
       href={n.href}
       className={cn(
         "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition",
-        isActive(n.href) ? "bg-white/12 text-white" : "text-white/65 hover:bg-white/8 hover:text-white",
+        isActive(n.href) ? "bg-dasar-lembut text-tinta" : "text-redup hover:bg-dasar-lembut/70 hover:text-tinta",
       )}
     >
       {compact && n.short ? n.short : n.label}
@@ -81,7 +81,7 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-hutan-950/90 text-white backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-garis bg-dasar/85 text-tinta backdrop-blur-xl">
       <Container className="flex h-16 items-center gap-3">
         <Logo />
         <nav className="ml-4 hidden items-center gap-0.5 xl:flex">{nav.map((n) => link(n))}</nav>
@@ -90,7 +90,7 @@ export function Header() {
             <FaucetButton />
           </div>
           {role && role !== "tamu" && (
-            <span className="hidden rounded-full bg-emas-400/15 px-3 py-1 text-xs font-semibold text-emas-200 ring-1 ring-emas-300/30 md:inline xl:hidden 2xl:inline">
+            <span className="hidden rounded-full bg-daun-lembut px-3 py-1 text-xs font-semibold text-daun ring-1 ring-daun/20 md:inline xl:hidden 2xl:inline">
               {ROLE_LABEL[role]}
             </span>
           )}
@@ -98,7 +98,7 @@ export function Header() {
           <LangToggle className="ml-1 sm:ml-4" />
         </div>
       </Container>
-      <div className="border-t border-white/5 xl:hidden">
+      <div className="border-t border-garis/70 xl:hidden">
         <Container className="flex items-center gap-2 py-2">
           <nav className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto">{nav.map((n) => link(n, true))}</nav>
           <div className="sm:hidden">
@@ -122,16 +122,16 @@ function FaucetButton({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2">
       {!compact && balance !== undefined && (
-        <span className="hidden text-xs text-white/60 2xl:inline">{tr("Saldo", "Balance")} {formatUsdt(balance)} mUSDT</span>
+        <span className="hidden text-xs text-redup 2xl:inline">{tr("Saldo", "Balance")} {formatUsdt(balance)} mUSDT</span>
       )}
       <Button
         size="sm"
-        variant="light"
+        variant="garis"
         loading={tx.busy}
         title={tx.state.status === "error" ? tx.state.message : tr("Isi 1.000 mUSDT (token demo) ke dompetmu", "Add 1,000 mUSDT (demo token) to your wallet")}
         onClick={() => tx.write({ address: addresses.usdt!, abi: mockUSDTAbi, functionName: "mint", args: [address, FAUCET_AMOUNT] })}
       >
-        {!tx.busy && <Coins className="size-4 text-emas-300" aria-hidden />}
+        {!tx.busy && <Coins className="size-4 text-daun" aria-hidden />}
         {tx.state.status === "success" ? tr("+1.000 masuk", "+1,000 added") : compact ? "mUSDT" : tr("Minta mUSDT", "Get mUSDT")}
       </Button>
     </div>
@@ -191,9 +191,9 @@ function NetworkBanner() {
     );
   }
   if (!message) return null;
-  return <div className="bg-emas-300 px-4 py-2 text-center text-sm font-medium text-hutan-950">{message}</div>;
+  return <div className="bg-daun-lembut px-4 py-2 text-center text-sm font-medium text-daun-tua">{message}</div>;
 }
 
 function Code({ children }: { children: ReactNode }) {
-  return <code className="rounded-md bg-hutan-950/10 px-1.5 py-0.5 font-mono text-[0.85em]">{children}</code>;
+  return <code className="rounded-md bg-dasar-lembut px-1.5 py-0.5 font-mono text-[0.85em]">{children}</code>;
 }

@@ -94,8 +94,9 @@ export default function HomePage() {
   return (
     <>
       {/* ------------------------------------------------------------ Hero */}
-      <section className="relative isolate flex min-h-[calc(100svh-7rem)] flex-col overflow-hidden bg-hutan-950 text-white lg:min-h-[calc(100svh-4rem)]">
-        <div className="hero-zoom absolute inset-0 -z-20">
+      <section className="relative isolate flex min-h-[calc(100svh-7rem)] flex-col overflow-hidden bg-dasar text-tinta lg:min-h-[calc(100svh-4rem)]">
+        {/* Foto tidak dipotong kotak: tepinya dilarutkan kabut sampai lebur ke warna latar. */}
+        <div className="hero-zoom lebur-kabut absolute inset-0 -z-20">
           <Image
             src={heroImage}
             alt=""
@@ -104,44 +105,47 @@ export default function HomePage() {
             placeholder="blur"
             loading="eager"
             fetchPriority="high"
-            className="object-cover object-center opacity-45"
+            className="object-cover object-center opacity-30"
           />
         </div>
-        <div className="absolute inset-0 -z-10 bg-linear-to-b from-hutan-950/70 via-hutan-950/60 to-hutan-950" aria-hidden />
-        <div className="glow-hutan absolute inset-0 -z-10" aria-hidden />
+        <div className="absolute inset-0 -z-10 bg-linear-to-b from-dasar/75 via-dasar/55 to-dasar" aria-hidden />
+        <div
+          className="absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_82%_-5%,rgb(87_199_106/0.14),transparent_70%),radial-gradient(55%_60%_at_-5%_105%,rgb(30_133_56/0.10),transparent_70%)]"
+          aria-hidden
+        />
 
         <Container className="hero-exit flex flex-1 items-center py-12 sm:py-16">
           <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
             <div className="animate-fade-up">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
+              <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu px-3 py-1 text-xs font-medium text-redup">
                 <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emas-300 opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emas-300" />
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-daun-terang opacity-60" />
+                  <span className="relative inline-flex size-2 rounded-full bg-daun" />
                 </span>
                 {IS_LOCAL ? tr("Mode demo lokal", "Local demo mode") : tr("Sudah berjalan di BNB Smart Chain Testnet", "Live on BNB Smart Chain Testnet")}
               </span>
-              <h1 className="mt-6 font-display text-[2.15rem] leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl xl:text-[3.4rem]">
+              <h1 className="judul mt-6 text-[2.4rem] sm:text-[3.4rem] xl:text-[4.1rem]">
                 {tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}{" "}
-                <span className="box-decoration-clone bg-linear-to-r from-emas-200 via-emas-300 to-emas-500 bg-clip-text pe-[0.12em] text-transparent italic">
+                <span className="tekan pe-[0.08em]">
                   {tr("Hasil panen dibagi smart\u00a0contract.", "The harvest is split by smart\u00a0contract.")}
                 </span>
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-white/75">
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-redup">
                 {tr(
                   "Pendanaan modal tanam berbasis RWA di BNB\u00a0Chain. Investor mendanai petani sejak awal musim tanam dan mendapat bagian hasil panen saat proyek berhasil. Agen AI beridentitas ERC-8004 bersama koperasi memverifikasi setiap tahap, sehingga penggunaan modal sampai pembagian hasil tercatat transparan.",
                   "RWA-based crop financing on BNB\u00a0Chain. Investors back farmers from the start of the planting season and earn a share of the harvest when the project succeeds. An ERC-8004 AI agent and the cooperative verify every stage, so everything from how the capital is used to how the harvest is shared is recorded in the open.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href="/#proyek" variant="gold" size="lg">
+                <ButtonLink href="/#proyek" variant="daun" size="lg">
                   {tr("Lihat proyek tanam", "See crop projects")} <ArrowRight className="size-4" aria-hidden />
                 </ButtonLink>
                 {role === "petani" ? (
-                  <ButtonLink href="/create" variant="light" size="lg">
+                  <ButtonLink href="/create" variant="garis" size="lg">
                     {tr("Ajukan proyek tanam", "Propose a crop project")}
                   </ButtonLink>
                 ) : (
-                  <ButtonLink href="/#cara-kerja" variant="light" size="lg">
+                  <ButtonLink href="/#cara-kerja" variant="garis" size="lg">
                     {tr("Begini cara kerjanya", "See how it works")}
                   </ButtonLink>
                 )}
@@ -150,23 +154,23 @@ export default function HomePage() {
                 {TECH_STACK.map(({ icon: Icon, label }) => (
                   <li
                     key={label}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80 backdrop-blur sm:text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-xs font-medium text-redup sm:text-sm"
                   >
-                    <Icon className="size-3.5 text-emas-300 sm:size-4" aria-hidden /> {label}
+                    <Icon className="size-3.5 text-daun sm:size-4" aria-hidden /> {label}
                   </li>
                 ))}
               </ul>
             </div>
 
             <div className="min-w-0 animate-fade-up [animation-delay:150ms]">
-              {featured.length > 0 ? <FeaturedCarousel items={featured.slice(0, 6)} /> : <Skeleton className="h-96 bg-white/10" />}
+              {featured.length > 0 ? <FeaturedCarousel items={featured.slice(0, 6)} /> : <Skeleton className="h-96 bg-dasar-lembut" />}
             </div>
           </div>
         </Container>
 
         <a
           href="#kenapa"
-          className="mx-auto mb-6 hidden flex-col items-center gap-1.5 text-xs font-medium tracking-wide text-white/55 transition hover:text-white sm:flex"
+          className="mx-auto mb-6 hidden flex-col items-center gap-1.5 text-xs font-medium tracking-wide text-redup transition hover:text-tinta sm:flex"
         >
           {tr("Gulir untuk lanjut", "Scroll to continue")}
           <ArrowDown className="scroll-cue size-4" aria-hidden />
@@ -177,7 +181,7 @@ export default function HomePage() {
       <ProblemStatement />
 
       {/* ------------------------------------------------------- Angka */}
-      <section className="bg-hutan-950 pb-16 text-white sm:pb-20">
+      <section className="bg-dasar pb-16 text-tinta sm:pb-20">
         <Container className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             {
@@ -208,7 +212,7 @@ export default function HomePage() {
             },
           ].map((s, i) => (
             <Reveal key={s.label} delay={i * 90}>
-              <Stat variant="glass" icon={s.icon} label={s.label} value={s.value} sub={s.sub} />
+              <Stat icon={s.icon} label={s.label} value={s.value} sub={s.sub} />
             </Reveal>
           ))}
         </Container>
@@ -225,7 +229,7 @@ export default function HomePage() {
                 "Each project is one growing season of one farmer, complete with a cost plan and a harvest estimate.",
               )}
               action={
-                <div className="flex flex-wrap gap-1 rounded-full border border-krem-200 bg-white p-1 shadow-soft">
+                <div className="flex flex-wrap gap-1 rounded-full border border-garis bg-white p-1 shadow-soft">
                   {FILTERS.map((f) => {
                     const n = visible.filter((c) => matches(c, f.key)).length;
                     return (
@@ -235,10 +239,10 @@ export default function HomePage() {
                         onClick={() => setFilter(f.key)}
                         className={cn(
                           "rounded-full px-3.5 py-1.5 text-sm font-medium transition",
-                          filter === f.key ? "bg-hutan-900 text-white" : "text-stone-600 hover:bg-krem-100",
+                          filter === f.key ? "bg-tinta text-white" : "text-redup hover:bg-dasar-lembut",
                         )}
                       >
-                        {tr(f.label[0], f.label[1])} <span className={cn("ml-0.5 text-xs", filter === f.key ? "text-emas-300" : "text-stone-400")}>{n}</span>
+                        {tr(f.label[0], f.label[1])} <span className={cn("ml-0.5 text-xs tabular-nums", filter === f.key ? "text-daun-terang" : "text-redup/70")}>{n}</span>
                       </button>
                     );
                   })}
@@ -269,7 +273,7 @@ export default function HomePage() {
                   : tr("Belum ada proyek di kategori ini", "No projects in this category yet")
               }>
               {role === "petani" ? (
-                <Link href="/create" className="font-semibold text-hutan-700 underline">
+                <Link href="/create" className="font-semibold text-daun underline">
                   {tr("Ajukan proyek tanam pertamamu", "Propose your first crop project")}
                 </Link>
               ) : (
@@ -284,7 +288,7 @@ export default function HomePage() {
               key={filter}
               label={tr("Daftar proyek tanam", "Crop projects")}
               footer={
-                <Link href="/proyek" className="inline-flex items-center gap-1 text-sm font-semibold text-hutan-700 hover:text-hutan-900">
+                <Link href="/proyek" className="inline-flex items-center gap-1 text-sm font-semibold text-daun hover:text-daun-tua">
                   {tr("Lihat semua di peta", "See all on the map")} <ArrowRight className="size-4" aria-hidden />
                 </Link>
               }
@@ -299,7 +303,7 @@ export default function HomePage() {
 
           {drafts.length > 0 && (role === "admin" || role === "petani") && (
             <div className="mt-12">
-              <h3 className="mb-4 font-display text-xl font-semibold text-hutan-950">{tr("Menunggu review admin", "Awaiting admin review")} ({drafts.length})</h3>
+              <h3 className="judul-kecil mb-4 text-xl text-tinta">{tr("Menunggu review admin", "Awaiting admin review")} ({drafts.length})</h3>
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {drafts.map((c) => (
                   <CampaignCard key={c.address} c={c} />
@@ -320,9 +324,9 @@ export default function HomePage() {
             <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
               <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />
               <div>
-                <p className="text-xs font-semibold tracking-[0.18em] text-emas-600 uppercase">{tr("Dua kunci pencairan", "Two-key release")}</p>
-                <h2 className="mt-2 font-display text-3xl font-semibold text-balance text-hutan-950">{tr("Uang baru keluar kalau dua pihak setuju", "Money only moves when both sides agree")}</h2>
-                <p className="mt-2 text-pretty text-stone-600">
+                <p className="label-atas text-daun">{tr("Dua kunci pencairan", "Two-key release")}</p>
+                <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Uang baru keluar kalau dua pihak setuju", "Money only moves when both sides agree")}</h2>
+                <p className="mt-2 text-pretty text-redup">
                   {tr(
                     "Agen AI memeriksa foto: lokasi GPS, tanggal, jenis tanaman, fase tumbuh, sampai cuaca 14 hari terakhir. Koperasi yang kenal lahannya ikut memastikan. Kalau salah satu menolak, dananya tetap terkunci.",
                     "The AI agent checks each photo: GPS location, date, crop type, growth stage, even the last 14 days of weather. The cooperative, who knows the land, confirms too. If either one says no, the funds stay locked.",
@@ -330,23 +334,23 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                <div className="flex flex-col items-center gap-2 rounded-2xl bg-hutan-50 p-4 text-center">
-                  <Bot className="size-6 text-hutan-700" aria-hidden />
-                  <p className="text-sm font-semibold text-hutan-900">{tr("Agen AI", "AI agent")}</p>
+                <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-4 text-center">
+                  <Bot className="size-6 text-daun" aria-hidden />
+                  <p className="text-sm font-semibold text-tinta">{tr("Agen AI", "AI agent")}</p>
                 </div>
-                <span className="font-display text-2xl text-emas-500">+</span>
-                <div className="flex flex-col items-center gap-2 rounded-2xl bg-hutan-50 p-4 text-center">
-                  <Users className="size-6 text-hutan-700" aria-hidden />
-                  <p className="text-sm font-semibold text-hutan-900">{tr("Koperasi", "Cooperative")}</p>
+                <span className="judul-kecil text-2xl text-daun">+</span>
+                <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-4 text-center">
+                  <Users className="size-6 text-daun" aria-hidden />
+                  <p className="text-sm font-semibold text-tinta">{tr("Koperasi", "Cooperative")}</p>
                 </div>
               </div>
               <div className="mt-auto">
                 <div className="grow-x flex h-12 overflow-hidden rounded-2xl text-sm font-semibold">
-                  <div className="flex w-[40%] items-center justify-center bg-hutan-800 text-white">{tr("Tanam", "Planting")} 40%</div>
-                  <div className="flex w-[35%] items-center justify-center bg-hutan-600 text-white">{tr("Tumbuh", "Growing")} 35%</div>
-                  <div className="flex w-[25%] items-center justify-center bg-emas-400 text-hutan-950">{tr("Pra-panen", "Pre-harvest")} 25%</div>
+                  <div className="flex w-[40%] items-center justify-center bg-daun-tua text-white">{tr("Tanam", "Planting")} 40%</div>
+                  <div className="flex w-[35%] items-center justify-center bg-daun text-white">{tr("Tumbuh", "Growing")} 35%</div>
+                  <div className="flex w-[25%] items-center justify-center bg-daun-terang text-daun-tua">{tr("Pra-panen", "Pre-harvest")} 25%</div>
                 </div>
-                <p className="mt-2 text-xs text-pretty text-stone-500">
+                <p className="mt-2 text-xs text-pretty text-redup">
                   {tr(
                     "Kalau ditolak tiga kali berturut-turut, admin yang memutuskan, dan keputusannya tercatat publik.",
                     "If a stage is rejected three times in a row, the admin decides, and the decision is recorded publicly.",
@@ -360,9 +364,9 @@ export default function HomePage() {
             <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
               <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />
               <div>
-                <p className="text-xs font-semibold tracking-[0.18em] text-emas-600 uppercase">{tr("Bagi hasil", "Profit sharing")}</p>
-                <h2 className="mt-2 font-display text-3xl font-semibold text-balance text-hutan-950">{tr("Modal kembali dulu, baru untung dibagi", "Capital comes back first, then profit is shared")}</h2>
-                <p className="mt-2 text-pretty text-stone-600">
+                <p className="label-atas text-daun">{tr("Bagi hasil", "Profit sharing")}</p>
+                <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Modal kembali dulu, baru untung dibagi", "Capital comes back first, then profit is shared")}</h2>
+                <p className="mt-2 text-pretty text-redup">
                   {tr(
                     "Contoh dari proyek demo cabai merah: modal 1.000\u00a0USDT, panen terjual 1.650\u00a0USDT, jadi untungnya 650\u00a0USDT.",
                     "Example from the red chili demo project: 1,000\u00a0USDT of capital, the harvest sold for 1,650\u00a0USDT, so the profit is 650\u00a0USDT.",
@@ -372,16 +376,16 @@ export default function HomePage() {
               <SplitBar />
               <dl className="grid grid-cols-2 gap-4 text-sm">
                 {[
-                  ["bg-hutan-800", tr("Modal investor", "Investor capital"), tr("1.000 USDT kembali utuh", "1,000 USDT returned in full")],
-                  ["bg-hutan-500", tr("Investor (40% untung)", "Investors (40% of profit)"), tr("260 USDT, imbal hasil 26%", "260 USDT, a 26% return")],
-                  ["bg-emas-400", tr("Petani (55% untung)", "Farmer (55% of profit)"), tr("357,5 USDT di luar modal kerja", "357.5 USDT on top of working capital")],
-                  ["bg-emas-700", tr("Dana cadangan (5%)", "Reserve fund (5%)"), tr("32,5 USDT untuk musim gagal panen", "32.5 USDT for crop-failure seasons")],
+                  ["bg-daun-tua", tr("Modal investor", "Investor capital"), tr("1.000 USDT kembali utuh", "1,000 USDT returned in full")],
+                  ["bg-daun-lembut0", tr("Investor (40% untung)", "Investors (40% of profit)"), tr("260 USDT, imbal hasil 26%", "260 USDT, a 26% return")],
+                  ["bg-daun-terang", tr("Petani (55% untung)", "Farmer (55% of profit)"), tr("357,5 USDT di luar modal kerja", "357.5 USDT on top of working capital")],
+                  ["bg-daun/40", tr("Dana cadangan (5%)", "Reserve fund (5%)"), tr("32,5 USDT untuk musim gagal panen", "32.5 USDT for crop-failure seasons")],
                 ].map(([color, label, value]) => (
                   <div key={label} className="flex gap-2.5">
                     <span className={cn("mt-1 size-3 shrink-0 rounded-full", color)} aria-hidden />
                     <div>
-                      <dt className="font-semibold text-hutan-950">{label}</dt>
-                      <dd className="text-stone-600">{value}</dd>
+                      <dt className="font-semibold text-tinta">{label}</dt>
+                      <dd className="text-redup">{value}</dd>
                     </div>
                   </div>
                 ))}
@@ -404,10 +408,10 @@ export default function HomePage() {
       <section className="py-16 sm:py-24">
         <Container>
           <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-emas-300 via-emas-400 to-emas-500 px-6 py-12 text-hutan-950 sm:px-12 sm:py-16">
-              <Wheat className="absolute -right-6 -bottom-8 size-48 text-hutan-950/10" aria-hidden />
-              <h2 className="max-w-2xl font-display text-3xl font-semibold text-balance sm:text-4xl">{tr("Siap ikut menanam bersama petani?", "Ready to grow with farmers?")}</h2>
-              <p className="mt-3 max-w-xl text-pretty text-hutan-950/75">
+            <div className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-daun-tua via-[#123d22] to-daun px-6 py-12 text-white sm:px-12 sm:py-16">
+              <Wheat className="absolute -right-6 -bottom-8 size-48 text-white/10" aria-hidden />
+              <h2 className="judul-sedang max-w-2xl text-[2rem] sm:text-[2.6rem]">{tr("Siap ikut menanam bersama petani?", "Ready to grow with farmers?")}</h2>
+              <p className="mt-3 max-w-xl text-pretty text-white/75">
                 {tr(
                   "Mulai dari nominal kecil. Semua langkahnya bisa kamu pantau sendiri, dari foto lahan sampai nota penjualan.",
                   "Start small. You can follow every step yourself, from field photos to the sales receipt.",
@@ -476,16 +480,16 @@ function ProblemStatement() {
   const factsShown = reduced || progress > 0.8;
 
   return (
-    <section id="kenapa" ref={ref} className="relative h-[230svh] bg-hutan-950 text-white">
+    <section id="kenapa" ref={ref} className="relative h-[230svh] bg-dasar text-tinta">
       <div className="sticky top-28 flex h-[calc(100svh-7rem)] items-center overflow-hidden lg:top-16 lg:h-[calc(100svh-4rem)]">
         <div className="pola-bedengan absolute inset-0" aria-hidden />
         <Container className="relative">
-          <p className="mb-4 text-xs font-semibold tracking-[0.18em] text-emas-300 uppercase sm:mb-6">{tr("Kenapa BagiPanen", "Why BagiPanen")}</p>
+          <p className="label-atas mb-4 text-daun sm:mb-6">{tr("Kenapa BagiPanen", "Why BagiPanen")}</p>
           {paragraphs.map((words, p) => (
             <p
               key={p}
               className={cn(
-                "max-w-4xl font-display text-[1.45rem] leading-[1.28] font-semibold tracking-tight min-[400px]:text-[1.7rem] min-[400px]:leading-[1.3] sm:text-4xl sm:leading-[1.25] lg:text-[2.75rem]",
+                "judul-sedang max-w-4xl text-[1.45rem] leading-[1.28] min-[400px]:text-[1.7rem] min-[400px]:leading-[1.3] sm:text-4xl sm:leading-[1.25] lg:text-[2.75rem]",
                 p > 0 && "mt-4 sm:mt-6",
               )}
             >
@@ -494,7 +498,7 @@ function ProblemStatement() {
                   key={w.index}
                   className={cn(
                     "transition-colors duration-300",
-                    w.index < lit ? (w.accent ? "text-emas-300 italic" : "text-white") : w.accent ? "text-white/15 italic" : "text-white/15",
+                    w.index < lit ? (w.accent ? "tekan" : "text-tinta") : w.accent ? "tekan opacity-15" : "text-tinta/15",
                   )}
                 >
                   {w.text}{" "}
@@ -509,9 +513,9 @@ function ProblemStatement() {
             )}
           >
             {facts().map((f) => (
-              <div key={f.label} className="border-l border-emas-300/40 pl-3 sm:pl-4">
-                <dt className="font-display text-2xl font-semibold text-emas-300 sm:text-4xl">{f.value}</dt>
-                <dd className="mt-1 text-xs leading-snug text-balance text-white/60 sm:text-sm">{f.label}</dd>
+              <div key={f.label} className="border-l border-daun/35 pl-3 sm:pl-4">
+                <dt className="judul-sedang text-2xl tabular-nums text-daun sm:text-4xl">{f.value}</dt>
+                <dd className="mt-1 text-xs leading-snug text-balance text-redup sm:text-sm">{f.label}</dd>
               </div>
             ))}
           </dl>
@@ -557,9 +561,9 @@ const steps = (): { title: string; body: string }[] => [
 /** Latar & warna teks tiap adegan layar penuh (selaras dengan gaya panelnya). */
 const SCENES = [
   { bg: "scene-paper", title: "text-[#2c1d0c]", body: "text-[#4a3418]", num: "text-[#2c1d0c]/[0.09]", nav: "dark" },
-  { bg: "scene-neon", title: "text-white", body: "text-white/70", num: "text-emas-300/[0.07]", nav: "light" },
-  { bg: "scene-field", title: "text-hutan-950", body: "text-hutan-900/80", num: "text-hutan-900/[0.08]", nav: "dark" },
-  { bg: "scene-brutal", title: "text-hutan-950", body: "text-hutan-950/80", num: "text-transparent [-webkit-text-stroke:3px_rgb(11_29_21/0.2)]", nav: "dark" },
+  { bg: "scene-neon", title: "text-white", body: "text-white/70", num: "text-daun-terang/[0.07]", nav: "light" },
+  { bg: "scene-field", title: "text-tinta", body: "text-hutan-900/80", num: "text-hutan-900/[0.08]", nav: "dark" },
+  { bg: "scene-brutal", title: "text-tinta", body: "text-tinta/80", num: "text-transparent [-webkit-text-stroke:3px_rgb(11_29_21/0.2)]", nav: "dark" },
 ] as const;
 
 /**
@@ -615,14 +619,14 @@ function HowItWorks() {
               >
                 <span
                   aria-hidden
-                  className={cn("scene-number pointer-events-none absolute -right-2 -bottom-4 font-display font-black select-none sm:-right-6 sm:-bottom-10", t.num)}
+                  className={cn("scene-number pointer-events-none absolute -right-2 -bottom-4 font-[family-name:var(--font-judul)] font-bold select-none sm:-right-6 sm:-bottom-10", t.num)}
                 >
                   0{i + 1}
                 </span>
                 <Container className="relative grid h-full grid-cols-1 content-center items-center gap-5 py-5 pr-12 sm:gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:pr-20">
                   <div>
                     <StepBadge index={i} />
-                    <h3 className={cn("mt-3 font-display text-3xl leading-[1.05] font-semibold tracking-tight text-balance sm:mt-5 sm:text-5xl xl:text-6xl", t.title)}>
+                    <h3 className={cn("judul mt-3 text-3xl sm:mt-5 sm:text-5xl xl:text-6xl", t.title)}>
                       {s.title}
                     </h3>
                     <p className={cn("mt-3 max-w-md text-sm leading-relaxed text-pretty sm:mt-5 sm:text-lg", t.body)}>{s.body}</p>
@@ -653,7 +657,7 @@ function HowItWorks() {
                   className={cn(
                     "hidden text-xs font-semibold whitespace-nowrap opacity-0 transition group-hover:opacity-100 lg:inline",
                     i === active && "opacity-100",
-                    lightNav ? "text-white/80" : "text-hutan-950/70",
+                    lightNav ? "text-white/80" : "text-tinta/70",
                   )}
                 >
                   {s.title}
@@ -662,7 +666,7 @@ function HowItWorks() {
                   className={cn(
                     "block rounded-full transition-all duration-500",
                     i === active ? "h-8 w-2.5" : "size-2.5",
-                    lightNav ? (i === active ? "bg-emas-300" : "bg-white/35") : i === active ? "bg-hutan-900" : "bg-hutan-900/30",
+                    lightNav ? (i === active ? "bg-daun-terang" : "bg-white/35") : i === active ? "bg-daun" : "bg-daun/30",
                   )}
                 />
               </button>
@@ -671,7 +675,7 @@ function HowItWorks() {
 
           {/* Garis progres di dasar panggung */}
           <div className="absolute inset-x-0 bottom-0 z-20 h-1 bg-black/10">
-            <div className={cn("h-full transition-[width] duration-150", lightNav ? "bg-emas-300" : "bg-hutan-800")} style={{ width: `${progress * 100}%` }} />
+            <div className={cn("h-full transition-[width] duration-150", lightNav ? "bg-daun-terang" : "bg-daun")} style={{ width: `${progress * 100}%` }} />
           </div>
         </div>
       </div>
@@ -683,10 +687,10 @@ function HowItWorks() {
 function SplitBar() {
   return (
     <div className="grow-x flex h-12 overflow-hidden rounded-2xl text-xs font-semibold sm:text-sm">
-      <div className="flex w-[60.6%] items-center justify-center bg-hutan-800 text-white">{tr("Modal 1.000", "Capital 1,000")}</div>
-      <div className="flex w-[15.8%] items-center justify-center bg-hutan-500 text-white">260</div>
-      <div className="flex w-[21.7%] items-center justify-center bg-emas-400 text-hutan-950">{tr("357,5", "357.5")}</div>
-      <div className="w-[1.9%] bg-emas-700" title={tr("Dana cadangan 32,5", "Reserve fund 32.5")} />
+      <div className="flex w-[60.6%] items-center justify-center bg-daun-tua text-white">{tr("Modal 1.000", "Capital 1,000")}</div>
+      <div className="flex w-[15.8%] items-center justify-center bg-daun text-white">260</div>
+      <div className="flex w-[21.7%] items-center justify-center bg-daun-terang text-daun-tua">{tr("357,5", "357.5")}</div>
+      <div className="w-[1.9%] bg-daun/40" title={tr("Dana cadangan 32,5", "Reserve fund 32.5")} />
     </div>
   );
 }
@@ -696,12 +700,12 @@ function SplitBar() {
 function AgentSection() {
   const { data: agent } = useAgentProfile();
   return (
-    <section className="glow-hutan relative overflow-hidden bg-hutan-950 py-16 text-white sm:py-24">
+    <section className="relative overflow-hidden bg-daun-tua py-16 text-white sm:py-24">
       <div className="pola-bedengan absolute inset-0" aria-hidden />
       <Container className="relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
         <Reveal>
-          <p className="text-xs font-semibold tracking-[0.18em] text-emas-300 uppercase">{tr("Agen AI verifikator", "AI verifier agent")}</p>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-balance sm:text-4xl">{tr("Pemeriksa lapangan yang punya identitas dan rekam jejak", "A field inspector with an identity and a track record")}</h2>
+          <p className="label-atas text-daun-terang">{tr("Agen AI verifikator", "AI verifier agent")}</p>
+          <h2 className="judul-sedang mt-3 text-[2rem] sm:text-[2.6rem]">{tr("Pemeriksa lapangan yang punya identitas dan rekam jejak", "A field inspector with an identity and a track record")}</h2>
           <p className="mt-4 max-w-xl leading-relaxed text-pretty text-white/70">
             {tr(
               "Agen kami terdaftar di registri identitas ERC-8004 dan memakai dompetnya sendiri, terpisah dari admin, koperasi, dan petani. Setiap putusan disertai alasan yang bisa dibaca siapa saja, dan statistiknya tidak bisa dihapus.",
@@ -748,7 +752,7 @@ function AgentSection() {
             },
           ].map((s, i) => (
             <Reveal key={s.label} delay={i * 90}>
-              <Stat variant="glass" icon={s.icon} label={s.label} value={s.value} sub={s.sub} />
+              <Stat icon={s.icon} label={s.label} value={s.value} sub={s.sub} />
             </Reveal>
           ))}
         </div>
@@ -860,7 +864,7 @@ function FeaturedCarousel({ items }: { items: CampaignSummary[] }) {
             >
               <FeaturedCampaign c={c} />
               <div
-                className="pointer-events-none absolute inset-0 rounded-[2rem] bg-hutan-950 transition-opacity duration-500"
+                className="pointer-events-none absolute inset-0 rounded-[2rem] bg-dasar transition-opacity duration-500"
                 style={{ opacity: slot.dim }}
                 aria-hidden
               />
@@ -874,7 +878,7 @@ function FeaturedCarousel({ items }: { items: CampaignSummary[] }) {
             type="button"
             onClick={() => setIndex((i) => i - 1)}
             aria-label={tr("Proyek sebelumnya", "Previous project")}
-            className="grid size-9 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:bg-white/10 hover:text-white"
+            className="grid size-9 place-items-center rounded-full border border-garis bg-dasar-kartu text-redup transition hover:border-redup hover:text-tinta"
           >
             <ChevronLeft className="size-4" aria-hidden />
           </button>
@@ -888,7 +892,7 @@ function FeaturedCarousel({ items }: { items: CampaignSummary[] }) {
                 aria-current={i === current}
                 className="grid h-6 place-items-center px-0.5"
               >
-                <span className={cn("block h-1.5 rounded-full transition-all duration-500", i === current ? "w-7 bg-emas-300" : "w-2.5 bg-white/30 hover:bg-white/50")} />
+                <span className={cn("block h-1.5 rounded-full transition-all duration-500", i === current ? "w-7 bg-daun" : "w-2.5 bg-garis hover:bg-redup/50")} />
               </button>
             ))}
           </div>
@@ -896,7 +900,7 @@ function FeaturedCarousel({ items }: { items: CampaignSummary[] }) {
             type="button"
             onClick={() => setIndex((i) => i + 1)}
             aria-label={tr("Proyek berikutnya", "Next project")}
-            className="grid size-9 place-items-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:bg-white/10 hover:text-white"
+            className="grid size-9 place-items-center rounded-full border border-garis bg-dasar-kartu text-redup transition hover:border-redup hover:text-tinta"
           >
             <ChevronRight className="size-4" aria-hidden />
           </button>
@@ -913,11 +917,11 @@ function FeaturedCampaign({ c }: { c: CampaignSummary }) {
   return (
     <Link
       href={`/campaign/${c.address}`}
-      className="group block h-full overflow-hidden rounded-[2rem] border border-white/15 bg-hutan-900 p-3 shadow-lift transition hover:bg-hutan-800"
+      className="group block h-full overflow-hidden rounded-[2rem] border border-garis bg-dasar-kartu p-3 shadow-soft transition hover:border-redup/40"
     >
       <div className="relative h-56 overflow-hidden rounded-3xl sm:h-64">
         <CampaignCover cid={meta?.coverImageCID} commodity={c.commodity} className="transition duration-700 group-hover:scale-105" />
-        <div className="absolute inset-0 bg-linear-to-t from-hutan-950/70 to-transparent" aria-hidden />
+        <div className="absolute inset-0 bg-linear-to-t from-daun-tua/65 to-transparent" aria-hidden />
         <div className="absolute top-3 left-3">
           <StatusBadge status={c.status} failType={c.failType} glass />
         </div>
@@ -926,18 +930,18 @@ function FeaturedCampaign({ c }: { c: CampaignSummary }) {
         </p>
       </div>
       <div className="flex flex-col gap-3 p-3 pt-4">
-        <p className="text-xs font-semibold tracking-[0.18em] text-emas-300 uppercase">{tr("Proyek pilihan", "Featured project")}</p>
-        <h3 className="font-display text-xl leading-snug font-semibold text-balance">{meta?.title ?? `${trTerm(c.commodity)} ${tr("di", "in")} ${c.locationName}`}</h3>
-        <ProgressBar value={c.raisedAmount} max={c.targetAmount} dark />
-        <div className="flex items-baseline justify-between text-sm text-white/70">
+        <p className="label-atas text-daun">{tr("Proyek pilihan", "Featured project")}</p>
+        <h3 className="judul-kecil text-xl text-balance">{meta?.title ?? `${trTerm(c.commodity)} ${tr("di", "in")} ${c.locationName}`}</h3>
+        <ProgressBar value={c.raisedAmount} max={c.targetAmount} />
+        <div className="flex items-baseline justify-between text-sm tabular-nums text-redup">
           <span>
-            <span className="font-semibold text-white">{formatUsdt(c.raisedAmount)}</span> {tr("dari", "of")} {formatUsdt(c.targetAmount)} USDT
+            <span className="font-semibold text-tinta">{formatUsdt(c.raisedAmount)}</span> {tr("dari", "of")} {formatUsdt(c.targetAmount)} USDT
           </span>
-          <span className="font-semibold text-emas-300">{pct}%</span>
+          <span className="font-semibold text-daun">{pct}%</span>
         </div>
-        <div className="flex items-center justify-between border-t border-white/10 pt-3 text-sm">
-          <span className="text-white/60">{tr("Proyeksi imbal hasil", "Projected return")}</span>
-          <span className="font-semibold text-emas-200">{formatPercent(projectedInvestorReturn(c.targetAmount, c.estimatedRevenue))} / {tr("musim", "season")}</span>
+        <div className="flex items-center justify-between border-t border-garis pt-3 text-sm">
+          <span className="text-redup">{tr("Proyeksi imbal hasil", "Projected return")}</span>
+          <span className="font-semibold tabular-nums text-daun">{formatPercent(projectedInvestorReturn(c.targetAmount, c.estimatedRevenue))} / {tr("musim", "season")}</span>
         </div>
       </div>
     </Link>

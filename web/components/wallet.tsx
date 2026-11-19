@@ -40,8 +40,8 @@ export function AccountPicker({ dark = false, className }: { dark?: boolean; cla
       <select
         aria-label={tr("Pilih akun demo", "Choose a demo account")}
         className={cn(
-          "h-9 w-full max-w-52 cursor-pointer appearance-none rounded-full border pr-8 pl-4 text-sm font-semibold transition focus:ring-2 focus:ring-emas-400 focus:outline-none",
-          dark ? "border-white/15 bg-white/10 text-white hover:bg-white/15" : "border-krem-300 bg-white text-hutan-900 hover:border-hutan-300",
+          "h-9 w-full max-w-52 cursor-pointer appearance-none rounded-full border pr-8 pl-4 text-sm font-semibold transition focus:ring-2 focus:ring-daun focus:outline-none",
+          dark ? "border-white/15 bg-white/10 text-white hover:bg-white/15" : "border-garis bg-dasar-kartu text-tinta hover:border-redup",
         )}
         value={isConnected && address ? address : ""}
         onChange={(e) => void onChange(e.target.value)}
@@ -71,7 +71,7 @@ export function WalletButton() {
           return (
             <Link
               href="/masuk"
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-emas-400 px-4 text-sm font-semibold text-hutan-950 shadow-soft transition hover:bg-emas-300"
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-daun px-4 text-sm font-semibold text-white transition hover:bg-[#176c2d]"
             >
               <Wallet className="size-4" aria-hidden /> Login
             </Link>
@@ -86,9 +86,9 @@ export function WalletButton() {
           <button
             type="button"
             onClick={openAccountModal}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 bg-white/10 pr-3 pl-1.5 text-sm font-semibold text-white transition hover:bg-white/15"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-garis bg-dasar-kartu pr-3 pl-1.5 text-sm font-semibold text-tinta transition hover:border-redup"
           >
-            <span className="size-6 rounded-full bg-linear-to-br from-emas-300 to-hutan-500" aria-hidden />
+            <span className="size-6 rounded-full bg-linear-to-br from-daun-terang to-daun" aria-hidden />
             {account.displayName}
           </button>
         );
@@ -103,7 +103,7 @@ export function ConnectPrompt() {
   return (
     <ConnectButton.Custom>
       {({ openConnectModal, mounted }) => (
-        <Button variant="primary" onClick={openConnectModal} disabled={!mounted}>
+        <Button variant="daun" onClick={openConnectModal} disabled={!mounted}>
           <Wallet className="size-4" aria-hidden /> {tr("Hubungkan dompet", "Connect wallet")}
         </Button>
       )}

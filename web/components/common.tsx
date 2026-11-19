@@ -17,7 +17,7 @@ export function Usdt({ value, className, showRupiah = true }: { value: bigint; c
   return (
     <span className={cn("inline-flex flex-col", className)}>
       <span className="font-semibold">{formatUsdt(value)} USDT</span>
-      {showRupiah && <span className="text-xs font-normal text-stone-500">{tr("sekitar", "about")} {formatRupiah(value)}</span>}
+      {showRupiah && <span className="text-xs font-normal text-redup">{tr("sekitar", "about")} {formatRupiah(value)}</span>}
     </span>
   );
 }
@@ -67,7 +67,7 @@ export function MilestoneBadge({ status }: { status: number }) {
 export function IpfsImage({ cid, alt, className, link = true }: { cid: string; alt: string; className?: string; link?: boolean }) {
   if (!cid) return null;
   // eslint-disable-next-line @next/next/no-img-element -- file dari IPFS/penyimpanan lokal, bukan aset statis
-  const img = <img src={ipfsUrl(cid)} alt={alt} loading="lazy" className={cn("w-full rounded-2xl bg-krem-200 object-cover", className)} />;
+  const img = <img src={ipfsUrl(cid)} alt={alt} loading="lazy" className={cn("w-full rounded-2xl bg-dasar-lembut object-cover", className)} />;
   if (!link) return img;
   return (
     <a href={ipfsUrl(cid)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl transition hover:opacity-90" title={tr("Buka ukuran penuh", "Open full size")}>
@@ -81,12 +81,12 @@ export function TxLink({ hash, className }: { hash: string; className?: string }
   const url = explorerTxUrl(hash);
   if (!url)
     return (
-      <span className={cn("font-mono text-xs text-stone-500", className)} title={hash}>
+      <span className={cn("font-mono text-xs text-redup", className)} title={hash}>
         tx {shortHash(hash)}
       </span>
     );
   return (
-    <a href={url} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 font-mono text-xs text-hutan-700 hover:text-hutan-900 hover:underline", className)}>
+    <a href={url} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 font-mono text-xs text-daun hover:text-daun-tua hover:underline", className)}>
       {shortHash(hash)} <ExternalLink className="size-3" aria-hidden />
     </a>
   );
@@ -98,7 +98,7 @@ export function AddressLink({ address, full = false, className }: { address: str
   const text = full ? address : shortAddress(address);
   if (!url) return <span className={cn("font-mono text-xs break-all", className)}>{text}</span>;
   return (
-    <a href={url} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 font-mono text-xs break-all text-hutan-700 hover:underline", className)}>
+    <a href={url} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 font-mono text-xs break-all text-daun hover:underline", className)}>
       {text} <ExternalLink className="size-3 shrink-0" aria-hidden />
     </a>
   );
@@ -116,19 +116,19 @@ export function TxStatus({ state, successText = tr("Transaksi berhasil.", "Trans
   if (state.status === "idle") return null;
   if (state.status === "signing")
     return (
-      <p className="flex items-center gap-2 text-sm text-stone-600">
+      <p className="flex items-center gap-2 text-sm text-redup">
         <Loader2 className="size-4 animate-spin" aria-hidden /> {IS_LOCAL ? tr("Mengirim transaksi…", "Sending transaction…") : tr("Konfirmasi di dompetmu dulu, ya…", "Please confirm in your wallet…")}
       </p>
     );
   if (state.status === "pending")
     return (
-      <p className="flex flex-wrap items-center gap-2 text-sm text-stone-600">
+      <p className="flex flex-wrap items-center gap-2 text-sm text-redup">
         <Loader2 className="size-4 animate-spin" aria-hidden /> {tr("Menunggu jaringan mengonfirmasi…", "Waiting for the network to confirm…")} <TxLink hash={state.hash} />
       </p>
     );
   if (state.status === "success")
     return (
-      <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-hutan-700">
+      <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-daun">
         <CheckCircle2 className="size-4" aria-hidden /> {successText} <TxLink hash={state.hash} />
       </p>
     );
@@ -154,14 +154,14 @@ export function Stepper({ steps }: { steps: { label: string; status: StepStatus 
           <span
             className={cn(
               "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-              s.status === "done" && "bg-hutan-600 text-white",
-              s.status === "active" && "bg-emas-400 text-hutan-950 ring-4 ring-emas-100",
-              s.status === "todo" && "bg-krem-200 text-stone-500",
+              s.status === "done" && "bg-daun text-white",
+              s.status === "active" && "bg-emas-400 text-tinta ring-4 ring-emas-100",
+              s.status === "todo" && "bg-dasar-lembut text-redup",
             )}
           >
             {s.status === "done" ? <Check className="size-3.5" aria-hidden /> : i + 1}
           </span>
-          <span className={cn(s.status === "active" ? "font-semibold text-hutan-950" : s.status === "done" ? "text-hutan-800" : "text-stone-500")}>
+          <span className={cn(s.status === "active" ? "font-semibold text-tinta" : s.status === "done" ? "text-hutan-800" : "text-redup")}>
             {s.label}
           </span>
         </li>
@@ -257,15 +257,15 @@ export function FilePicker({
       htmlFor={inputId}
       className={cn(
         "flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed px-4 py-3.5 transition",
-        file ? "border-hutan-300 bg-hutan-50/60" : "border-krem-300 bg-krem-50 hover:border-hutan-300 hover:bg-hutan-50/40",
+        file ? "border-daun/40 bg-daun-lembut/60" : "border-garis bg-dasar hover:border-daun/40 hover:bg-daun-lembut/40",
       )}
     >
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", file ? "bg-hutan-600 text-white" : "bg-white text-hutan-700 ring-1 ring-krem-300")}>
+      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", file ? "bg-daun text-white" : "bg-white text-daun ring-1 ring-garis")}>
         {file ? <Check className="size-5" aria-hidden /> : <ImageUp className="size-5" aria-hidden />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-hutan-950">{file ? file.name : label}</span>
-        <span className="block text-xs text-stone-500">{file ? `${formatNumber(file.size / 1024 / 1024, 1)} MB · ${tr("klik untuk ganti", "click to change")}` : hint}</span>
+        <span className="block truncate text-sm font-semibold text-tinta">{file ? file.name : label}</span>
+        <span className="block text-xs text-redup">{file ? `${formatNumber(file.size / 1024 / 1024, 1)} MB · ${tr("klik untuk ganti", "click to change")}` : hint}</span>
       </span>
       <input
         id={inputId}

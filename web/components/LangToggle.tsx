@@ -22,14 +22,14 @@ export function LangToggle({ className }: { className?: string }) {
     <div
       role="radiogroup"
       aria-label={tr("Bahasa", "Language")}
-      className={cn("flex h-9 shrink-0 items-center gap-1 rounded-lg border border-white/15 pr-1 pl-2 text-white/50", className)}
+      className={cn("flex h-9 shrink-0 items-center gap-1 rounded-lg border border-garis pr-1 pl-2 text-redup", className)}
     >
       <Globe className="size-3.5" aria-hidden />
       {OPTIONS.map((o, i) => {
         const active = lang === o.value;
         return (
           <span key={o.value} className="flex items-center">
-            {i > 0 && <span className="text-white/25" aria-hidden>/</span>}
+            {i > 0 && <span className="text-redup/40" aria-hidden>/</span>}
             <button
               type="button"
               role="radio"
@@ -38,7 +38,7 @@ export function LangToggle({ className }: { className?: string }) {
               onClick={() => !active && setLang(o.value)}
               className={cn(
                 "rounded-md px-1.5 py-1 text-xs font-semibold tracking-wide transition",
-                active ? "text-white underline decoration-emas-300 decoration-2 underline-offset-4" : "text-white/50 hover:text-white",
+                active ? "text-tinta underline decoration-daun decoration-2 underline-offset-4" : "text-redup hover:text-tinta",
               )}
             >
               {o.label}

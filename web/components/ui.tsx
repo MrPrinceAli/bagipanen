@@ -107,11 +107,11 @@ export function SectionTitle({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
       <div className="max-w-2xl">
-        {eyebrow && <p className="mb-1.5 text-xs font-semibold tracking-[0.18em] text-emas-600 uppercase">{eyebrow}</p>}
-        <h2 className="font-display text-2xl font-semibold text-balance text-hutan-950 sm:text-3xl">{children}</h2>
-        {description && <p className="mt-1.5 text-balance text-stone-600">{description}</p>}
+        {eyebrow && <p className="label-atas mb-2.5 text-daun">{eyebrow}</p>}
+        <h2 className="judul-sedang text-[1.9rem] text-tinta sm:text-[2.4rem]">{children}</h2>
+        {description && <p className="mt-2.5 text-balance text-redup">{description}</p>}
       </div>
       {action}
     </div>
@@ -135,7 +135,7 @@ export function IconBubble({ icon: Icon, tone = "green", className }: { icon: Lu
 /* Tombol                                                              */
 /* ------------------------------------------------------------------ */
 
-export type ButtonVariant = "primary" | "gold" | "secondary" | "ghost" | "danger" | "light";
+export type ButtonVariant = "primary" | "gold" | "secondary" | "ghost" | "danger" | "light" | "daun" | "garis";
 type ButtonSize = "sm" | "md" | "lg";
 
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", className?: string) {
@@ -146,10 +146,13 @@ export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize
     ghost: "text-hutan-800 hover:bg-hutan-50 disabled:text-stone-400",
     danger: "bg-red-700 text-white shadow-sm hover:bg-red-800 disabled:bg-red-200",
     light: "border border-white/20 bg-white/5 text-white backdrop-blur hover:bg-white/15 disabled:text-white/40",
+    // Arah terang: hijau pekat untuk aksi utama, garis tipis untuk aksi kedua.
+    daun: "bg-daun text-white hover:bg-[#176c2d] disabled:bg-daun-lembut disabled:text-daun/50",
+    garis: "border border-garis bg-dasar-kartu text-tinta hover:border-redup disabled:text-redup/50",
   }[variant];
   const sizes = { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-sm", lg: "h-13 px-7 text-base" }[size];
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition duration-200 focus-visible:ring-2 focus-visible:ring-emas-400 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition duration-200 focus-visible:ring-2 focus-visible:ring-daun focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100",
     styles,
     sizes,
     className,
@@ -240,13 +243,13 @@ export function ProgressBar({ value, max, dark = false, className }: { value: bi
   const pct = max === 0n ? 0 : Math.min(100, Number((value * 10_000n) / max) / 100);
   return (
     <div
-      className={cn("h-2.5 w-full overflow-hidden rounded-full", dark ? "bg-white/15" : "bg-krem-200", className)}
+      className={cn("h-2.5 w-full overflow-hidden rounded-full", dark ? "bg-white/15" : "bg-dasar-lembut", className)}
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full bg-linear-to-r from-emas-500 to-emas-300 transition-all duration-700" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-full bg-linear-to-r from-daun to-daun-terang transition-all duration-700" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -304,31 +307,31 @@ export function Stat({
     <div
       className={cn(
         "flex flex-col gap-1 rounded-3xl p-5",
-        glass ? "border border-white/10 bg-white/[0.06] backdrop-blur-md" : "border border-krem-200 bg-white shadow-soft",
+        glass ? "border border-white/10 bg-white/[0.06] backdrop-blur-md" : "border border-garis bg-dasar-kartu shadow-soft",
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className={cn("text-xs font-semibold tracking-wide uppercase", glass ? "text-white/60" : "text-stone-500")}>{label}</p>
-        {Icon && <Icon className={cn("size-4", glass ? "text-emas-300" : "text-hutan-500")} aria-hidden />}
+        <p className={cn("label-atas", glass ? "text-white/60" : "text-redup")}>{label}</p>
+        {Icon && <Icon className={cn("size-4", glass ? "text-daun-terang" : "text-daun")} aria-hidden />}
       </div>
-      <p className={cn("font-display text-3xl font-semibold tracking-tight", glass ? "text-white" : "text-hutan-950")}>{value}</p>
-      {sub && <p className={cn("text-xs leading-relaxed", glass ? "text-white/55" : "text-stone-500")}>{sub}</p>}
+      <p className={cn("judul-sedang text-3xl tabular-nums", glass ? "text-white" : "text-tinta")}>{value}</p>
+      {sub && <p className={cn("text-xs leading-relaxed", glass ? "text-white/55" : "text-redup")}>{sub}</p>}
     </div>
   );
 }
 
 export function EmptyState({ title, children, icon: Icon }: { title: string; children?: ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-krem-300 bg-white/60 px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-garis bg-dasar-kartu/60 px-6 py-10 text-center">
       {Icon && <IconBubble icon={Icon} tone="gold" />}
-      <p className="font-display text-lg font-semibold text-hutan-950">{title}</p>
-      {children && <div className="max-w-md text-sm text-stone-600">{children}</div>}
+      <p className="judul-kecil text-lg text-tinta">{title}</p>
+      {children && <div className="max-w-md text-sm text-redup">{children}</div>}
     </div>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-2xl bg-krem-200/70", className)} aria-hidden />;
+  return <div className={cn("animate-pulse rounded-2xl bg-dasar-lembut", className)} aria-hidden />;
 }
 
 /** Baris "memuat" kecil dengan teks. */

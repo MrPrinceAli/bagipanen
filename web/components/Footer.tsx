@@ -12,7 +12,7 @@ import { Container } from "./ui";
 export function Footer() {
   const factoryUrl = addresses.factory ? explorerAddressUrl(addresses.factory) : null;
   return (
-    <footer className="glow-hutan relative overflow-hidden bg-hutan-950 text-white/70">
+    <footer className="relative overflow-hidden bg-daun-tua text-white/70">
       <div className="pola-bedengan absolute inset-0" aria-hidden />
       <Container className="relative grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div className="flex flex-col gap-4">
@@ -26,7 +26,7 @@ export function Footer() {
           <p className="text-xs text-white/45">{tr("Dibuat untuk Indonesia Web3 Hackathon 2026.", "Built for the Indonesia Web3 Hackathon 2026.")}</p>
         </div>
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-emas-300 uppercase">{tr("Jelajahi", "Explore")}</p>
+          <p className="label-atas mb-3 text-daun-terang">{tr("Jelajahi", "Explore")}</p>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
               <Link href="/proyek" className="hover:text-white">
@@ -66,7 +66,7 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-emas-300 uppercase">{tr("Transparansi", "Transparency")}</p>
+          <p className="label-atas mb-3 text-daun-terang">{tr("Transparansi", "Transparency")}</p>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
               <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white">

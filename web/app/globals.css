@@ -30,11 +30,28 @@
   --color-krem-300: #e2d5b9;
   --color-krem-400: #cbb894;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Palet terang (arah Gridora) — dipakai halaman depan, menyusul halaman lain. */
+  --color-dasar: #f4f5f1;
+  --color-dasar-kartu: #ffffff;
+  --color-dasar-lembut: #eceee9;
+  --color-tinta: #0e1a12;
+  --color-redup: #58635a;
+  --color-garis: #dfe3db;
+  --color-daun: #1e8538;
+  --color-daun-terang: #57c76a;
+  --color-daun-lembut: #ddf3d9;
+  --color-daun-tua: #0b2414;
+
+  /* Tiga peran font. Fraunces hanya untuk klausa penekanan. */
+  --font-sans: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
+  --font-judul: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
-  --shadow-soft: 0 1px 2px rgb(19 46 34 / 0.04), 0 10px 30px -14px rgb(19 46 34 / 0.22);
-  --shadow-lift: 0 2px 6px rgb(19 46 34 / 0.06), 0 28px 56px -24px rgb(19 46 34 / 0.4);
+  /* Jauh lebih tipis dari sebelumnya: kedalaman dibawa garis, bukan bayangan. */
+  --shadow-soft: 0 1px 2px rgb(14 26 18 / 0.03);
+  --shadow-lift: 0 1px 2px rgb(14 26 18 / 0.04), 0 12px 28px -20px rgb(14 26 18 / 0.18);
+
+  --radius-kartu: 0.875rem;
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
@@ -67,13 +84,61 @@
 }
 
 body {
-  background: var(--color-krem-50);
-  color: #1c1a17;
+  background: var(--color-dasar);
+  color: var(--color-tinta);
 }
 
 ::selection {
-  background: var(--color-emas-200);
-  color: var(--color-hutan-950);
+  background: var(--color-daun-lembut);
+  color: var(--color-daun-tua);
+}
+
+/* ---------- Tipografi arah Gridora ----------
+   Judul besar: Space Grotesk ringan dengan tracking rapat negatif. Makin besar
+   ukurannya, makin rapat tracking-nya — itu yang bikin judul terasa mahal. */
+.judul {
+  font-family: var(--font-judul);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.judul-sedang {
+  font-family: var(--font-judul);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.judul-kecil {
+  font-family: var(--font-judul);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+/* Klausa penekanan — satu-satunya tempat Fraunces muncul. */
+.tekan {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--color-daun);
+}
+
+/* Label di atas judul section. */
+.label-atas {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-redup);
+}
+
+/* Foto yang tepinya dilarutkan kabut ke warna latar, bukan dipotong kotak. */
+@utility lebur-kabut {
+  -webkit-mask-image: radial-gradient(130% 100% at 50% 35%, #000 42%, transparent 82%);
+  mask-image: radial-gradient(130% 100% at 50% 35%, #000 42%, transparent 82%);
 }
 
 /* ---------- Beranda: animasi yang mengikuti gulir ---------- */
