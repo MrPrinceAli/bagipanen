@@ -1,19 +1,16 @@
 "use client";
 
-import { getLang, tr, trTerm } from "@/lib/i18n";
+import { getLang, tr } from "@/lib/i18n";
 import {
   ArrowRight,
   BadgeCheck,
   Blocks,
   Bot,
   Boxes,
-  ChevronLeft,
-  ChevronRight,
   CloudSun,
   Coins,
   HandCoins,
   Landmark,
-  MapPin,
   Scale,
   ScanEye,
   ShieldCheck,
@@ -23,21 +20,21 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { CampaignCard, CampaignCover, fundedPercent } from "@/components/CampaignCard";
+import { useState } from "react";
+import { CampaignCard } from "@/components/CampaignCard";
 import { PoweredBy } from "@/components/BrandLogos";
 import { CardSlider } from "@/components/CardSlider";
 import { StepBadge, StepVisual } from "@/components/HowItWorksVisuals";
 import { GeminiVisionCard, OpenMeteoCard } from "@/components/TechCards";
-import { StatusBadge } from "@/components/common";
+import { HeroLatar } from "@/components/HeroLatar";
 import { Reveal, useReducedMotion, useScrollProgress } from "@/components/scroll";
-import { ButtonLink, Card, Container, cn, EmptyState, Notice, ProgressBar, SectionTitle, Skeleton, Stat } from "@/components/ui";
-import { useCampaignList, useIpfsJson, useReserveBalance } from "@/lib/campaigns";
+import { ButtonLink, Card, Container, cn, EmptyState, Notice, SectionTitle, Skeleton, Stat } from "@/components/ui";
+import { useCampaignList, useReserveBalance } from "@/lib/campaigns";
 import { HIDDEN_FROM_HOME, IS_LOCAL } from "@/lib/config";
-import { formatPercent, formatRupiah, formatUsdt, projectedInvestorReturn } from "@/lib/format";
+import { formatPercent, formatRupiah, formatUsdt } from "@/lib/format";
 import { identityIsMock, useAgentProfile, useRegistrations } from "@/lib/registry";
 import { useRole } from "@/lib/role";
-import { type CampaignMetadata, type CampaignSummary, FailType, Status } from "@/lib/types";
+import { type CampaignSummary, FailType, Status } from "@/lib/types";
 import heroImage from "@/public/hero-lahan.jpg";
 
 /** Teknologi utama di hero; di mode lokal adapter AI & penyimpanan memakai mock. */
@@ -93,91 +90,22 @@ export default function HomePage() {
   return (
     <>
       {/* ------------------------------------------------------------ Hero
-          Pola situs acuan: judul besar rata tengah, lalu foto full-bleed yang
-          tepinya lebur jadi kabut, dengan kartu produk mengambang di atasnya. */}
-      <section className="relative isolate overflow-hidden bg-dasar text-tinta">
-        <div
-          className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_-10%,rgb(87_199_106/0.13),transparent_70%)]"
-          aria-hidden
-        />
-
-        <Container className="hero-exit pt-10 pb-8 sm:pt-16">
-          <div className="mx-auto flex max-w-4xl flex-col items-center text-center animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu px-3.5 py-1.5 text-xs font-medium text-redup">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-daun-terang opacity-60" />
-                <span className="relative inline-flex size-2 rounded-full bg-daun" />
-              </span>
-              {IS_LOCAL ? tr("Mode demo lokal", "Local demo mode") : tr("Sudah berjalan di BNB Smart Chain Testnet", "Live on BNB Smart Chain Testnet")}
-            </span>
-
-            {/* Dua baris, dua tingkat hijau — bukan hitam lalu hijau. */}
-            <h1 className="judul mt-7 text-[2.6rem] text-balance sm:text-[4rem] xl:text-[5.25rem]">
-              <span className="text-[#176c2d]">{tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}</span>{" "}
-              <span className="tekan pe-[0.08em] text-[#2f9c49]">
-                {tr("Panen dibagi smart\u00a0contract.", "The harvest is split by smart\u00a0contract.")}
-              </span>
-            </h1>
-
-            <p className="mt-7 max-w-2xl text-lg leading-relaxed text-pretty text-redup">
-              {tr(
-                "Investor mendanai petani sejak awal musim tanam dan menerima bagian hasil saat panen berhasil. Agen AI beridentitas ERC-8004 bersama koperasi memeriksa tiap tahap, jadi aliran modal sampai pembagian hasil tercatat terbuka di BNB\u00a0Chain.",
-                "Investors back farmers from the first day of the season and share the harvest when it succeeds. An ERC-8004 AI agent and the cooperative check every stage, so the money and the split stay in the open on BNB\u00a0Chain.",
-              )}
-            </p>
-
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <ButtonLink href="/#proyek" variant="daun" size="lg">
-                {tr("Lihat proyek tanam", "See crop projects")} <ArrowRight className="size-4" aria-hidden />
-              </ButtonLink>
-              {role === "petani" ? (
-                <ButtonLink href="/create" variant="garis" size="lg">
-                  {tr("Ajukan proyek tanam", "Propose a crop project")}
-                </ButtonLink>
-              ) : (
-                <ButtonLink href="/#cara-kerja" variant="garis" size="lg">
-                  {tr("Begini cara kerjanya", "See how it works")}
-                </ButtonLink>
-              )}
+          Satu layar penuh: foto proyek sungguhan berganti pelan sebagai latar,
+          teks di tengah, dan pita di bawah yang menyebut proyek yang sedang
+          tampil. Foto dan daftar proyek tidak lagi jadi dua bagian terpisah. */}
+      <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-dasar text-tinta">
+        {featured.length > 0 ? (
+          <HeroLatar items={featured.slice(0, 5)}>
+            <HeroTeks />
+          </HeroLatar>
+        ) : (
+          <>
+            <div className="lebur-pita absolute inset-0 -z-20">
+              <Image src={heroImage} alt="" fill sizes="100vw" placeholder="blur" loading="eager" fetchPriority="high" className="object-cover object-center" />
             </div>
-          </div>
-        </Container>
-
-        {/* Foto lebar penuh; kartu proyek mengambang menutupi sepertiga bawahnya. */}
-        <div className="relative">
-          <div className="lebur-pita relative -mt-6 h-[46svh] min-h-72 w-full sm:h-[56svh] lg:h-[64svh]">
-            <Image
-              src={heroImage}
-              alt=""
-              fill
-              sizes="100vw"
-              placeholder="blur"
-              loading="eager"
-              fetchPriority="high"
-              className="hero-zoom object-cover object-center opacity-75"
-            />
-          </div>
-
-          <Container className="relative -mt-24 pb-10 sm:-mt-36 lg:-mt-56">
-            <div className="mx-auto w-full max-w-md animate-fade-up [animation-delay:150ms]">
-              {featured.length > 0 ? <FeaturedCarousel items={featured.slice(0, 6)} /> : <Skeleton className="h-96 bg-dasar-lembut" />}
-            </div>
-
-            <ul
-              aria-label={tr("Teknologi yang dipakai", "Technologies used")}
-              className="mt-10 flex flex-wrap justify-center gap-2"
-            >
-              {TECH_STACK.map(({ icon: Icon, label }) => (
-                <li
-                  key={label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-xs font-medium text-redup sm:text-sm"
-                >
-                  <Icon className="size-3.5 text-daun sm:size-4" aria-hidden /> {label}
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </div>
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--color-dasar)_0%,rgb(244_245_241/0.94)_26%,rgb(244_245_241/0.74)_58%,rgb(244_245_241/0.97)_92%,var(--color-dasar)_100%)]" aria-hidden />
+          </>
+        )}
       </section>
 
       {/* ------------------------------------------------- Kenapa (gulir) */}
@@ -218,6 +146,23 @@ export default function HomePage() {
               <Stat icon={s.icon} label={s.label} value={s.value} sub={s.sub} />
             </Reveal>
           ))}
+        </Container>
+        <Container className="mt-8">
+          <Reveal>
+            <ul
+              aria-label={tr("Teknologi yang dipakai", "Technologies used")}
+              className="flex flex-wrap justify-center gap-2"
+            >
+              {TECH_STACK.map(({ icon: Icon, label }) => (
+                <li
+                  key={label}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-xs font-medium text-redup"
+                >
+                  <Icon className="size-3.5 text-daun" aria-hidden /> {label}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </Container>
       </section>
 
@@ -444,6 +389,55 @@ export default function HomePage() {
  * Paragraf masalah lalu paragraf solusi, menyala kata demi kata mengikuti gulir (berlanjut dari
  * paragraf pertama ke kedua). `*kata*` = sorotan emas.
  */
+/** Teks hero di tengah layar, di atas latar foto yang berjalan. */
+function HeroTeks() {
+  const { role } = useRole();
+  return (
+    <>
+      <Container className="hero-exit relative flex flex-1 items-center py-12 sm:py-14">
+        <div className="mx-auto flex max-w-4xl flex-col items-center text-center animate-fade-up">
+          <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu/85 px-3.5 py-1.5 text-xs font-medium text-redup backdrop-blur-sm">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-daun-terang opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-daun" />
+            </span>
+            {IS_LOCAL ? tr("Mode demo lokal", "Local demo mode") : tr("Sudah berjalan di BNB Smart Chain Testnet", "Live on BNB Smart Chain Testnet")}
+          </span>
+
+          <h1 className="judul mt-7 text-[2.6rem] text-balance sm:text-[4rem] xl:text-[5.25rem]">
+            <span className="text-[#176c2d]">{tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}</span>{" "}
+            <span className="tekan pe-[0.08em] text-[#2f9c49]">
+              {tr("Panen dibagi smart\u00a0contract.", "The harvest is split by smart\u00a0contract.")}
+            </span>
+          </h1>
+
+          <p className="mt-7 max-w-2xl text-lg leading-relaxed text-pretty text-redup">
+            {tr(
+              "Investor mendanai petani sejak awal musim tanam dan menerima bagian hasil saat panen berhasil. Agen AI beridentitas ERC-8004 bersama koperasi memeriksa tiap tahap, jadi aliran modal sampai pembagian hasil tercatat terbuka di BNB\u00a0Chain.",
+              "Investors back farmers from the first day of the season and share the harvest when it succeeds. An ERC-8004 AI agent and the cooperative check every stage, so the money and the split stay in the open on BNB\u00a0Chain.",
+            )}
+          </p>
+
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/#proyek" variant="daun" size="lg">
+              {tr("Lihat proyek tanam", "See crop projects")} <ArrowRight className="size-4" aria-hidden />
+            </ButtonLink>
+            {role === "petani" ? (
+              <ButtonLink href="/create" variant="garis" size="lg">
+                {tr("Ajukan proyek tanam", "Propose a crop project")}
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/#cara-kerja" variant="garis" size="lg">
+                {tr("Begini cara kerjanya", "See how it works")}
+              </ButtonLink>
+            )}
+          </div>
+        </div>
+      </Container>
+    </>
+  );
+}
+
 const STATEMENT = {
   id: [
     "Selama ini modal tanam petani kecil datang dari *tengkulak.* Panen dibeli *murah sebelum waktunya,* dan kalau gagal, petani yang *terjerat utang.* Semua risikonya ditanggung petani sendirian.",
@@ -768,187 +762,4 @@ function AgentSection() {
 
 /* ======================================================= Kartu unggulan */
 
-const SLIDE_MS = 3000;
-const SWIPE_PX = 60;
 
-/**
- * Posisi kartu di tumpukan menurut jaraknya dari kartu depan (r): 0 = depan (ikut jari saat digeser),
- * 1–2 = mengintip di belakang, n−1 = baru terlempar ke kiri, sisanya tersembunyi di belakang.
- */
-function deckSlot(r: number, n: number, dragX: number) {
-  if (r === 0) return { transform: `translateX(${dragX}px) rotate(${dragX / 28}deg)`, opacity: 1, z: 30, dim: 0 };
-  if (r === 1) return { transform: "translate(7%, 0) scale(0.94) rotate(2.5deg)", opacity: 1, z: 20, dim: 0.35 };
-  if (r === 2) return { transform: "translate(13%, 0) scale(0.88) rotate(5deg)", opacity: 1, z: 10, dim: 0.55 };
-  if (r === n - 1) return { transform: "translate(-118%, 2%) rotate(-12deg)", opacity: 0, z: 40, dim: 0 };
-  return { transform: "translate(16%, 0) scale(0.84) rotate(6deg)", opacity: 0, z: 0, dim: 0.6 };
-}
-
-/**
- * Tumpukan kartu proyek di hero: satu kartu di depan, dua mengintip di belakang. Geser ke kiri
- * (mouse/jari) → kartu depan terlempar dan kartu berikutnya maju; geser ke kanan → kartu sebelumnya
- * kembali. Otomatis tiap 3 detik, berhenti saat disorot/disentuh atau bila reduced motion.
- */
-function FeaturedCarousel({ items }: { items: CampaignSummary[] }) {
-  const reduced = useReducedMotion();
-  const n = items.length;
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [drag, setDrag] = useState<{ x0: number; dx: number } | null>(null);
-  const moved = useRef(false);
-  const current = ((index % n) + n) % n;
-
-  useEffect(() => {
-    if (reduced || paused || drag || n < 2) return;
-    const t = setTimeout(() => setIndex((i) => i + 1), SLIDE_MS);
-    return () => clearTimeout(t);
-  }, [index, reduced, paused, drag, n]);
-
-  const release = () => {
-    if (drag && drag.dx <= -SWIPE_PX) setIndex((i) => i + 1);
-    else if (drag && drag.dx >= SWIPE_PX) setIndex((i) => i - 1);
-    setDrag(null);
-  };
-
-  return (
-    <div
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={tr("Proyek tanam pilihan", "Featured crop projects")}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      <div
-        className="mr-[12%] mb-8 grid cursor-grab touch-pan-y select-none active:cursor-grabbing"
-        onDragStart={(e) => e.preventDefault()}
-        onPointerDown={(e) => {
-          if (n < 2) return;
-          moved.current = false;
-          e.currentTarget.dataset.moved = "0";
-          setDrag({ x0: e.clientX, dx: 0 });
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          if (!drag) return;
-          const dx = e.clientX - drag.x0;
-          if (Math.abs(dx) > 6) {
-            moved.current = true;
-            // Ditandai di DOM agar loader navigasi tidak menganggap seretan sebagai klik tautan.
-            e.currentTarget.dataset.moved = "1";
-          }
-          setDrag({ ...drag, dx });
-        }}
-        onPointerUp={release}
-        onPointerCancel={() => setDrag(null)}
-        onClickCapture={(e) => {
-          // Seret bukan klik: jangan buka halaman proyek setelah kartu digeser.
-          if (moved.current) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-        }}
-      >
-        {items.map((c, i) => {
-          const r = (i - current + n) % n;
-          const slot = deckSlot(r, n, r === 0 && drag ? drag.dx : 0);
-          return (
-            <div
-              key={c.address}
-              aria-roledescription="slide"
-              aria-label={tr(`${i + 1} dari ${n}`, `${i + 1} of ${n}`)}
-              aria-hidden={r !== 0}
-              inert={r !== 0}
-              className="relative [grid-area:1/1]"
-              style={{
-                transform: slot.transform,
-                opacity: slot.opacity,
-                zIndex: slot.z,
-                transition: (r === 0 && drag) || reduced ? "none" : "transform 650ms cubic-bezier(0.2,0.7,0.2,1), opacity 500ms ease",
-              }}
-            >
-              <FeaturedCampaign c={c} />
-              <div
-                className="pointer-events-none absolute inset-0 rounded-[2rem] bg-dasar transition-opacity duration-500"
-                style={{ opacity: slot.dim }}
-                aria-hidden
-              />
-            </div>
-          );
-        })}
-      </div>
-      {n > 1 && (
-        <div className="relative z-40 flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => setIndex((i) => i - 1)}
-            aria-label={tr("Proyek sebelumnya", "Previous project")}
-            className="grid size-9 place-items-center rounded-full border border-garis bg-dasar-kartu text-redup transition hover:border-redup hover:text-tinta"
-          >
-            <ChevronLeft className="size-4" aria-hidden />
-          </button>
-          <div className="flex items-center gap-1.5">
-            {items.map((c, i) => (
-              <button
-                key={c.address}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={tr(`Tampilkan proyek ${i + 1}`, `Show project ${i + 1}`)}
-                aria-current={i === current}
-                className="grid h-6 place-items-center px-0.5"
-              >
-                <span className={cn("block h-1.5 rounded-full transition-all duration-500", i === current ? "w-7 bg-daun" : "w-2.5 bg-garis hover:bg-redup/50")} />
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => setIndex((i) => i + 1)}
-            aria-label={tr("Proyek berikutnya", "Next project")}
-            className="grid size-9 place-items-center rounded-full border border-garis bg-dasar-kartu text-redup transition hover:border-redup hover:text-tinta"
-          >
-            <ChevronRight className="size-4" aria-hidden />
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Kartu proyek unggulan di hero (latar padat agar kartu di belakangnya tidak tembus pandang). */
-function FeaturedCampaign({ c }: { c: CampaignSummary }) {
-  const { data: meta } = useIpfsJson<CampaignMetadata>(c.metadataCID);
-  const pct = fundedPercent(c);
-  return (
-    <Link
-      href={`/campaign/${c.address}`}
-      className="group block h-full overflow-hidden rounded-[2rem] border border-garis bg-dasar-kartu p-3 shadow-soft transition hover:border-redup/40"
-    >
-      <div className="relative h-56 overflow-hidden rounded-3xl sm:h-64">
-        <CampaignCover cid={meta?.coverImageCID} commodity={c.commodity} className="transition duration-700 group-hover:scale-105" />
-        <div className="absolute inset-0 bg-linear-to-t from-daun-tua/65 to-transparent" aria-hidden />
-        <div className="absolute top-3 left-3">
-          <StatusBadge status={c.status} failType={c.failType} glass />
-        </div>
-        <p className="absolute bottom-3 left-4 flex items-center gap-1 text-xs text-white/85">
-          <MapPin className="size-3.5" aria-hidden /> {c.locationName}
-        </p>
-      </div>
-      <div className="flex flex-col gap-3 p-3 pt-4">
-        <p className="label-atas text-daun">{tr("Proyek pilihan", "Featured project")}</p>
-        <h3 className="judul-kecil text-xl text-balance">{meta?.title ?? `${trTerm(c.commodity)} ${tr("di", "in")} ${c.locationName}`}</h3>
-        <ProgressBar value={c.raisedAmount} max={c.targetAmount} />
-        <div className="flex items-baseline justify-between text-sm tabular-nums text-redup">
-          <span>
-            <span className="font-semibold text-tinta">{formatUsdt(c.raisedAmount)}</span> {tr("dari", "of")} {formatUsdt(c.targetAmount)} USDT
-          </span>
-          <span className="font-semibold text-daun">{pct}%</span>
-        </div>
-        <div className="flex items-center justify-between border-t border-garis pt-3 text-sm">
-          <span className="text-redup">{tr("Proyeksi imbal hasil", "Projected return")}</span>
-          <span className="font-semibold tabular-nums text-daun">{formatPercent(projectedInvestorReturn(c.targetAmount, c.estimatedRevenue))} / {tr("musim", "season")}</span>
-        </div>
-      </div>
-    </Link>
-  );
-}

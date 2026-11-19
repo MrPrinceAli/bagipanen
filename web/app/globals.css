@@ -204,6 +204,25 @@ body {
   mask-image: radial-gradient(130% 100% at 50% 35%, #000 42%, transparent 82%);
 }
 
+/* Foto latar hero bergerak sangat pelan supaya terasa hidup tanpa mencuri
+   perhatian dari teks di atasnya. */
+.latar-hanyut {
+  animation: latar-hanyut 22s ease-in-out both;
+}
+@keyframes latar-hanyut {
+  from {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.2%, -1%, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .latar-hanyut {
+    animation: none;
+  }
+}
+
 /* ---------- Peralihan antarhalaman ----------
    Isi halaman naik sedikit sambil kabur lalu menajam. Kurva ease-out yang
    panjang di ujung membuat gerakannya berhenti halus, bukan mengerem mendadak.
