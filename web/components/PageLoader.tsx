@@ -27,32 +27,32 @@ export function PlantProgress({ value, className }: { value: number; className?:
     <svg viewBox="0 0 160 160" className={cn("overflow-visible", className)} aria-hidden>
       <defs>
         <radialGradient id="pl-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#edc56a" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#edc56a" stopOpacity="0" />
+          <stop offset="0" stopColor="#57c76a" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#57c76a" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="pl-soil" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8d5a1c" />
-          <stop offset="1" stopColor="#4a2f18" />
+          <stop offset="0" stopColor="#9c7a52" />
+          <stop offset="1" stopColor="#6b513a" />
         </linearGradient>
       </defs>
       <circle cx="80" cy="62" r="62" fill="url(#pl-glow)" style={{ opacity: 0.25 + v / 160, transition: "opacity .4s" }} />
       {/* Tetes air (menyiram) selama belum selesai */}
       {v < 100 &&
         [58, 80, 102].map((x, i) => (
-          <path key={x} className="loader-drop" style={{ animationDelay: `${i * 0.35}s` }} d={`M${x} 6 C${x - 3} 12 ${x - 3} 16 ${x} 17 C${x + 3} 16 ${x + 3} 12 ${x} 6 Z`} fill="#8fc2a3" />
+          <path key={x} className="loader-drop" style={{ animationDelay: `${i * 0.35}s` }} d={`M${x} 6 C${x - 3} 12 ${x - 3} 16 ${x} 17 C${x + 3} 16 ${x + 3} 12 ${x} 6 Z`} fill="#85cd96" />
         ))}
       <ellipse cx="80" cy="140" rx="52" ry="11" fill="url(#pl-soil)" />
-      <ellipse cx="80" cy="136" rx="40" ry="5" fill="#a87a45" opacity="0.6" />
+      <ellipse cx="80" cy="136" rx="40" ry="5" fill="#b49b80" opacity="0.5" />
       <path
         d="M80 138 C78 116 85 98 80 78 C76 62 83 48 80 30"
         pathLength={100}
-        stroke="#5fa27b"
+        stroke="#2f9c49"
         strokeWidth="4.5"
         strokeLinecap="round"
         fill="none"
         style={{ strokeDasharray: 100, strokeDashoffset: 100 - Math.min(100, v * 1.05), transition: "stroke-dashoffset .35s ease-out" }}
       />
-      <g fill="#3d855d" style={{ transition: "transform .5s cubic-bezier(.3,1.6,.5,1)" }}>
+      <g fill="#1e8538" style={{ transition: "transform .5s cubic-bezier(.3,1.6,.5,1)" }}>
         <path style={{ ...leaf(25), transformOrigin: "80px 116px", transition: "transform .5s cubic-bezier(.3,1.6,.5,1)" }} d="M80 116 C66 104 52 108 46 120 C60 126 72 124 80 116 Z" />
         <path style={{ ...leaf(50), transformOrigin: "81px 98px", transition: "transform .5s cubic-bezier(.3,1.6,.5,1)" }} d="M81 98 C94 86 108 88 114 100 C100 106 88 106 81 98 Z" />
         <path style={{ ...leaf(75), transformOrigin: "79px 72px", transition: "transform .5s cubic-bezier(.3,1.6,.5,1)" }} d="M79 72 C67 62 55 64 50 74 C62 80 72 79 79 72 Z" />
@@ -67,7 +67,7 @@ export function PlantProgress({ value, className }: { value: number; className?:
           [88, 41, 32],
           [80, 34, 0],
         ].map(([x, y, r]) => (
-          <ellipse key={`${x}${y}`} cx={x} cy={y} rx="3" ry="6" fill="#edc56a" transform={`rotate(${r} ${x} ${y})`} />
+          <ellipse key={`${x}${y}`} cx={x} cy={y} rx="3" ry="6" fill="#57c76a" transform={`rotate(${r} ${x} ${y})`} />
         ))}
       </g>
     </svg>
@@ -162,7 +162,7 @@ export function InitialLoader() {
       aria-live="polite"
       aria-label={`${tr("Memuat BagiPanen", "Loading BagiPanen")} ${value}%`}
       className={cn(
-        "glow-hutan fixed inset-0 z-[100] grid place-items-center bg-hutan-950 text-white",
+        "fixed inset-0 z-[100] grid place-items-center bg-dasar text-tinta",
         phase === "reveal" && "pointer-events-none",
       )}
     >
@@ -171,16 +171,16 @@ export function InitialLoader() {
         <div ref={plant} className="loader-plant">
           <PlantProgress value={value} className="size-40 sm:size-48" />
         </div>
-        <p className="mt-4 font-display text-6xl font-semibold tracking-tight tabular-nums">
+        <p className="judul mt-4 text-6xl tabular-nums">
           {value}
-          <span className="text-emas-300">%</span>
+          <span className="text-daun">%</span>
         </p>
-        <p className="mt-2 text-sm text-white/60">{messageFor(value)}</p>
-        <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-linear-to-r from-hutan-400 to-emas-300 transition-[width] duration-200" style={{ width: `${value}%` }} />
+        <p className="mt-2 text-sm text-redup">{messageFor(value)}</p>
+        <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-dasar-lembut">
+          <div className="h-full rounded-full bg-linear-to-r from-daun to-daun-terang transition-[width] duration-200" style={{ width: `${value}%` }} />
         </div>
-        <p className="mt-6 font-display text-lg font-semibold text-white/90">
-          Bagi<span className="text-emas-300">Panen</span>
+        <p className="judul-kecil mt-6 text-lg text-tinta">
+          Bagi<span className="text-daun">Panen</span>
         </p>
       </div>
     </div>
@@ -252,20 +252,20 @@ export function NavigationLoader() {
     <>
       <div className="fixed inset-x-0 top-0 z-[90] h-1 bg-transparent" role="progressbar" aria-valuenow={value} aria-label={tr("Memuat halaman", "Loading page")}>
         <div
-          className="h-full bg-linear-to-r from-hutan-400 via-emas-300 to-emas-400 shadow-[0_0_12px_rgb(237_197_106/0.8)] transition-[width] duration-200 ease-out"
+          className="h-full bg-linear-to-r from-daun via-daun-terang to-daun shadow-[0_0_12px_rgb(87_199_106/0.6)] transition-[width] duration-200 ease-out"
           style={{ width: `${value}%` }}
         />
       </div>
       {showCard && (
-        <div className="pointer-events-none fixed inset-0 z-[85] grid place-items-center bg-hutan-950/25 backdrop-blur-[2px]">
-          <div className="flex items-center gap-4 rounded-3xl bg-hutan-950/95 px-6 py-4 text-white shadow-lift ring-1 ring-white/10">
+        <div className="pointer-events-none fixed inset-0 z-[85] grid place-items-center bg-dasar/40 backdrop-blur-[2px]">
+          <div className="flex items-center gap-4 rounded-3xl bg-dasar-kartu px-6 py-4 text-tinta shadow-lift ring-1 ring-garis">
             <PlantProgress value={value} className="size-16" />
             <div>
-              <p className="font-display text-3xl font-semibold tabular-nums">
+              <p className="judul-sedang text-3xl tabular-nums">
                 {value}
-                <span className="text-emas-300">%</span>
+                <span className="text-daun">%</span>
               </p>
-              <p className="text-xs text-white/60">{messageFor(value)}</p>
+              <p className="text-xs text-redup">{messageFor(value)}</p>
             </div>
           </div>
         </div>

@@ -111,12 +111,14 @@ const groups = (): Group[] => [
 
 function Item({ q, a }: QA) {
   return (
-    <details className="group border-t border-krem-200 py-4 first:border-t-0">
-      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-semibold text-hutan-950 [&::-webkit-details-marker]:hidden">
-        <span className="text-pretty">{q}</span>
-        <ChevronDown className="mt-0.5 size-5 shrink-0 text-hutan-500 transition group-open:rotate-180" aria-hidden />
+    <details className="group border-t border-garis py-4 first:border-t-0">
+      <summary className="flex cursor-pointer list-none items-start gap-4 font-semibold text-tinta [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1 text-pretty">{q}</span>
+        <ChevronDown className="mt-0.5 size-5 shrink-0 text-daun transition group-open:rotate-180" aria-hidden />
       </summary>
-      <div className="mt-2 max-w-3xl leading-relaxed text-pretty text-stone-600">{a}</div>
+      {/* pe-9 = lebar ikon (1.25rem) + gap (1rem), supaya tepi kanan jawaban
+          lurus dengan tepi kanan pertanyaan, bukan berhenti sembarangan. */}
+      <div className="mt-3 pe-9 text-justify leading-relaxed hyphens-auto text-redup">{a}</div>
     </details>
   );
 }
@@ -130,7 +132,7 @@ export default function FaqPage() {
         description={tr("Cara kerja, risiko, dan batasan BagiPanen, dijelaskan apa adanya.", "How BagiPanen works, its risks, and its limits, explained plainly.")}
         actions={
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/coba" variant="gold">
+            <ButtonLink href="/coba" variant="daun">
               {tr("Coba demo", "Try the demo")} <ArrowRight className="size-4" aria-hidden />
             </ButtonLink>
             <ButtonLink href="/transparansi" variant="light">
@@ -142,10 +144,10 @@ export default function FaqPage() {
       <PageBody>
         {groups().map((g, i) => (
           <Reveal key={g.title} delay={i === 0 ? 0 : 60}>
-            <section className="rounded-3xl border border-krem-200 bg-white p-5 shadow-soft sm:p-7">
-              <div className="mb-2 flex items-center gap-3">
+            <section className="rounded-3xl border border-garis bg-dasar-kartu p-5 shadow-soft sm:p-7">
+              <div className="mb-4 flex items-center gap-3">
                 <IconBubble icon={g.icon} />
-                <h2 className="font-display text-2xl font-semibold text-hutan-950">{g.title}</h2>
+                <h2 className="judul-kecil text-2xl text-tinta">{g.title}</h2>
               </div>
               {g.items.map((it) => (
                 <Item key={it.q} {...it} />
