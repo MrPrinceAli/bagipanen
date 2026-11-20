@@ -3,6 +3,8 @@
 import { getLang, tr } from "@/lib/i18n";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   BadgeCheck,
   Blocks,
   Bot,
@@ -20,7 +22,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CampaignCard } from "@/components/CampaignCard";
 import { PoweredBy } from "@/components/BrandLogos";
 import { CardSlider } from "@/components/CardSlider";
@@ -362,9 +364,15 @@ function HeroTeks() {
  * masing-masing membawa chip, penghitung, dan baris penunjuk panel berikutnya.
  * Rel-nya mengikuti posisi gulir, jadi titiknya menyala saat panelnya terlewati.
  */
+/**
+ * Empat pengaman sebagai korsel mendatar. Sengaja TIDAK memakai panggung sticky
+ * bertinggi tetap: isinya lebih tinggi daripada layar pendek (mis. laptop 14"
+ * pada zoom 100%) sehingga panelnya terpotong. Korsel biasa tidak terikat tinggi
+ * layar sama sekali, jadi aman di semua ukuran dan tingkat zoom.
+ */
 function SolusiSection() {
-  const reduced = useReducedMotion();
-  const [ref, progress] = useScrollProgress<HTMLElement>();
+  const rel = useRef<HTMLDivElement>(null);
+  const [aktif, setAktif] = useState(0);
   const langkah = [
     { nama: tr("Dua kunci", "Two keys"), sub: tr("Agen AI + koperasi", "AI agent + cooperative") },
     { nama: tr("Bagi hasil", "Profit split"), sub: tr("Modal kembali dulu", "Capital returns first") },
@@ -372,56 +380,59 @@ function SolusiSection() {
     { nama: tr("Saksi cuaca", "Weather witness"), sub: tr("Data Open-Meteo", "Open-Meteo data") },
   ];
   const n = langkah.length;
-  const jalan = Math.min(1, Math.max(0, (progress - 0.06) / 0.82));
-  // Panel berhenti rata di tiap langkah, lalu meluncur di sepertiga tengah
-  // segmennya. Tanpa jeda ini panel ikut bergeser terus dan jarang terlihat utuh.
-  const pos = jalan * (n - 1);
-  const ke = Math.min(n - 2, Math.floor(pos));
-  const sisa = Math.min(1, Math.max(0, pos - ke));
-  const luncur = sisa < 0.42 ? 0 : sisa > 0.78 ? 1 : (sisa - 0.42) / 0.36;
-  const geser = reduced ? 0 : Math.min(n - 1, ke + luncur);
-  const aktif = reduced ? 0 : Math.round(geser);
+
+  const keIndeks = (i: number) => {
+    const el = rel.current;
+    const anak = el?.children[i] as HTMLElement | undefined;
+    if (el && anak) el.scrollTo({ left: anak.offsetLeft - el.offsetLeft, behavior: "smooth" });
+  };
+
+  const padaGulir = () => {
+    const el = rel.current;
+    if (!el) return;
+    const anak = [...el.children] as HTMLElement[];
+    const kiri = el.scrollLeft + el.offsetLeft;
+    let dekat = 0;
+    anak.forEach((a, i) => {
+      if (Math.abs(a.offsetLeft - kiri) < Math.abs(anak[dekat].offsetLeft - kiri)) dekat = i;
+    });
+    setAktif(dekat);
+  };
 
   return (
-    <section ref={ref} className="relative h-[320svh] bg-dasar">
-      <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center overflow-hidden">
-        <Container className="w-full">
-          <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-            <div className="max-w-xl">
-              <div className="label-baris mb-4">
-                <span className="label-pil label-atas text-tinta">{tr("Pengaman", "Safeguards")}</span>
-              </div>
-              <h2 className="judul-sedang text-[1.9rem] sm:text-[2.4rem]">
-                <span className="text-tinta">{tr("Dikunci. Diperiksa. Dibagi.", "Locked. Checked. Shared.")}</span>{" "}
-                <span className="text-redup/55">{tr("Empat pengaman, satu kontrak.", "Four safeguards, one contract.")}</span>
-              </h2>
+    <section className="bg-dasar py-16 sm:py-24">
+      <Container>
+        <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <div className="max-w-xl">
+            <div className="label-baris mb-4">
+              <span className="label-pil label-atas text-tinta">{tr("Pengaman", "Safeguards")}</span>
             </div>
-            <div className="w-full lg:max-w-md">
-              <RelLangkah langkah={langkah} aktif={aktif} />
-            </div>
+            <h2 className="judul-sedang text-[1.9rem] sm:text-[2.4rem]">
+              <span className="text-tinta">{tr("Dikunci. Diperiksa. Dibagi.", "Locked. Checked. Shared.")}</span>{" "}
+              <span className="text-redup/55">{tr("Empat pengaman, satu kontrak.", "Four safeguards, one contract.")}</span>
+            </h2>
+            <p className="mt-4 max-w-md text-pretty text-redup">
+              {tr(
+                "Uangmu tidak dititipkan ke siapa pun. Tiap tahap punya pemeriksanya sendiri, dan tahap berikutnya baru terbuka setelah tahap sebelumnya lolos.",
+                "Your money is not handed to anyone. Each stage has its own checker, and the next stage only opens once the previous one passes.",
+              )}
+            </p>
           </div>
+          <div className="w-full lg:max-w-md">
+            <RelLangkah langkah={langkah} aktif={aktif} onPilih={keIndeks} />
+          </div>
+        </div>
+      </Container>
 
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-12">
-            <div className="hidden flex-col justify-between lg:flex">
-              <p className="text-pretty text-redup">
-                {tr(
-                  "Uangmu tidak dititipkan ke siapa pun. Tiap tahap punya pemeriksanya sendiri, dan tahap berikutnya baru terbuka setelah tahap sebelumnya lolos.",
-                  "Your money is not handed to anyone. Each stage has its own checker, and the next stage only opens once the previous one passes.",
-                )}
-              </p>
-              <div className="label-baris mt-10">
-                <span className="label-atas shrink-0 text-redup">{tr("Gulir untuk mengikuti alurnya", "Scroll to follow the flow")}</span>
-              </div>
-            </div>
+      {/* Korsel: digeser tangan, roda, atau tombol. Tepi kiri sejajar Container. */}
+      <div
+        ref={rel}
+        onScroll={padaGulir}
+        className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <span className="w-4 shrink-0 sm:w-6 lg:w-[max(1.5rem,calc((100vw-80rem)/2+2rem))]" aria-hidden />
 
-            {/* Rel panel yang bergeser ke kiri mengikuti posisi gulir. */}
-            <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mx-0 lg:overflow-hidden lg:px-0">
-              <div
-                className="flex snap-x snap-mandatory gap-6 lg:snap-none lg:transition-transform lg:duration-300 lg:ease-out"
-                style={{ ["--i" as string]: geser }}
-                data-geser
-              >
-          <div className="w-[min(46rem,86vw)] shrink-0 snap-start lg:w-[var(--panel)]">
+          <div className="w-[min(46rem,88vw)] shrink-0 snap-start lg:w-[min(46rem,58vw)]">
             <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
               <div className="flex items-start justify-between gap-3">
                 <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />
@@ -466,7 +477,7 @@ function SolusiSection() {
               </PanelLanjut>
             </Card>
           </div>
-          <div className="w-[min(46rem,86vw)] shrink-0 snap-start lg:w-[var(--panel)]">
+          <div className="w-[min(46rem,88vw)] shrink-0 snap-start lg:w-[min(46rem,58vw)]">
             <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
               <div className="flex items-start justify-between gap-3">
                 <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />
@@ -504,17 +515,35 @@ function SolusiSection() {
               </PanelLanjut>
             </Card>
           </div>
-          <div className="w-[min(46rem,86vw)] shrink-0 snap-start lg:w-[var(--panel)]">
+          <div className="w-[min(46rem,88vw)] shrink-0 snap-start lg:w-[min(46rem,58vw)]">
             <GeminiVisionCard nomor={3} dari={4} />
           </div>
-          <div className="w-[min(46rem,86vw)] shrink-0 snap-start lg:w-[var(--panel)]">
+          <div className="w-[min(46rem,88vw)] shrink-0 snap-start lg:w-[min(46rem,58vw)]">
             <OpenMeteoCard nomor={4} dari={4} />
           </div>
-              </div>
-            </div>
-          </div>
-        </Container>
+        <span className="w-4 shrink-0 sm:w-6 lg:w-[max(1.5rem,calc((100vw-80rem)/2+2rem))]" aria-hidden />
       </div>
+
+      <Container className="mt-6 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => keIndeks(Math.max(0, aktif - 1))}
+          disabled={aktif === 0}
+          aria-label={tr("Pengaman sebelumnya", "Previous safeguard")}
+          className="grid size-10 place-items-center rounded-full border border-garis bg-dasar-kartu text-redup transition hover:border-redup hover:text-tinta disabled:opacity-35"
+        >
+          <ChevronLeft className="size-4" aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={() => keIndeks(Math.min(n - 1, aktif + 1))}
+          disabled={aktif === n - 1}
+          aria-label={tr("Pengaman berikutnya", "Next safeguard")}
+          className="grid size-10 place-items-center rounded-full border border-garis bg-dasar-kartu text-redup transition hover:border-redup hover:text-tinta disabled:opacity-35"
+        >
+          <ChevronRight className="size-4" aria-hidden />
+        </button>
+      </Container>
     </section>
   );
 }
@@ -568,7 +597,7 @@ function ProblemStatement() {
 
   return (
     <section id="kenapa" ref={ref} className="relative h-[230svh] bg-dasar text-tinta">
-      <div className="sticky top-28 flex h-[calc(100svh-7rem)] items-center overflow-hidden lg:top-16 lg:h-[calc(100svh-4rem)]">
+      <div className="sticky top-20 flex min-h-[calc(100svh-5rem)] items-center py-10 lg:top-16 lg:min-h-[calc(100svh-4rem)]">
         <div className="pola-bedengan absolute inset-0" aria-hidden />
         <Container className="relative">
           <div className="label-baris mb-6 max-w-5xl sm:mb-8">
@@ -578,7 +607,7 @@ function ProblemStatement() {
             <p
               key={p}
               className={cn(
-                "judul-sedang max-w-4xl text-[1.45rem] leading-[1.28] min-[400px]:text-[1.7rem] min-[400px]:leading-[1.3] sm:text-4xl sm:leading-[1.25] lg:text-[2.75rem]",
+                "judul-sedang max-w-4xl text-[clamp(1.35rem,2.6vh+0.6rem,2.75rem)] leading-[1.3]",
                 p > 0 && "mt-4 sm:mt-6",
               )}
             >

@@ -23,7 +23,7 @@ function ProposalPanel({ on }: PanelProps) {
     [tr("Perkiraan jual", "Expected sales"), tr("1.650 USDT", "1,650 USDT")],
   ];
   return (
-    <div data-on={onAttr(on)} className="how-panel how-paper relative h-full min-h-[27rem] -rotate-1 rounded-[1.75rem] p-6 pl-16 text-[#3b2a14] sm:p-8 sm:pl-20">
+    <div data-on={onAttr(on)} className="how-panel how-paper relative h-full min-h-[22rem] rounded-[1.75rem] p-4 pl-10 text-[#3b2a14] sm:-rotate-1 sm:p-8 sm:pl-20 sm:min-h-[27rem]">
       <span className="how-clip absolute -top-4 left-9 rotate-[8deg]" aria-hidden />
       <p className="font-mono text-[11px] font-bold tracking-[0.25em] text-[#6b5a35] uppercase">{tr("Formulir pengajuan · No. 007", "Proposal form · No. 007")}</p>
       <p className="mt-2 font-display text-2xl font-semibold">{tr("Modal tanam cabai merah", "Red chili crop funding")}</p>
@@ -31,7 +31,7 @@ function ProposalPanel({ on }: PanelProps) {
         <dl className="flex flex-col gap-2.5">
           {rows.map(([k, v]) => (
             <div key={k} className="flex items-baseline gap-2">
-              <dt className="w-24 shrink-0 font-mono text-[10px] tracking-wider text-[#6b5a35]/80 uppercase sm:w-28">{k}</dt>
+              <dt className="w-16 shrink-0 font-mono text-[10px] tracking-wider text-[#6b5a35]/80 uppercase sm:w-28">{k}</dt>
               <dd className="flex-1 border-b border-dotted border-[#6b5a35]/50 pb-0.5 font-display text-lg leading-none italic">{v}</dd>
             </div>
           ))}

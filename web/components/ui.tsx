@@ -384,13 +384,14 @@ export function PanelLanjut({ judul, children }: { judul: string; children: Reac
 }
 
 /** Rel langkah bertitik. Titik yang sudah dilewati terisi hijau. */
-export function RelLangkah({ langkah, aktif }: { langkah: { nama: string; sub: string }[]; aktif: number }) {
+export function RelLangkah({ langkah, aktif, onPilih }: { langkah: { nama: string; sub: string }[]; aktif: number; onPilih?: (i: number) => void }) {
   return (
     <ol className="flex w-full items-start" aria-label="Urutan tahap">
       {langkah.map((s, i) => {
         const lewat = i <= aktif;
         return (
           <li key={s.nama} className={cn("relative min-w-0", i === langkah.length - 1 ? "shrink-0" : "flex-1")}>
+            <button type="button" onClick={() => onPilih?.(i)} disabled={!onPilih} className="block w-full text-left disabled:cursor-default">
             <div className="flex items-center">
               <span
                 className={cn(
@@ -405,6 +406,7 @@ export function RelLangkah({ langkah, aktif }: { langkah: { nama: string; sub: s
             </div>
             <p className={cn("mt-3 truncate pe-3 text-sm font-medium transition-colors", lewat ? "text-tinta" : "text-redup")}>{s.nama}</p>
             <p className="truncate pe-3 text-xs text-redup">{s.sub}</p>
+            </button>
           </li>
         );
       })}

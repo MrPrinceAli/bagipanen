@@ -43,7 +43,7 @@ export function CampaignCard({ c }: { c: CampaignSummary }) {
   return (
     <Link
       href={`/campaign/${c.address}`}
-      className="group flex flex-col overflow-hidden rounded-3xl border border-garis bg-dasar-kartu shadow-soft transition duration-300 hover:-translate-y-1 hover:border-redup/40 hover:shadow-lift"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-garis bg-dasar-kartu shadow-soft transition duration-300 hover:-translate-y-1 hover:border-redup/40 hover:shadow-lift"
     >
       <div className="relative h-52 overflow-hidden bg-dasar-lembut">
         <CampaignCover cid={meta?.coverImageCID} commodity={c.commodity} className="transition duration-700 group-hover:scale-105" />
@@ -60,7 +60,7 @@ export function CampaignCard({ c }: { c: CampaignSummary }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-4 p-5">
-        <h3 className="judul-kecil text-lg text-tinta transition group-hover:text-daun">
+        <h3 className="judul-kecil line-clamp-2 min-h-[2.8125rem] text-lg text-tinta transition group-hover:text-daun">{/* dikunci setinggi dua baris supaya tinggi semua kartu sama, judul satu baris tidak membuat kartunya lebih pendek */}
           {meta?.title ?? `${trTerm(c.commodity)} ${tr("di", "in")} ${c.locationName}`}
         </h3>
         <div className="flex flex-col gap-2">
