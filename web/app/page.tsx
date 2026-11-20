@@ -116,10 +116,32 @@ export default function HomePage() {
       {/* ------------------------------------------------- Kenapa (gulir) */}
       <ProblemStatement />
 
-      {/* ------------------------------------------------------- Angka */}
+      {/* --------------------------------------- Angka: aturan + data rantai */}
       <section className="bg-dasar pb-16 text-tinta sm:pb-20">
-        <Container className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
+        <Container>
+          <Reveal>
+            {/* Satu panel, dua tingkat. Pemisahnya garis rambut (gap-px di atas
+                latar garis), bukan kartu mengambang, supaya terbaca sebagai satu
+                tabel: tingkat atas aturan yang tidak berubah, tingkat bawah
+                angka yang dibaca langsung dari kontrak. */}
+            <div className="overflow-hidden rounded-[1.25rem] border border-garis">
+              <div className="grid gap-px bg-garis sm:grid-cols-3">
+                {facts().map((f) => (
+                  <div key={f.label} className="bg-daun-lembut px-5 py-5 sm:px-6">
+                    <p className="judul-sedang text-[1.75rem] tabular-nums text-daun-tua sm:text-[2.1rem]">{f.value}</p>
+                    <p className="mt-1 text-xs leading-snug text-daun-tua/70 sm:text-sm">{f.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3 border-y border-garis bg-dasar-kartu px-5 py-2.5 sm:px-6">
+                <span className="size-1.5 shrink-0 rounded-full bg-daun" aria-hidden />
+                <p className="label-atas text-redup">{tr("Dibaca langsung dari kontrak", "Read straight from the contract")}</p>
+                <span className="h-px flex-1 bg-garis" aria-hidden />
+              </div>
+
+              <div className="grid gap-px bg-garis sm:grid-cols-2 lg:grid-cols-4">
+                {[
             {
               icon: HandCoins,
               label: tr("Dana tersalurkan", "Funds deployed"),
@@ -146,13 +168,23 @@ export default function HomePage() {
               value: regs ? regs.farmers.length : "…",
               sub: regs ? tr(`didampingi ${regs.cooperatives.length} koperasi`, `supported by ${regs.cooperatives.length} cooperatives`) : tr("memuat…", "loading…"),
             },
-          ].map((s, i) => (
-            <Reveal key={s.label} delay={i * 90}>
-              <Stat icon={s.icon} label={s.label} value={s.value} sub={s.sub} />
-            </Reveal>
-          ))}
+          ].map((s) => (
+                  <div key={s.label} className="flex flex-col gap-1 bg-dasar-kartu px-5 py-5 sm:px-6">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="label-atas text-redup">{s.label}</p>
+                      <s.icon className="size-4 text-daun" aria-hidden />
+                    </div>
+                    <p className="judul-sedang text-[1.75rem] tabular-nums text-tinta sm:text-[2.1rem]">{s.value}</p>
+                    {s.sub && <p className="text-xs leading-relaxed text-redup">{s.sub}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
         </Container>
+
         <Container className="mt-8">
+
           <Reveal>
             <ul
               aria-label={tr("Teknologi yang dipakai", "Technologies used")}
@@ -593,22 +625,21 @@ function ProblemStatement() {
   const [paragraphs] = useState(statementParagraphs);
   const n = paragraphs.flat().length;
   const lit = reduced ? n : Math.round(Math.min(1, Math.max(0, (progress - 0.06) / 0.72)) * n);
-  const factsShown = reduced || progress > 0.8;
 
   return (
     <section id="kenapa" ref={ref} className="relative h-[230svh] bg-dasar text-tinta">
-      <div className="sticky top-20 flex min-h-[calc(100svh-5rem)] items-center py-10 lg:top-16 lg:min-h-[calc(100svh-4rem)]">
+      <div className="sticky top-20 flex min-h-[calc(100svh-5rem)] items-center py-[clamp(1rem,2.5vh,1.75rem)] lg:top-16 lg:min-h-[calc(100svh-4rem)]">
         <div className="pola-bedengan absolute inset-0" aria-hidden />
         <Container className="relative">
-          <div className="label-baris mb-6 max-w-5xl sm:mb-8">
+          <div className="label-baris mb-[clamp(0.75rem,2vh,1.5rem)] max-w-5xl">
             <span className="label-pil label-atas text-tinta">{tr("Kenapa BagiPanen", "Why BagiPanen")}</span>
           </div>
           {paragraphs.map((words, p) => (
             <p
               key={p}
               className={cn(
-                "judul-sedang max-w-4xl text-[clamp(1.35rem,2.6vh+0.6rem,2.75rem)] leading-[1.3]",
-                p > 0 && "mt-4 sm:mt-6",
+                "judul-sedang max-w-5xl text-[clamp(1.6rem,3.5vh+0.65rem,3.5rem)] leading-[1.24]",
+                p > 0 && "mt-[clamp(0.75rem,2.2vh,1.5rem)]",
               )}
             >
               {words.map((w) =>
@@ -637,19 +668,6 @@ function ProblemStatement() {
               )}
             </p>
           ))}
-          <dl
-            className={cn(
-              "mt-6 grid max-w-3xl grid-cols-3 gap-3 transition duration-700 sm:mt-10 sm:gap-6",
-              factsShown ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
-            )}
-          >
-            {facts().map((f) => (
-              <div key={f.label} className="border-l border-daun/35 pl-3 sm:pl-4">
-                <dt className="judul-sedang text-2xl tabular-nums text-daun sm:text-4xl">{f.value}</dt>
-                <dd className="mt-1 text-xs leading-snug text-balance text-redup sm:text-sm">{f.label}</dd>
-              </div>
-            ))}
-          </dl>
         </Container>
       </div>
     </section>
@@ -726,6 +744,7 @@ function HowItWorks() {
   const aktif = Math.min(n - 1, Math.floor(progress * n * 0.999));
   const adegan = SCENES[aktif];
   const s = STEPS[aktif];
+  const berikut = aktif < n - 1 ? STEPS[aktif + 1] : null;
 
   const lompat = (i: number) => {
     const el = ref.current;
@@ -736,48 +755,71 @@ function HowItWorks() {
   };
 
   return (
-    <section id="cara-kerja" ref={ref} className="relative scroll-mt-0 bg-dasar" style={{ height: `${n * 100}svh` }}>
+    <section id="cara-kerja" ref={ref} className="relative bg-dasar" style={{ height: `${n * 100}svh` }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="kertas-kisi absolute inset-0 opacity-70" aria-hidden />
-        <div className="absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_0%,rgb(87_199_106/0.10),transparent_70%)]" aria-hidden />
+        <div className="kertas-kisi absolute inset-0 opacity-55" aria-hidden />
+        <div className="absolute inset-0 bg-[radial-gradient(75%_60%_at_50%_0%,rgb(87_199_106/0.09),transparent_72%)]" aria-hidden />
 
-        {/* Angka tahap raksasa di belakang isi. */}
-        <span
-          key={`angka-${aktif}`}
-          aria-hidden
-          className="tahap-angka pointer-events-none absolute -bottom-[6vh] right-[-2vw] font-[family-name:var(--font-judul)] text-[38vh] leading-none font-bold tracking-[-0.06em] text-tinta/[0.07] select-none"
-        >
-          0{aktif + 1}
-        </span>
+        {/* Tanda potong di empat sudut, seperti tanda registrasi cetakan. */}
+        {[
+          "left-[clamp(0.6rem,1.8vh,1.25rem)] top-[clamp(4.25rem,7.5vh,5rem)] [background-position:left_top,left_top]",
+          "right-[clamp(0.6rem,1.8vh,1.25rem)] top-[clamp(4.25rem,7.5vh,5rem)] [background-position:right_top,right_top]",
+          "left-[clamp(0.6rem,1.8vh,1.25rem)] bottom-[clamp(0.6rem,1.8vh,1.25rem)] [background-position:left_bottom,left_bottom]",
+          "right-[clamp(0.6rem,1.8vh,1.25rem)] bottom-[clamp(0.6rem,1.8vh,1.25rem)] [background-position:right_bottom,right_bottom]",
+        ].map((pos) => (
+          <span key={pos} aria-hidden className={cn("tanda-potong pointer-events-none absolute size-5 opacity-30", pos)} />
+        ))}
 
-        <Container className="relative grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.5rem,1.8vh,1.5rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(1rem,2.6vh,2rem)]">
-          {/* Baris atas: label tahap + garis tinta tebal */}
-          <div className="flex items-end justify-between gap-6 border-b-2 border-tinta pb-[clamp(0.4rem,1.1vh,0.85rem)]">
-            <p className="font-mono text-[clamp(0.6rem,1.4vh,0.75rem)] font-semibold tracking-[0.22em] text-tinta uppercase">
-              {tr("Cara kerja", "How it works")} — {tr("satu musim tanam", "one growing season")}
+        <Container className="relative grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.75rem,2.2vh,1.75rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(1rem,2.6vh,1.75rem)]">
+          {/* Kepala: label, pita kemajuan sebagai garis cetak, penghitung */}
+          <div className="flex items-center gap-[clamp(0.75rem,2vw,2rem)] border-b-2 border-tinta pb-[clamp(0.4rem,1.1vh,0.85rem)]">
+            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] font-semibold tracking-[0.24em] text-tinta uppercase">
+              {tr("Satu musim tanam", "One growing season")}
             </p>
-            <p className="font-mono text-[clamp(0.6rem,1.4vh,0.75rem)] tracking-[0.22em] text-redup tabular-nums">
-              {String(aktif + 1).padStart(2, "0")} <span className="text-redup/50">/</span> {String(n).padStart(2, "0")}
+            <span className="relative h-[3px] flex-1 bg-tinta/12" aria-hidden>
+              <span className="absolute inset-y-0 left-0 bg-daun transition-[width] duration-200 ease-out" style={{ width: `${progress * 100}%` }} />
+            </span>
+            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] tracking-[0.24em] text-redup tabular-nums">
+              {String(aktif + 1).padStart(2, "0")} <span className="text-redup/40">/</span> {String(n).padStart(2, "0")}
             </p>
           </div>
 
-          {/* Tengah: teks kiri, visual kanan. min-h-0 supaya tidak pernah meluber. */}
-          <div className="grid min-h-0 items-center gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
-            <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col justify-center overflow-hidden">
-              <span className="inline-block border-2 border-tinta bg-dasar px-2.5 py-1 font-mono text-[clamp(0.55rem,1.3vh,0.7rem)] font-bold tracking-[0.2em] text-tinta uppercase shadow-[3px_3px_0_var(--color-daun)]">
-                {musim[aktif]}
-              </span>
-              <h3 className="judul mt-[clamp(0.6rem,1.6vh,1.25rem)] text-[clamp(1.6rem,5vh,3.4rem)] text-tinta">{s.title}</h3>
-              <p className="mt-[clamp(0.4rem,1.3vh,1rem)] max-w-lg text-[clamp(0.78rem,1.65vh,1rem)] leading-relaxed text-pretty text-redup">
+          {/* Tengah: kolom kiri dibagi tiga dan disebar tegak, jadi tidak ada ruang mati */}
+          <div className="grid min-h-0 gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-[clamp(2rem,4vw,4rem)]">
+            <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col overflow-hidden">
+              {/* angka, badge, judul, dan isi dikelompokkan lalu dipusatkan;
+                  hanya baris "lalu" yang menempel di dasar kolom */}
+              <div className="my-auto">
+              <div className="flex items-start gap-[clamp(0.75rem,2vw,1.5rem)]">
+                <p className="angka-garis font-[family-name:var(--font-judul)] text-[clamp(3.25rem,13vh,8rem)] leading-[0.78] font-bold tracking-[-0.06em]" aria-hidden>
+                  {String(aktif + 1).padStart(2, "0")}
+                </p>
+                <span className="mt-[0.4em] inline-flex shrink-0 border-2 border-tinta bg-dasar px-2.5 py-1 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] font-bold tracking-[0.2em] text-tinta uppercase shadow-[3px_3px_0_var(--color-daun)]">
+                  {musim[aktif]}
+                </span>
+              </div>
+
+              <h3 className="judul mt-[clamp(0.6rem,1.8vh,1.5rem)] text-[clamp(1.7rem,5.4vh,3.6rem)] text-tinta">{s.title}</h3>
+              <p className="mt-[clamp(0.4rem,1.3vh,1rem)] max-w-lg text-[clamp(0.8rem,1.7vh,1.05rem)] leading-relaxed text-pretty text-redup">
                 {s.body}
               </p>
+              </div>
+
+              <div className="flex items-baseline gap-3 border-t border-tinta/20 pt-[clamp(0.4rem,1.2vh,0.85rem)]">
+                <span className="shrink-0 font-mono text-[clamp(0.5rem,1.2vh,0.65rem)] tracking-[0.2em] text-redup uppercase">
+                  {berikut ? tr("Lalu", "Next") : tr("Selesai", "Done")}
+                </span>
+                <span className="truncate text-[clamp(0.75rem,1.6vh,0.95rem)] font-medium text-tinta">
+                  {berikut ? berikut.title : tr("Hasil panen sudah dibagi", "The harvest has been split")}
+                </span>
+              </div>
             </div>
 
             <div
               key={`visual-${aktif}`}
               className={cn(
-                "tahap-masuk relative hidden min-h-0 w-full overflow-hidden border-2 border-tinta shadow-[8px_8px_0_var(--color-tinta)] lg:block",
-                "h-full [&_.how-panel]:h-full [&_.how-panel]:min-h-0 [&_.how-panel]:rounded-none [&_.how-panel]:rotate-0",
+                "tahap-masuk relative hidden h-full min-h-0 w-full overflow-hidden border-2 border-tinta shadow-[10px_10px_0_var(--color-tinta)] lg:block",
+                "[&_.how-panel]:h-full [&_.how-panel]:min-h-0 [&_.how-panel]:rounded-none [&_.how-panel]:rotate-0",
                 adegan.bg,
               )}
             >
@@ -785,9 +827,9 @@ function HowItWorks() {
             </div>
           </div>
 
-          {/* Dasar: bilah musim bersekat, terisi saat tahapnya lewat. */}
-          <div>
-            <div className="flex items-stretch gap-1.5 border-2 border-tinta p-1.5">
+          {/* Dasar: penggaris musim — garis, tanda ukur, dan belah ketupat yang meluncur */}
+          <div className="relative">
+            <div className="flex">
               {musim.map((m, i) => (
                 <button
                   key={m}
@@ -795,33 +837,26 @@ function HowItWorks() {
                   onClick={() => lompat(i)}
                   aria-current={i === aktif ? "step" : undefined}
                   aria-label={`${tr("Lompat ke tahap", "Jump to stage")} ${i + 1}: ${m}`}
-                  className={cn(
-                    "group relative h-[clamp(1.4rem,3.2vh,2.2rem)] flex-1 overflow-hidden transition-colors duration-500",
-                    i < aktif ? "bg-daun-tua" : i === aktif ? "bg-daun" : "bg-dasar-lembut hover:bg-daun-lembut",
-                  )}
+                  className="group relative flex-1 border-t-2 border-tinta pt-[clamp(0.5rem,1.4vh,0.9rem)] text-left"
                 >
+                  <span className={cn("absolute -top-[2px] left-0 w-[2px] transition-all duration-500", i <= aktif ? "h-[clamp(0.6rem,1.6vh,1rem)] bg-daun" : "h-[clamp(0.35rem,0.9vh,0.6rem)] bg-tinta/35")} aria-hidden />
                   <span
                     className={cn(
-                      "absolute inset-0 grid place-items-center font-mono text-[clamp(0.5rem,1.3vh,0.7rem)] font-bold tracking-[0.18em] uppercase",
-                      i <= aktif ? "text-white" : "text-redup",
+                      "block truncate pe-3 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] tracking-[0.18em] uppercase transition-colors duration-500",
+                      i < aktif ? "text-redup" : i === aktif ? "font-bold text-tinta" : "text-redup/55 group-hover:text-redup",
                     )}
                   >
                     {m}
                   </span>
-                  {/* isian halus di sekat yang sedang berjalan */}
-                  {i === aktif && !reduced && (
-                    <span
-                      className="absolute inset-y-0 left-0 bg-daun-tua/35"
-                      style={{ width: `${Math.min(100, Math.max(0, (progress * n - aktif) * 100))}%` }}
-                      aria-hidden
-                    />
-                  )}
                 </button>
               ))}
+              <span className="w-[2px] shrink-0 self-start bg-tinta/35" style={{ height: "clamp(0.35rem,0.9vh,0.6rem)" }} aria-hidden />
             </div>
-            <p className="mt-[clamp(0.3rem,0.9vh,0.6rem)] text-center font-mono text-[clamp(0.5rem,1.2vh,0.65rem)] tracking-[0.2em] text-redup uppercase">
-              {tr("Gulir untuk melewati musimnya", "Scroll to move through the season")}
-            </p>
+            <span
+              aria-hidden
+              className="absolute -top-[clamp(0.3rem,0.75vh,0.45rem)] size-[clamp(0.6rem,1.5vh,0.85rem)] -translate-x-1/2 rotate-45 border-2 border-tinta bg-daun transition-[left] duration-500 ease-out"
+              style={{ left: `${((aktif + 0.5) / n) * 100}%` }}
+            />
           </div>
         </Container>
       </div>
