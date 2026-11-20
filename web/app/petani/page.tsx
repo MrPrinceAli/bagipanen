@@ -4,6 +4,7 @@ import { tr, trTerm } from "@/lib/i18n";
 import { ArrowRight, CloudRainWind, HandCoins, MapPin, ShieldCheck, Users, Wheat } from "lucide-react";
 import Link from "next/link";
 import { type Address, isAddressEqual } from "viem";
+import { KoperasiLogo } from "@/components/KoperasiLogo";
 import { AddressLink } from "@/components/common";
 import { FarmerAvatar } from "@/components/FarmerAvatar";
 import { Reveal } from "@/components/scroll";
@@ -152,7 +153,10 @@ export default function FarmerDirectoryPage() {
                 const projects = (campaigns ?? []).filter((x) => isAddressEqual(x.cooperative, c.address)).length;
                 return (
                   <Card key={c.address} className="flex flex-col gap-2">
-                    <p className="font-semibold text-hutan-950">{c.name}</p>
+                    <div className="flex items-start gap-3">
+                      <KoperasiLogo nama={c.name} />
+                      <p className="min-w-0 font-semibold text-hutan-950">{c.name}</p>
+                    </div>
                     <p className="text-sm text-stone-600">
                       {tr(`${members} petani anggota · ${projects} proyek`, `${members} member farmers · ${projects} projects`)}
                     </p>

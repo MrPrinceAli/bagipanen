@@ -11,7 +11,9 @@ import {
   Coins,
   HandCoins,
   Landmark,
+  Lock,
   Scale,
+  Check,
   CloudRain,
   KeyRound,
   PieChart,
@@ -433,16 +435,37 @@ const pengaman = () => [
     ),
     visual: (
       <div className="flex h-full min-h-0 flex-col justify-center gap-[clamp(0.75rem,2.5vh,1.75rem)] overflow-hidden p-[clamp(1rem,3vh,2rem)]">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-[clamp(0.6rem,2vh,1.25rem)] text-center">
-            <Bot className="size-[clamp(1.1rem,3vh,1.75rem)] text-daun" aria-hidden />
-            <p className="text-[clamp(0.7rem,1.5vh,0.9rem)] font-semibold text-tinta">{tr("Agen AI", "AI agent")}</p>
-          </div>
-          <span className="judul-kecil text-2xl text-daun">+</span>
-          <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-[clamp(0.6rem,2vh,1.25rem)] text-center">
-            <Users className="size-[clamp(1.1rem,3vh,1.75rem)] text-daun" aria-hidden />
-            <p className="text-[clamp(0.7rem,1.5vh,0.9rem)] font-semibold text-tinta">{tr("Koperasi", "Cooperative")}</p>
-          </div>
+        {/* Dua kunci memutar satu gembok: dua kartu pemeriksa dengan status
+            setuju, dihubungkan garis ke gembok di tengah. Lebih terbaca sebagai
+            mekanisme daripada dua kotak bersebelahan. */}
+        <div className="relative grid grid-cols-[1fr_auto_1fr] items-stretch gap-0">
+          <span className="absolute inset-x-[18%] top-1/2 h-px -translate-y-1/2 bg-garis" aria-hidden />
+          {[
+            { ikon: Bot, nama: tr("Agen AI", "AI agent"), peran: tr("Kunci pertama", "First key") },
+            null,
+            { ikon: Users, nama: tr("Koperasi", "Cooperative"), peran: tr("Kunci kedua", "Second key") },
+          ].map((sisi) =>
+            sisi === null ? (
+              <div key="gembok" className="relative z-10 flex flex-col items-center justify-center px-[clamp(0.5rem,1.6vw,1.25rem)]">
+                <span className="grid size-[clamp(2.1rem,5.5vh,3rem)] place-items-center rounded-full bg-daun-tua text-white">
+                  <Lock className="size-[clamp(0.85rem,2.2vh,1.15rem)]" aria-hidden />
+                </span>
+                <span className="mt-1.5 font-mono text-[clamp(0.5rem,1.1vh,0.62rem)] font-bold tracking-[0.14em] text-daun-tua tabular-nums">2/2</span>
+              </div>
+            ) : (
+              <div
+                key={sisi.nama}
+                className="relative z-10 flex flex-col items-center gap-1.5 rounded-2xl border border-daun/25 bg-daun-lembut p-[clamp(0.55rem,1.8vh,1.1rem)] text-center"
+              >
+                <sisi.ikon className="size-[clamp(1rem,2.8vh,1.6rem)] text-daun" aria-hidden />
+                <p className="text-[clamp(0.68rem,1.45vh,0.88rem)] leading-tight font-semibold text-tinta">{sisi.nama}</p>
+                <p className="font-mono text-[clamp(0.45rem,1vh,0.58rem)] tracking-[0.14em] text-daun-tua/60 uppercase">{sisi.peran}</p>
+                <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-daun px-2 py-0.5 text-[clamp(0.48rem,1.05vh,0.6rem)] font-semibold text-white">
+                  <Check className="size-2.5" aria-hidden /> {tr("Setuju", "Approved")}
+                </span>
+              </div>
+            ),
+          )}
         </div>
         <div className="flex h-[clamp(2.25rem,6vh,3.25rem)] overflow-hidden rounded-2xl text-[clamp(0.65rem,1.5vh,0.875rem)] font-semibold">
           <div className="flex w-[40%] items-center justify-center bg-daun-tua text-white">{tr("Tanam", "Planting")} 40%</div>
@@ -476,7 +499,12 @@ const pengaman = () => [
       "Example from the red chili demo project: 1,000\u00a0USDT of capital, the harvest sold for 1,650\u00a0USDT, so the profit is 650\u00a0USDT.",
     ),
     visual: (
-      <div className="flex h-full min-h-0 flex-col justify-center gap-[clamp(0.75rem,2.5vh,1.75rem)] overflow-hidden p-[clamp(1rem,3vh,2rem)]">
+      <div
+        data-shown
+        className="flex h-full min-h-0 flex-col justify-center gap-[clamp(0.75rem,2.5vh,1.75rem)] overflow-hidden p-[clamp(1rem,3vh,2rem)]"
+      >
+        {/* data-shown wajib: .grow-x menyusut ke scaleX(0) sampai leluhurnya
+            ditandai, dan di panggung ini tidak ada komponen Reveal. */}
         <SplitBar />
         <dl className="grid grid-cols-2 gap-[clamp(0.5rem,1.8vh,1rem)] text-[clamp(0.65rem,1.5vh,0.875rem)]">
           {[
@@ -505,11 +533,6 @@ const pengaman = () => [
     gelap: true,
     lanjut: tr("Kalau petani mengaku gagal panen, alasannya diuji ke data cuaca.", "If a farmer reports a crop failure, the reason is tested against weather data."),
     lampiran: tr("Putusan Gemini atas foto bukti", "Gemini verdict on a proof photo"),
-    rincian: [
-      [tr("Diperiksa", "Checked"), tr("GPS, tanggal, komoditas, fase", "GPS, date, crop, stage")],
-      [tr("Ambang yakin", "Confidence floor"), tr("Minimal 70%", "At least 70%")],
-      [tr("Alasan disimpan", "Reasons stored"), tr("IPFS, bisa dibaca siapa saja", "IPFS, readable by anyone")],
-    ],
     judul: tr("Foto lahan dinilai, bukan sekadar diunggah", "Field photos are judged, not just uploaded"),
     isi: tr(
       "Agen mengirim foto bukti beserta konteks proyek ke Gemini dan meminta jawaban JSON yang ketat. Keputusan tetap di tangan aturan BagiPanen: keyakinan minimal 70%, komoditas dan fase harus cocok, ditambah cek GPS, tanggal, dan foto daur ulang.",
@@ -524,11 +547,6 @@ const pengaman = () => [
     ikon: CloudRain,
     lanjut: tr("Keempat pengaman ini berlaku di tiap proyek, tanpa kecuali.", "All four safeguards apply to every project, without exception."),
     lampiran: tr("Curah hujan 14 hari dari Open-Meteo", "14 days of rainfall from Open-Meteo"),
-    rincian: [
-      [tr("Sumber", "Source"), tr("Open-Meteo, tanpa API key", "Open-Meteo, no API key")],
-      [tr("Rentang", "Window"), tr("14 hari di koordinat lahan", "14 days at the field's coordinates")],
-      [tr("Ambang ekstrem", "Extreme threshold"), tr("Hujan di atas 100 mm sehari", "Over 100 mm of rain in a day")],
-    ],
     judul: tr("Klaim gagal panen dicek dengan data", "Crop-failure claims are checked against data"),
     isi: tr(
       "Agen membaca curah hujan dan suhu 14 hari di koordinat lahan dari Open-Meteo, gratis dan tanpa API key. Hujan di atas 100\u00a0mm sehari ditandai ekstrem, jadi alasan gagal panen bisa diuji dengan data.",
@@ -646,6 +664,19 @@ function SolusiSection() {
                   </p>
 
                   <div className="mt-[clamp(0.5rem,1.6vh,1.25rem)] min-h-0 flex-1 overflow-hidden">{d.visual}</div>
+
+                  {/* Tiga fakta verifikasi, hanya pada panel yang visualnya longgar.
+                      Panel 3 dan 4 visualnya sudah padat, jadi dilewati. */}
+                  {d.rincian && (
+                    <dl className={cn("mt-[clamp(0.4rem,1.3vh,1rem)] grid shrink-0 grid-cols-3 gap-[clamp(0.5rem,1.5vw,1.25rem)] border-t pt-[clamp(0.4rem,1.2vh,0.85rem)]", d.gelap ? "border-white/15" : "border-garis")}>
+                      {d.rincian.map(([k, v]) => (
+                        <div key={k} className="min-w-0">
+                          <dt className={cn("truncate font-mono text-[clamp(0.45rem,1vh,0.6rem)] tracking-[0.14em] uppercase", d.gelap ? "text-white/45" : "text-redup/80")}>{k}</dt>
+                          <dd className={cn("mt-0.5 text-[clamp(0.65rem,1.35vh,0.82rem)] leading-snug font-medium text-pretty", d.gelap ? "text-white" : "text-tinta")}>{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
 
                   <div className={cn("mt-[clamp(0.5rem,1.4vh,1rem)] flex shrink-0 items-start gap-3 border-t pt-[clamp(0.4rem,1.2vh,0.85rem)]", d.gelap ? "border-white/15" : "border-garis")}>
                     <span

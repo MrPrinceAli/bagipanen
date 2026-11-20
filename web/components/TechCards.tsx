@@ -84,13 +84,15 @@ export function GeminiVisionCard({ nomor, dari, ringkas = false }: { nomor?: num
           <span className="mt-2 block font-semibold text-hutan-300">→ {tr("DISETUJUI", "APPROVED")}</span>
         </pre>
       </div>
+      {!ringkas && (
       <p className="-mt-3 text-xs text-stone-400">
         {tr(
           "Putusan sungguhan: bukti tahap Pra-panen proyek padi Sidrap di BSC testnet. Foto: Undeka 11, Wikimedia Commons, CC BY-SA 4.0.",
           "A real verdict: the pre-harvest proof of the Sidrap rice project on BSC testnet. Photo: Undeka 11, Wikimedia Commons, CC BY-SA 4.0.",
         )}
       </p>
-      <div className="mt-auto flex flex-wrap items-center gap-1.5 text-xs">
+      )}
+      <div className={cn("mt-auto flex flex-wrap items-center gap-1.5 text-xs", ringkas && "hidden")}>
         <ScanEye className="size-4 text-hutan-500" aria-hidden />
         {["gemini-3.8-flash", "3.6-flash", "3.7-flash", "3.5-flash"].map((m, i) => (
           <span key={m} className="flex items-center gap-1.5">
@@ -194,12 +196,12 @@ export function OpenMeteoCard({ nomor, dari, ringkas = false }: { nomor?: number
           </button>
         ))}
       </div>
-      <div className="rounded-2xl bg-linear-to-b from-sky-50 to-white p-4 ring-1 ring-sky-100">
+      <div className={cn("rounded-2xl bg-linear-to-b from-sky-50 to-white ring-1 ring-sky-100", ringkas ? "p-3" : "p-4")}>
         {isError ? (
           <p className="py-10 text-center text-sm text-stone-500">{tr("Open-Meteo belum bisa dihubungi. Coba muat ulang.", "Can't reach Open-Meteo yet. Try reloading.")}</p>
         ) : (
           <>
-            <div className="flex h-32 items-end gap-1" aria-label={tr(`Curah hujan harian 14 hari terakhir di ${p.name}`, `Daily rainfall over the last 14 days in ${p.name}`)}>
+            <div className={cn("flex items-end gap-1", ringkas ? "h-[clamp(3.5rem,11vh,8rem)]" : "h-32")} aria-label={tr(`Curah hujan harian 14 hari terakhir di ${p.name}`, `Daily rainfall over the last 14 days in ${p.name}`)}>
               {(data?.days ?? Array.from({ length: 14 }, (_, i) => ({ t: String(i), mm: 0 }))).map((d) => (
                 <div key={d.t} className="group relative flex h-full flex-1 flex-col justify-end">
                   <div
@@ -237,7 +239,7 @@ export function OpenMeteoCard({ nomor, dari, ringkas = false }: { nomor?: number
           </div>
         ))}
       </dl>
-      <p className="-mt-3 text-xs text-stone-400">{tr("Data langsung dari Open-Meteo saat halaman dibuka · koordinat lahan contoh di", "Live data from Open-Meteo when the page opens · sample field coordinates in")} {p.name}</p>
+      {!ringkas && <p className="-mt-3 text-xs text-stone-400">{tr("Data langsung dari Open-Meteo saat halaman dibuka · koordinat lahan contoh di", "Live data from Open-Meteo when the page opens · sample field coordinates in")} {p.name}</p>}
     </Pembungkus>
   );
 }
