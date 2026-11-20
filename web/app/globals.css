@@ -227,6 +227,18 @@ body {
   }
 }
 
+/* Rel panel "Pengaman": bergeser ke kiri mengikuti posisi gulir. Di layar kecil
+   relnya digulir tangan, jadi transform tidak dipakai. */
+@media (min-width: 1024px) {
+  [data-geser] {
+    /* Geser dihitung dari lebar panel + jarak antarpanel, bukan dari lebar kolom,
+       supaya tiap panel berhenti tepat di tepi kiri. */
+    --panel: min(48rem, 58vw);
+    --jarak: 1.5rem;
+    transform: translate3d(calc(var(--i, 0) * (var(--panel) + var(--jarak)) * -1), 0, 0);
+  }
+}
+
 /* ---------- Peralihan antarhalaman ----------
    Isi halaman naik sedikit sambil kabur lalu menajam. Kurva ease-out yang
    panjang di ujung membuat gerakannya berhenti halus, bukan mengerem mendadak.

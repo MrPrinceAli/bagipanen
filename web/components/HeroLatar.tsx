@@ -18,13 +18,13 @@ function Lembar({ c, aktif }: { c: CampaignSummary; aktif: boolean }) {
   return (
     <div
       className={cn(
-        "absolute inset-0 transition-opacity duration-[1600ms] ease-[cubic-bezier(0.4,0,0.2,1)]",
+        "absolute inset-0 transition-opacity duration-[2200ms] ease-[cubic-bezier(0.33,0,0.2,1)]",
         aktif ? "opacity-100" : "opacity-0",
       )}
       aria-hidden
     >
       {/* Gerakan sangat pelan supaya foto terasa hidup tanpa menarik perhatian dari teks. */}
-      <div className={cn("h-full w-full", aktif && "latar-hanyut")}>
+      <div className="latar-hanyut h-full w-full">
         <CampaignCover cid={meta?.coverImageCID} commodity={c.commodity} className="object-cover" />
       </div>
     </div>
@@ -74,18 +74,19 @@ export function HeroLatar({ items, children }: { items: CampaignSummary[]; child
         className="absolute inset-x-0 top-0 -z-10 h-28 bg-[linear-gradient(to_bottom,rgb(11_36_20/0.45),transparent)]"
         aria-hidden
       />
-      {/* Pudar pendek ke warna halaman supaya sambungan ke bagian berikutnya tidak putus. */}
+      {/* Dasar digelapkan sedikit, bukan diputihkan: pudar ke terang membuat
+          bagian bawah foto menyilaukan. */}
       <div
-        className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-[linear-gradient(to_bottom,transparent,var(--color-dasar))]"
+        className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-[linear-gradient(to_bottom,transparent,rgb(11_36_20/0.55))]"
         aria-hidden
       />
 
       {children}
 
       {/* Pita proyek: menandai foto mana yang sedang tampil. */}
-      <Container className="relative z-10 pb-12">
+      <Container className="pointer-events-none relative z-10 pb-12 lg:absolute lg:inset-x-0 lg:bottom-[26%] lg:pb-0">
       <div
-        className="flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 backdrop-blur-md sm:px-5"
+        className="pointer-events-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 backdrop-blur-md sm:px-5 lg:ms-auto"
         onMouseEnter={() => setBerhenti(true)}
         onMouseLeave={() => setBerhenti(false)}
       >

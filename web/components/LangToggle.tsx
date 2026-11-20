@@ -29,7 +29,7 @@ export function LangToggle({ className }: { className?: string }) {
         const active = lang === o.value;
         return (
           <span key={o.value} className="flex items-center">
-            {i > 0 && <span className="text-redup/40" aria-hidden>/</span>}
+            {i > 0 && <span className="text-tinta/30" aria-hidden>/</span>}
             <button
               type="button"
               role="radio"
@@ -38,7 +38,7 @@ export function LangToggle({ className }: { className?: string }) {
               onClick={() => !active && setLang(o.value)}
               className={cn(
                 "rounded-md px-1.5 py-1 text-xs font-semibold tracking-wide transition",
-                active ? "text-tinta underline decoration-daun decoration-2 underline-offset-4" : "text-redup hover:text-tinta",
+                active ? "text-tinta underline decoration-daun decoration-2 underline-offset-4" : "text-tinta/60 hover:text-tinta",
               )}
             >
               {o.label}

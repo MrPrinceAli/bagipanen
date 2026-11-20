@@ -96,7 +96,7 @@ export default function HomePage() {
           Satu layar penuh: foto proyek sungguhan berganti pelan sebagai latar,
           teks di tengah, dan pita di bawah yang menyebut proyek yang sedang
           tampil. Foto dan daftar proyek tidak lagi jadi dua bagian terpisah. */}
-      <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-dasar text-tinta">
+      <section className="relative isolate -mt-16 flex min-h-[100svh] flex-col overflow-hidden bg-dasar pt-16 text-tinta">
         {featured.length > 0 ? (
           <HeroLatar items={featured.slice(0, 5)}>
             <HeroTeks />
@@ -371,26 +371,57 @@ function SolusiSection() {
     { nama: tr("Mata agen", "Agent's eyes"), sub: tr("Foto dinilai Gemini", "Photos judged by Gemini") },
     { nama: tr("Saksi cuaca", "Weather witness"), sub: tr("Data Open-Meteo", "Open-Meteo data") },
   ];
-  const aktif = reduced ? langkah.length - 1 : Math.min(langkah.length - 1, Math.floor(Math.max(0, progress - 0.05) * langkah.length * 1.35));
+  const n = langkah.length;
+  const jalan = Math.min(1, Math.max(0, (progress - 0.06) / 0.82));
+  // Panel berhenti rata di tiap langkah, lalu meluncur di sepertiga tengah
+  // segmennya. Tanpa jeda ini panel ikut bergeser terus dan jarang terlihat utuh.
+  const pos = jalan * (n - 1);
+  const ke = Math.min(n - 2, Math.floor(pos));
+  const sisa = Math.min(1, Math.max(0, pos - ke));
+  const luncur = sisa < 0.42 ? 0 : sisa > 0.78 ? 1 : (sisa - 0.42) / 0.36;
+  const geser = reduced ? 0 : Math.min(n - 1, ke + luncur);
+  const aktif = reduced ? 0 : Math.round(geser);
 
   return (
-    <section ref={ref} className="py-16 sm:py-24">
-      <Container className="mb-10 flex flex-col gap-8 lg:mb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-        <div className="max-w-xl">
-          <div className="label-baris mb-5">
-            <span className="label-pil label-atas text-tinta">{tr("Cara kerjanya", "How it works")}</span>
+    <section ref={ref} className="relative h-[320svh] bg-dasar">
+      <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center overflow-hidden">
+        <Container className="w-full">
+          <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+            <div className="max-w-xl">
+              <div className="label-baris mb-4">
+                <span className="label-pil label-atas text-tinta">{tr("Pengaman", "Safeguards")}</span>
+              </div>
+              <h2 className="judul-sedang text-[1.9rem] sm:text-[2.4rem]">
+                <span className="text-tinta">{tr("Dikunci. Diperiksa. Dibagi.", "Locked. Checked. Shared.")}</span>{" "}
+                <span className="text-redup/55">{tr("Empat pengaman, satu kontrak.", "Four safeguards, one contract.")}</span>
+              </h2>
+            </div>
+            <div className="w-full lg:max-w-md">
+              <RelLangkah langkah={langkah} aktif={aktif} />
+            </div>
           </div>
-          <h2 className="judul-sedang text-[2.1rem] sm:text-[2.7rem]">
-            <span className="text-tinta">{tr("Dicek. Dicairkan. Dibagi.", "Checked. Released. Split.")}</span>{" "}
-            <span className="text-redup/55">{tr("Empat tahap, satu kontrak.", "Four stages, one contract.")}</span>
-          </h2>
-        </div>
-        <div className="w-full lg:max-w-md">
-          <RelLangkah langkah={langkah} aktif={aktif} />
-        </div>
-      </Container>
-      <Container className="grid gap-6 lg:grid-cols-2">
-          <Reveal className="h-full">
+
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-12">
+            <div className="hidden flex-col justify-between lg:flex">
+              <p className="text-pretty text-redup">
+                {tr(
+                  "Uangmu tidak dititipkan ke siapa pun. Tiap tahap punya pemeriksanya sendiri, dan tahap berikutnya baru terbuka setelah tahap sebelumnya lolos.",
+                  "Your money is not handed to anyone. Each stage has its own checker, and the next stage only opens once the previous one passes.",
+                )}
+              </p>
+              <div className="label-baris mt-10">
+                <span className="label-atas shrink-0 text-redup">{tr("Gulir untuk mengikuti alurnya", "Scroll to follow the flow")}</span>
+              </div>
+            </div>
+
+            {/* Rel panel yang bergeser ke kiri mengikuti posisi gulir. */}
+            <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mx-0 lg:overflow-hidden lg:px-0">
+              <div
+                className="flex snap-x snap-mandatory gap-6 lg:snap-none lg:transition-transform lg:duration-300 lg:ease-out"
+                style={{ ["--i" as string]: geser }}
+                data-geser
+              >
+          <div className="w-[min(46rem,86vw)] shrink-0 snap-start lg:w-[var(--panel)]">
             <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
               <div className="flex items-start justify-between gap-3">
                 <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />
@@ -434,9 +465,8 @@ function SolusiSection() {
                 {tr("Modal investor kembali utuh dulu, baru sisanya dibagi.", "Investor capital returns in full first, then the rest is shared.")}
               </PanelLanjut>
             </Card>
-          </Reveal>
-
-          <Reveal delay={120} className="h-full">
+          </div>
+          <div className="w-[min(46rem,86vw)] shrink-0 snap-start lg:w-[var(--panel)]">
             <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
               <div className="flex items-start justify-between gap-3">
                 <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />
@@ -473,14 +503,18 @@ function SolusiSection() {
                 {tr("Foto lahan dinilai Gemini sebelum dana tahap berikutnya cair.", "Field photos are judged by Gemini before the next stage is released.")}
               </PanelLanjut>
             </Card>
-          </Reveal>
-          <Reveal className="h-full">
+          </div>
+          <div className="w-[min(46rem,86vw)] shrink-0 snap-start lg:w-[var(--panel)]">
             <GeminiVisionCard nomor={3} dari={4} />
-          </Reveal>
-          <Reveal delay={120} className="h-full">
+          </div>
+          <div className="w-[min(46rem,86vw)] shrink-0 snap-start lg:w-[var(--panel)]">
             <OpenMeteoCard nomor={4} dari={4} />
-          </Reveal>
+          </div>
+              </div>
+            </div>
+          </div>
         </Container>
+      </div>
     </section>
   );
 }
