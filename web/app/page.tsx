@@ -26,7 +26,7 @@ import { useRef, useState } from "react";
 import { CampaignCard } from "@/components/CampaignCard";
 import { PoweredBy } from "@/components/BrandLogos";
 import { CardSlider } from "@/components/CardSlider";
-import { StepBadge, StepVisual } from "@/components/HowItWorksVisuals";
+import { StepVisual } from "@/components/HowItWorksVisuals";
 import { GeminiVisionCard, OpenMeteoCard } from "@/components/TechCards";
 import { HeroLatar } from "@/components/HeroLatar";
 import { Reveal, useReducedMotion, useScrollProgress } from "@/components/scroll";
@@ -702,82 +702,129 @@ const SCENES = [
  * adalah adegan dengan latarnya sendiri yang menyapu naik menutupi adegan sebelumnya. Panel
  * bergerak sedikit mengikuti gulir, dan navigasi titik di kanan bisa diklik untuk lompat.
  */
+/**
+ * Cara kerja sebagai satu halaman penuh yang digerakkan gulir: panggung menempel
+ * selama empat layar, dan tiap gulir memajukan satu tahap musim tanam.
+ *
+ * Arah rupa brutalis-editorial: kertas berkisi, bingkai tinta tebal, angka tahap
+ * raksasa di belakang, label mono huruf besar, dan bilah musim bersekat di dasar
+ * yang terisi saat tahapnya terlewati. Semua ukuran memakai clamp berbasis vh dan
+ * barisnya min-h-0, supaya tidak pernah terpotong di layar pendek — pelajaran dari
+ * panggung sebelumnya yang patah pada zoom 100%.
+ */
 function HowItWorks() {
+  const reduced = useReducedMotion();
+  const [ref, progress] = useScrollProgress<HTMLElement>(400);
   const STEPS = steps();
-  const hantu = [
+  const n = STEPS.length;
+  const musim = [
     tr("Pengajuan", "Proposal"),
     tr("Pendanaan", "Funding"),
     tr("Pencairan", "Release"),
     tr("Panen", "Harvest"),
   ];
+  const aktif = Math.min(n - 1, Math.floor(progress * n * 0.999));
+  const adegan = SCENES[aktif];
+  const s = STEPS[aktif];
+
+  const lompat = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const atas = el.getBoundingClientRect().top + window.scrollY;
+    const rentang = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: atas + (rentang * (i + 0.35)) / n, behavior: reduced ? "auto" : "smooth" });
+  };
 
   return (
-    <section id="cara-kerja" className="scroll-mt-24 bg-dasar py-16 sm:py-24">
-      <Container>
-        <Reveal>
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="label-baris justify-center [&::after]:hidden">
-              <span className="label-pil label-atas text-tinta">{tr("Cara kerja", "How it works")}</span>
-            </div>
-            <h2 className="judul-sedang mt-5 text-[2rem] text-tinta sm:text-[2.6rem]">
-              {tr("Dari lahan sampai bagi hasil", "From the field to the profit split")}
-            </h2>
-            <p className="mt-4 text-pretty text-redup">
-              {tr(
-                "Tidak ada perantara yang memegang uangmu. Semua aturan main sudah ditulis di smart\u00a0contract sejak awal.",
-                "No middleman holds your money. All the rules are written into the smart\u00a0contract from day one.",
-              )}
+    <section id="cara-kerja" ref={ref} className="relative scroll-mt-0 bg-dasar" style={{ height: `${n * 100}svh` }}>
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div className="kertas-kisi absolute inset-0 opacity-70" aria-hidden />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_0%,rgb(87_199_106/0.10),transparent_70%)]" aria-hidden />
+
+        {/* Angka tahap raksasa di belakang isi. */}
+        <span
+          key={`angka-${aktif}`}
+          aria-hidden
+          className="tahap-angka pointer-events-none absolute -bottom-[6vh] right-[-2vw] font-[family-name:var(--font-judul)] text-[38vh] leading-none font-bold tracking-[-0.06em] text-tinta/[0.07] select-none"
+        >
+          0{aktif + 1}
+        </span>
+
+        <Container className="relative grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.5rem,1.8vh,1.5rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(1rem,2.6vh,2rem)]">
+          {/* Baris atas: label tahap + garis tinta tebal */}
+          <div className="flex items-end justify-between gap-6 border-b-2 border-tinta pb-[clamp(0.4rem,1.1vh,0.85rem)]">
+            <p className="font-mono text-[clamp(0.6rem,1.4vh,0.75rem)] font-semibold tracking-[0.22em] text-tinta uppercase">
+              {tr("Cara kerja", "How it works")} — {tr("satu musim tanam", "one growing season")}
+            </p>
+            <p className="font-mono text-[clamp(0.6rem,1.4vh,0.75rem)] tracking-[0.22em] text-redup tabular-nums">
+              {String(aktif + 1).padStart(2, "0")} <span className="text-redup/50">/</span> {String(n).padStart(2, "0")}
             </p>
           </div>
-        </Reveal>
 
-        {/* Garis waktu: kartu berselang-seling kiri dan kanan, lingkaran bernomor
-            duduk di garis tengah, dan label besar pudar di sisi seberangnya.
-            Tiap kartu tetap memakai gaya adegannya sendiri. */}
-        <ol className="relative mx-auto mt-14 max-w-5xl sm:mt-20">
-          <span className="absolute inset-y-0 left-4 w-px bg-garis sm:left-5 lg:left-1/2" aria-hidden />
+          {/* Tengah: teks kiri, visual kanan. min-h-0 supaya tidak pernah meluber. */}
+          <div className="grid min-h-0 items-center gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
+            <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col justify-center overflow-hidden">
+              <span className="inline-block border-2 border-tinta bg-dasar px-2.5 py-1 font-mono text-[clamp(0.55rem,1.3vh,0.7rem)] font-bold tracking-[0.2em] text-tinta uppercase shadow-[3px_3px_0_var(--color-daun)]">
+                {musim[aktif]}
+              </span>
+              <h3 className="judul mt-[clamp(0.6rem,1.6vh,1.25rem)] text-[clamp(1.6rem,5vh,3.4rem)] text-tinta">{s.title}</h3>
+              <p className="mt-[clamp(0.4rem,1.3vh,1rem)] max-w-lg text-[clamp(0.78rem,1.65vh,1rem)] leading-relaxed text-pretty text-redup">
+                {s.body}
+              </p>
+            </div>
 
-          {STEPS.map((s, i) => {
-            const adegan = SCENES[i];
-            const kanan = i % 2 === 1;
-            return (
-              <li key={s.title} className="relative pb-12 last:pb-0 sm:pb-16">
-                <div className="grid items-center gap-4 ps-12 sm:ps-16 lg:grid-cols-2 lg:gap-16 lg:ps-0">
-                  <Reveal className={cn(kanan ? "lg:col-start-2" : "lg:col-start-1 lg:row-start-1")}>
-                    <div className={cn("overflow-hidden rounded-[1.25rem] p-5 shadow-soft sm:p-7", adegan.bg)}>
-                      <StepBadge index={i} />
-                      <h3 className={cn("judul-sedang mt-4 text-2xl sm:text-[1.9rem]", adegan.title)}>{s.title}</h3>
-                      <p className={cn("mt-3 text-sm leading-relaxed text-pretty sm:text-base", adegan.body)}>{s.body}</p>
-                      <div className="mt-6 [&_.how-panel]:min-h-[16rem] [&_.how-panel]:p-4">
-                        <StepVisual index={i} active />
-                      </div>
-                    </div>
-                  </Reveal>
+            <div
+              key={`visual-${aktif}`}
+              className={cn(
+                "tahap-masuk relative hidden min-h-0 w-full overflow-hidden border-2 border-tinta shadow-[8px_8px_0_var(--color-tinta)] lg:block",
+                "h-full [&_.how-panel]:h-full [&_.how-panel]:min-h-0 [&_.how-panel]:rounded-none [&_.how-panel]:rotate-0",
+                adegan.bg,
+              )}
+            >
+              <StepVisual index={aktif} active />
+            </div>
+          </div>
 
-                  {/* Label besar pudar di sisi seberang kartu. */}
-                  <p
-                    aria-hidden
+          {/* Dasar: bilah musim bersekat, terisi saat tahapnya lewat. */}
+          <div>
+            <div className="flex items-stretch gap-1.5 border-2 border-tinta p-1.5">
+              {musim.map((m, i) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => lompat(i)}
+                  aria-current={i === aktif ? "step" : undefined}
+                  aria-label={`${tr("Lompat ke tahap", "Jump to stage")} ${i + 1}: ${m}`}
+                  className={cn(
+                    "group relative h-[clamp(1.4rem,3.2vh,2.2rem)] flex-1 overflow-hidden transition-colors duration-500",
+                    i < aktif ? "bg-daun-tua" : i === aktif ? "bg-daun" : "bg-dasar-lembut hover:bg-daun-lembut",
+                  )}
+                >
+                  <span
                     className={cn(
-                      "hidden select-none font-[family-name:var(--font-judul)] text-[clamp(2.5rem,6vw,4.75rem)] leading-none font-light tracking-[-0.045em] text-tinta/[0.08] lg:block",
-                      kanan ? "lg:col-start-1 lg:row-start-1 lg:text-right" : "lg:col-start-2 lg:row-start-1",
+                      "absolute inset-0 grid place-items-center font-mono text-[clamp(0.5rem,1.3vh,0.7rem)] font-bold tracking-[0.18em] uppercase",
+                      i <= aktif ? "text-white" : "text-redup",
                     )}
                   >
-                    {hantu[i]}
-                  </p>
-                </div>
-
-                {/* Lingkaran bernomor di garis. */}
-                <span
-                  aria-hidden
-                  className="absolute top-6 left-4 grid size-9 -translate-x-1/2 place-items-center rounded-full bg-daun font-mono text-xs font-semibold text-white ring-8 ring-dasar sm:left-5 lg:left-1/2"
-                >
-                  0{i + 1}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </Container>
+                    {m}
+                  </span>
+                  {/* isian halus di sekat yang sedang berjalan */}
+                  {i === aktif && !reduced && (
+                    <span
+                      className="absolute inset-y-0 left-0 bg-daun-tua/35"
+                      style={{ width: `${Math.min(100, Math.max(0, (progress * n - aktif) * 100))}%` }}
+                      aria-hidden
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+            <p className="mt-[clamp(0.3rem,0.9vh,0.6rem)] text-center font-mono text-[clamp(0.5rem,1.2vh,0.65rem)] tracking-[0.2em] text-redup uppercase">
+              {tr("Gulir untuk melewati musimnya", "Scroll to move through the season")}
+            </p>
+          </div>
+        </Container>
+      </div>
     </section>
   );
 }
