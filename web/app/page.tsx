@@ -3,8 +3,6 @@
 import { getLang, tr } from "@/lib/i18n";
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   BadgeCheck,
   Blocks,
   Bot,
@@ -22,7 +20,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { CampaignCard } from "@/components/CampaignCard";
 import { PoweredBy } from "@/components/BrandLogos";
 import { CardSlider } from "@/components/CardSlider";
@@ -30,7 +28,7 @@ import { StepVisual } from "@/components/HowItWorksVisuals";
 import { GeminiVisionCard, OpenMeteoCard } from "@/components/TechCards";
 import { HeroLatar } from "@/components/HeroLatar";
 import { Reveal, useReducedMotion, useScrollProgress } from "@/components/scroll";
-import { ButtonLink, Card, Container, cn, EmptyState, Notice, PanelLanjut, PanelNomor, RelLangkah, SectionTitle, Skeleton, Stat } from "@/components/ui";
+import { ButtonLink, Container, cn, EmptyState, Notice, SectionTitle, Skeleton, Stat } from "@/components/ui";
 import { useCampaignList, useReserveBalance } from "@/lib/campaigns";
 import { HIDDEN_FROM_HOME, IS_LOCAL } from "@/lib/config";
 import { formatPercent, formatRupiah, formatUsdt } from "@/lib/format";
@@ -402,180 +400,197 @@ function HeroTeks() {
  * pada zoom 100%) sehingga panelnya terpotong. Korsel biasa tidak terikat tinggi
  * layar sama sekali, jadi aman di semua ukuran dan tingkat zoom.
  */
+/**
+ * Empat pengaman sebagai panggung penuh layar yang digerakkan gulir, sekeluarga
+ * dengan panggung Cara kerja tapi bernada lebih tenang: tanpa kisi kertas, garis
+ * tipis, angka padat, dan bingkai berbayang lembut.
+ *
+ * Teksnya sengaja hidup di kolom kiri dan hanya visualnya yang dibingkai. Versi
+ * sebelumnya menaruh judul, isi, dan visual di dalam satu panel, dan itulah yang
+ * membuatnya tidak pernah muat satu layar.
+ */
+/** Empat pengaman: teks untuk kolom kiri, visual untuk bingkai kanan. */
+const pengaman = () => [
+  {
+    chip: <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />,
+    eyebrow: tr("Dua kunci", "Two keys"),
+    judul: tr("Uang baru keluar kalau dua pihak setuju", "Money only moves when both sides agree"),
+    isi: tr(
+      "Agen AI memeriksa foto: lokasi GPS, tanggal, jenis tanaman, fase tumbuh, sampai cuaca 14 hari terakhir. Koperasi yang kenal lahannya ikut memastikan. Kalau salah satu menolak, dananya tetap terkunci.",
+      "The AI agent checks each photo: GPS location, date, crop type, growth stage, even the last 14 days of weather. The cooperative, who knows the land, confirms too. If either one says no, the funds stay locked.",
+    ),
+    visual: (
+      <div className="flex h-full min-h-0 flex-col justify-center gap-[clamp(0.75rem,2.5vh,1.75rem)] overflow-hidden p-[clamp(1rem,3vh,2rem)]">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-[clamp(0.6rem,2vh,1.25rem)] text-center">
+            <Bot className="size-[clamp(1.1rem,3vh,1.75rem)] text-daun" aria-hidden />
+            <p className="text-[clamp(0.7rem,1.5vh,0.9rem)] font-semibold text-tinta">{tr("Agen AI", "AI agent")}</p>
+          </div>
+          <span className="judul-kecil text-2xl text-daun">+</span>
+          <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-[clamp(0.6rem,2vh,1.25rem)] text-center">
+            <Users className="size-[clamp(1.1rem,3vh,1.75rem)] text-daun" aria-hidden />
+            <p className="text-[clamp(0.7rem,1.5vh,0.9rem)] font-semibold text-tinta">{tr("Koperasi", "Cooperative")}</p>
+          </div>
+        </div>
+        <div className="flex h-[clamp(2.25rem,6vh,3.25rem)] overflow-hidden rounded-2xl text-[clamp(0.65rem,1.5vh,0.875rem)] font-semibold">
+          <div className="flex w-[40%] items-center justify-center bg-daun-tua text-white">{tr("Tanam", "Planting")} 40%</div>
+          <div className="flex w-[35%] items-center justify-center bg-daun text-white">{tr("Tumbuh", "Growing")} 35%</div>
+          <div className="flex w-[25%] items-center justify-center bg-daun-terang text-daun-tua">{tr("Pra-panen", "Pre-harvest")} 25%</div>
+        </div>
+        <p className="text-[clamp(0.6rem,1.3vh,0.75rem)] text-pretty text-redup">
+          {tr(
+            "Kalau ditolak tiga kali berturut-turut, admin yang memutuskan, dan keputusannya tercatat publik.",
+            "If a stage is rejected three times in a row, the admin decides, and the decision is recorded publicly.",
+          )}
+        </p>
+      </div>
+    ),
+  },
+  {
+    chip: <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />,
+    eyebrow: tr("Bagi hasil", "Profit split"),
+    judul: tr("Modal kembali dulu, baru untung dibagi", "Capital comes back first, then profit is shared"),
+    isi: tr(
+      "Contoh dari proyek demo cabai merah: modal 1.000\u00a0USDT, panen terjual 1.650\u00a0USDT, jadi untungnya 650\u00a0USDT.",
+      "Example from the red chili demo project: 1,000\u00a0USDT of capital, the harvest sold for 1,650\u00a0USDT, so the profit is 650\u00a0USDT.",
+    ),
+    visual: (
+      <div className="flex h-full min-h-0 flex-col justify-center gap-[clamp(0.75rem,2.5vh,1.75rem)] overflow-hidden p-[clamp(1rem,3vh,2rem)]">
+        <SplitBar />
+        <dl className="grid grid-cols-2 gap-[clamp(0.5rem,1.8vh,1rem)] text-[clamp(0.65rem,1.5vh,0.875rem)]">
+          {[
+            ["bg-daun-tua", tr("Modal investor", "Investor capital"), tr("1.000 USDT kembali utuh", "1,000 USDT returned in full")],
+            ["bg-daun", tr("Investor (40% untung)", "Investors (40% of profit)"), tr("260 USDT, imbal hasil 26%", "260 USDT, a 26% return")],
+            ["bg-daun-terang", tr("Petani (55% untung)", "Farmer (55% of profit)"), tr("357,5 USDT di luar modal kerja", "357.5 USDT on top of working capital")],
+            ["bg-daun/40", tr("Dana cadangan (5%)", "Reserve fund (5%)"), tr("32,5 USDT untuk musim gagal panen", "32.5 USDT for crop-failure seasons")],
+          ].map(([warna, label, nilai]) => (
+            <div key={label} className="flex gap-2.5">
+              <span className={cn("mt-1 size-2.5 shrink-0 rounded-full", warna)} aria-hidden />
+              <div className="min-w-0">
+                <dt className="font-semibold text-tinta">{label}</dt>
+                <dd className="text-redup">{nilai}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </div>
+    ),
+  },
+  {
+    chip: <PoweredBy items={[{ logo: "gemini", label: "Google Gemini" }]} />,
+    eyebrow: tr("Mata agen", "Agent's eyes"),
+    judul: tr("Foto lahan dinilai, bukan sekadar diunggah", "Field photos are judged, not just uploaded"),
+    isi: tr(
+      "Agen mengirim foto bukti beserta konteks proyek ke Gemini dan meminta jawaban JSON yang ketat. Keputusan tetap di tangan aturan BagiPanen: keyakinan minimal 70%, komoditas dan fase harus cocok, ditambah cek GPS, tanggal, dan foto daur ulang.",
+      "The agent sends the proof photo and the project context to Gemini and asks for a strict JSON answer. The decision still follows BagiPanen's rules: at least 70% confidence, the crop and stage must match, plus GPS, date, and recycled-photo checks.",
+    ),
+    visual: <GeminiVisionCard ringkas />,
+  },
+  {
+    chip: <PoweredBy items={[{ logo: "openmeteo", label: "Open-Meteo" }]} />,
+    eyebrow: tr("Saksi cuaca", "Weather witness"),
+    judul: tr("Klaim gagal panen dicek dengan data", "Crop-failure claims are checked against data"),
+    isi: tr(
+      "Agen membaca curah hujan dan suhu 14 hari di koordinat lahan dari Open-Meteo, gratis dan tanpa API key. Hujan di atas 100\u00a0mm sehari ditandai ekstrem, jadi alasan gagal panen bisa diuji dengan data.",
+      "The agent reads 14 days of rainfall and temperature at the field's coordinates from Open-Meteo, free and without an API key. More than 100\u00a0mm of rain in a day is flagged as extreme, so a crop-failure claim can be tested against data.",
+    ),
+    visual: <OpenMeteoCard ringkas />,
+  },
+];
+
 function SolusiSection() {
-  const rel = useRef<HTMLDivElement>(null);
-  const [aktif, setAktif] = useState(0);
-  const langkah = [
-    { nama: tr("Dua kunci", "Two keys"), sub: tr("Agen AI + koperasi", "AI agent + cooperative") },
-    { nama: tr("Bagi hasil", "Profit split"), sub: tr("Modal kembali dulu", "Capital returns first") },
-    { nama: tr("Mata agen", "Agent's eyes"), sub: tr("Foto dinilai Gemini", "Photos judged by Gemini") },
-    { nama: tr("Saksi cuaca", "Weather witness"), sub: tr("Data Open-Meteo", "Open-Meteo data") },
-  ];
-  const n = langkah.length;
+  const reduced = useReducedMotion();
+  const [ref, progress] = useScrollProgress<HTMLElement>(400);
+  const daftar = pengaman();
+  const n = daftar.length;
+  const aktif = Math.min(n - 1, Math.floor(progress * n * 0.999));
+  const kini = daftar[aktif];
+  const berikut = aktif < n - 1 ? daftar[aktif + 1] : null;
 
-  const keIndeks = (i: number) => {
-    const el = rel.current;
-    const anak = el?.children[i] as HTMLElement | undefined;
-    if (el && anak) el.scrollTo({ left: anak.offsetLeft - el.offsetLeft, behavior: "smooth" });
-  };
-
-  const padaGulir = () => {
-    const el = rel.current;
+  const lompat = (i: number) => {
+    const el = ref.current;
     if (!el) return;
-    const anak = [...el.children] as HTMLElement[];
-    const kiri = el.scrollLeft + el.offsetLeft;
-    let dekat = 0;
-    anak.forEach((a, i) => {
-      if (Math.abs(a.offsetLeft - kiri) < Math.abs(anak[dekat].offsetLeft - kiri)) dekat = i;
-    });
-    setAktif(dekat);
+    const atas = el.getBoundingClientRect().top + window.scrollY;
+    const rentang = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: atas + (rentang * (i + 0.35)) / n, behavior: reduced ? "auto" : "smooth" });
   };
 
   return (
-    <section className="bg-dasar py-16 sm:py-24">
-      <Container>
-        <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-          <div className="max-w-xl">
-            <div className="label-baris mb-4">
-              <span className="label-pil label-atas text-tinta">{tr("Pengaman", "Safeguards")}</span>
-            </div>
-            <h2 className="judul-sedang text-[1.9rem] sm:text-[2.4rem]">
-              <span className="text-tinta">{tr("Dikunci. Diperiksa. Dibagi.", "Locked. Checked. Shared.")}</span>{" "}
-              <span className="text-redup/55">{tr("Empat pengaman, satu kontrak.", "Four safeguards, one contract.")}</span>
-            </h2>
-            <p className="mt-4 max-w-md text-pretty text-redup">
-              {tr(
-                "Uangmu tidak dititipkan ke siapa pun. Tiap tahap punya pemeriksanya sendiri, dan tahap berikutnya baru terbuka setelah tahap sebelumnya lolos.",
-                "Your money is not handed to anyone. Each stage has its own checker, and the next stage only opens once the previous one passes.",
-              )}
+    <section id="pengaman" ref={ref} className="relative bg-dasar" style={{ height: `${n * 100}svh` }}>
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(65%_55%_at_80%_0%,rgb(87_199_106/0.10),transparent_70%)]" aria-hidden />
+
+        <Container className="relative grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.75rem,2.2vh,1.75rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(1rem,2.6vh,1.75rem)]">
+          <div className="flex items-center gap-[clamp(0.75rem,2vw,2rem)] border-b border-garis pb-[clamp(0.4rem,1.1vh,0.85rem)]">
+            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] font-semibold tracking-[0.24em] text-tinta uppercase">
+              {tr("Pengaman", "Safeguards")}
+            </p>
+            <span className="relative h-px flex-1 bg-garis" aria-hidden>
+              <span className="absolute inset-y-0 left-0 bg-daun transition-[width] duration-200 ease-out" style={{ width: `${progress * 100}%` }} />
+            </span>
+            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] tracking-[0.24em] text-redup tabular-nums">
+              {String(aktif + 1).padStart(2, "0")} <span className="text-redup/40">/</span> {String(n).padStart(2, "0")}
             </p>
           </div>
-          <div className="w-full lg:max-w-md">
-            <RelLangkah langkah={langkah} aktif={aktif} onPilih={keIndeks} />
-          </div>
-        </div>
-      </Container>
 
-      {/* Korsel: digeser tangan, roda, atau tombol. Tepi kiri sejajar Container. */}
-      <div
-        ref={rel}
-        onScroll={padaGulir}
-        className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        <span className="w-4 shrink-0 sm:w-6 lg:w-[max(1.5rem,calc((100vw-80rem)/2+2rem))]" aria-hidden />
+          <div className="grid min-h-0 gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-[clamp(2rem,4vw,4rem)]">
+            <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col overflow-hidden">
+              <div className="my-auto">
+                <div className="flex items-start gap-[clamp(0.75rem,2vw,1.5rem)]">
+                  <p className="font-[family-name:var(--font-judul)] text-[clamp(3rem,12vh,7rem)] leading-[0.78] font-light tracking-[-0.06em] text-daun-lembut" aria-hidden>
+                    {String(aktif + 1).padStart(2, "0")}
+                  </p>
+                  <div className="mt-[0.35em] min-w-0">{kini.chip}</div>
+                </div>
+                <p className="label-atas mt-[clamp(0.6rem,1.8vh,1.25rem)] text-daun">{kini.eyebrow}</p>
+                <h2 className="judul mt-[clamp(0.25rem,0.8vh,0.5rem)] text-[clamp(1.6rem,5vh,3.3rem)] text-tinta">{kini.judul}</h2>
+                <p className="mt-[clamp(0.4rem,1.3vh,1rem)] max-w-lg text-[clamp(0.78rem,1.65vh,1rem)] leading-relaxed text-pretty text-redup">
+                  {kini.isi}
+                </p>
+              </div>
 
-          <div className="w-[min(46rem,88vw)] shrink-0 snap-start lg:w-[min(46rem,58vw)]">
-            <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-3">
-                <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />
-                <PanelNomor ke={1} dari={4} />
+              <div className="flex items-baseline gap-3 border-t border-garis pt-[clamp(0.4rem,1.2vh,0.85rem)]">
+                <span className="shrink-0 font-mono text-[clamp(0.5rem,1.2vh,0.65rem)] tracking-[0.2em] text-redup uppercase">
+                  {berikut ? tr("Lalu", "Next") : tr("Tutup", "End")}
+                </span>
+                <span className="truncate text-[clamp(0.75rem,1.6vh,0.95rem)] font-medium text-tinta">
+                  {berikut ? berikut.judul : tr("Empat-empatnya berlaku di tiap proyek", "All four apply to every project")}
+                </span>
               </div>
-              <div>
-                <div className="label-baris"><span className="label-pil label-atas text-tinta">{tr("Dua kunci pencairan", "Two-key release")}</span></div>
-                <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Uang baru keluar kalau dua pihak setuju", "Money only moves when both sides agree")}</h2>
-                <p className="mt-2 text-pretty text-redup">
-                  {tr(
-                    "Agen AI memeriksa foto: lokasi GPS, tanggal, jenis tanaman, fase tumbuh, sampai cuaca 14 hari terakhir. Koperasi yang kenal lahannya ikut memastikan. Kalau salah satu menolak, dananya tetap terkunci.",
-                    "The AI agent checks each photo: GPS location, date, crop type, growth stage, even the last 14 days of weather. The cooperative, who knows the land, confirms too. If either one says no, the funds stay locked.",
+            </div>
+
+            <div
+              key={`visual-${aktif}`}
+              className="tahap-masuk relative hidden h-full min-h-0 w-full overflow-hidden rounded-[1.25rem] border border-garis bg-dasar-kartu shadow-soft lg:block"
+            >
+              {kini.visual}
+            </div>
+          </div>
+
+          {/* Dasar: empat nama pengaman, yang aktif ditebalkan dan digarisbawahi hijau */}
+          <div className="grid grid-cols-4 gap-[clamp(0.5rem,1.5vw,1.5rem)]">
+            {daftar.map((d, i) => (
+              <button
+                key={d.eyebrow}
+                type="button"
+                onClick={() => lompat(i)}
+                aria-current={i === aktif ? "step" : undefined}
+                className="group min-w-0 border-t-2 pt-[clamp(0.4rem,1.2vh,0.8rem)] text-left transition-colors duration-500"
+                style={{ borderTopColor: i <= aktif ? "var(--color-daun)" : "var(--color-garis)" }}
+              >
+                <span
+                  className={cn(
+                    "block truncate font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] tracking-[0.18em] uppercase transition-colors duration-500",
+                    i === aktif ? "font-bold text-tinta" : i < aktif ? "text-redup" : "text-redup/55 group-hover:text-redup",
                   )}
-                </p>
-              </div>
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-4 text-center">
-                  <Bot className="size-6 text-daun" aria-hidden />
-                  <p className="text-sm font-semibold text-tinta">{tr("Agen AI", "AI agent")}</p>
-                </div>
-                <span className="judul-kecil text-2xl text-daun">+</span>
-                <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-4 text-center">
-                  <Users className="size-6 text-daun" aria-hidden />
-                  <p className="text-sm font-semibold text-tinta">{tr("Koperasi", "Cooperative")}</p>
-                </div>
-              </div>
-              <div className="mt-auto">
-                <div className="grow-x flex h-12 overflow-hidden rounded-2xl text-sm font-semibold">
-                  <div className="flex w-[40%] items-center justify-center bg-daun-tua text-white">{tr("Tanam", "Planting")} 40%</div>
-                  <div className="flex w-[35%] items-center justify-center bg-daun text-white">{tr("Tumbuh", "Growing")} 35%</div>
-                  <div className="flex w-[25%] items-center justify-center bg-daun-terang text-daun-tua">{tr("Pra-panen", "Pre-harvest")} 25%</div>
-                </div>
-                <p className="mt-2 text-xs text-pretty text-redup">
-                  {tr(
-                    "Kalau ditolak tiga kali berturut-turut, admin yang memutuskan, dan keputusannya tercatat publik.",
-                    "If a stage is rejected three times in a row, the admin decides, and the decision is recorded publicly.",
-                  )}
-                </p>
-              </div>
-              <PanelLanjut judul={tr("Lalu bagi hasil.", "Next, the split.")}>
-                {tr("Modal investor kembali utuh dulu, baru sisanya dibagi.", "Investor capital returns in full first, then the rest is shared.")}
-              </PanelLanjut>
-            </Card>
+                >
+                  {d.eyebrow}
+                </span>
+              </button>
+            ))}
           </div>
-          <div className="w-[min(46rem,88vw)] shrink-0 snap-start lg:w-[min(46rem,58vw)]">
-            <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-3">
-                <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />
-                <PanelNomor ke={2} dari={4} />
-              </div>
-              <div>
-                <div className="label-baris"><span className="label-pil label-atas text-tinta">{tr("Bagi hasil", "Profit sharing")}</span></div>
-                <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Modal kembali dulu, baru untung dibagi", "Capital comes back first, then profit is shared")}</h2>
-                <p className="mt-2 text-pretty text-redup">
-                  {tr(
-                    "Contoh dari proyek demo cabai merah: modal 1.000\u00a0USDT, panen terjual 1.650\u00a0USDT, jadi untungnya 650\u00a0USDT.",
-                    "Example from the red chili demo project: 1,000\u00a0USDT of capital, the harvest sold for 1,650\u00a0USDT, so the profit is 650\u00a0USDT.",
-                  )}
-                </p>
-              </div>
-              <SplitBar />
-              <dl className="grid grid-cols-2 gap-4 text-sm">
-                {[
-                  ["bg-daun-tua", tr("Modal investor", "Investor capital"), tr("1.000 USDT kembali utuh", "1,000 USDT returned in full")],
-                  ["bg-daun", tr("Investor (40% untung)", "Investors (40% of profit)"), tr("260 USDT, imbal hasil 26%", "260 USDT, a 26% return")],
-                  ["bg-daun-terang", tr("Petani (55% untung)", "Farmer (55% of profit)"), tr("357,5 USDT di luar modal kerja", "357.5 USDT on top of working capital")],
-                  ["bg-daun/40", tr("Dana cadangan (5%)", "Reserve fund (5%)"), tr("32,5 USDT untuk musim gagal panen", "32.5 USDT for crop-failure seasons")],
-                ].map(([color, label, value]) => (
-                  <div key={label} className="flex gap-2.5">
-                    <span className={cn("mt-1 size-3 shrink-0 rounded-full", color)} aria-hidden />
-                    <div>
-                      <dt className="font-semibold text-tinta">{label}</dt>
-                      <dd className="text-redup">{value}</dd>
-                    </div>
-                  </div>
-                ))}
-              </dl>
-              <PanelLanjut judul={tr("Lalu mata agennya.", "Next, the agent's eyes.")}>
-                {tr("Foto lahan dinilai Gemini sebelum dana tahap berikutnya cair.", "Field photos are judged by Gemini before the next stage is released.")}
-              </PanelLanjut>
-            </Card>
-          </div>
-          <div className="w-[min(46rem,88vw)] shrink-0 snap-start lg:w-[min(46rem,58vw)]">
-            <GeminiVisionCard nomor={3} dari={4} />
-          </div>
-          <div className="w-[min(46rem,88vw)] shrink-0 snap-start lg:w-[min(46rem,58vw)]">
-            <OpenMeteoCard nomor={4} dari={4} />
-          </div>
-        <span className="w-4 shrink-0 sm:w-6 lg:w-[max(1.5rem,calc((100vw-80rem)/2+2rem))]" aria-hidden />
+        </Container>
       </div>
-
-      <Container className="mt-6 flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={() => keIndeks(Math.max(0, aktif - 1))}
-          disabled={aktif === 0}
-          aria-label={tr("Pengaman sebelumnya", "Previous safeguard")}
-          className="grid size-10 place-items-center rounded-full border border-garis bg-dasar-kartu text-redup transition hover:border-redup hover:text-tinta disabled:opacity-35"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={() => keIndeks(Math.min(n - 1, aktif + 1))}
-          disabled={aktif === n - 1}
-          aria-label={tr("Pengaman berikutnya", "Next safeguard")}
-          className="grid size-10 place-items-center rounded-full border border-garis bg-dasar-kartu text-redup transition hover:border-redup hover:text-tinta disabled:opacity-35"
-        >
-          <ChevronRight className="size-4" aria-hidden />
-        </button>
-      </Container>
     </section>
   );
 }

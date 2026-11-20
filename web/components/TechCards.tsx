@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { formatNumber } from "@/lib/format";
 import { tr } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +17,13 @@ import { Card, cn, PanelNomor } from "./ui";
  * Cara agen menilai foto: Gemini sebagai "mata", aturan BagiPanen yang memutuskan (agent/src/verdict.ts).
  * Contohnya putusan sungguhan: bukti Pra-panen proyek padi Sidrap di BSC testnet (3 Okt 2026).
  */
-export function GeminiVisionCard({ nomor, dari }: { nomor?: number; dari?: number }) {
+/** Kartu penuh saat dipakai sendiri; tanpa bingkai kartu saat hanya visualnya yang dipakai. */
+function Pembungkus({ ringkas, children }: { ringkas: boolean; children: ReactNode }) {
+  if (ringkas) return <div className="flex h-full min-h-0 flex-col justify-center gap-3 overflow-hidden p-4 sm:p-5">{children}</div>;
+  return <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">{children}</Card>;
+}
+
+export function GeminiVisionCard({ nomor, dari, ringkas = false }: { nomor?: number; dari?: number; ringkas?: boolean }) {
   const json: [string, string, string][] = [
     [tr("foto_lahan", "farm_photo"), "true", "text-sky-300"],
     [tr("komoditas", "crop"), tr('"Padi"', '"Rice"'), "text-emas-200"],
@@ -26,11 +33,14 @@ export function GeminiVisionCard({ nomor, dari }: { nomor?: number; dari?: numbe
     [tr("catatan", "notes"), "[]", "text-white/60"],
   ];
   return (
-    <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
+    <Pembungkus ringkas={ringkas}>
+      {!ringkas && (
       <div className="flex items-start justify-between gap-3">
         <PoweredBy items={[{ logo: "gemini", label: "Google Gemini" }]} />
         {nomor && dari ? <PanelNomor ke={nomor} dari={dari} /> : null}
       </div>
+      )}
+      {!ringkas && (
       <div>
         <p className="text-xs font-semibold tracking-[0.18em] text-emas-600 uppercase">{tr("Mata agen AI · Gemini Vision", "The AI agent's eyes · Gemini Vision")}</p>
         <h2 className="mt-2 font-display text-3xl font-semibold text-balance text-hutan-950">{tr("Foto lahan dinilai, bukan sekadar diunggah", "Field photos are judged, not just uploaded")}</h2>
@@ -41,6 +51,7 @@ export function GeminiVisionCard({ nomor, dari }: { nomor?: number; dari?: numbe
           )}
         </p>
       </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-[1fr_1.1fr]">
         <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-hutan-900">
           <Image
@@ -89,7 +100,7 @@ export function GeminiVisionCard({ nomor, dari }: { nomor?: number; dari?: numbe
         ))}
         <span className="basis-full text-stone-500 sm:basis-auto">{tr("model cadangan otomatis saat sibuk atau kuota habis", "automatic fallback models when busy or out of quota")}</span>
       </div>
-    </Card>
+    </Pembungkus>
   );
 }
 
@@ -139,7 +150,7 @@ function useWeather(lat: number, lon: number) {
   });
 }
 
-export function OpenMeteoCard({ nomor, dari }: { nomor?: number; dari?: number }) {
+export function OpenMeteoCard({ nomor, dari, ringkas = false }: { nomor?: number; dari?: number; ringkas?: boolean }) {
   const [place, setPlace] = useState(0);
   const p = PLACES[place];
   const { data, isLoading, isError } = useWeather(p.lat, p.lon);
@@ -147,11 +158,14 @@ export function OpenMeteoCard({ nomor, dari }: { nomor?: number; dari?: number }
   const fmt = (v: number) => formatNumber(v, 1);
 
   return (
-    <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
+    <Pembungkus ringkas={ringkas}>
+      {!ringkas && (
       <div className="flex items-start justify-between gap-3">
         <PoweredBy items={[{ logo: "openmeteo", label: "Open-Meteo" }]} />
         {nomor && dari ? <PanelNomor ke={nomor} dari={dari} /> : null}
       </div>
+      )}
+      {!ringkas && (
       <div>
         <p className="text-xs font-semibold tracking-[0.18em] text-emas-600 uppercase">{tr("Cuaca sebagai saksi · Open-Meteo", "Weather as a witness · Open-Meteo")}</p>
         <h2 className="mt-2 font-display text-3xl font-semibold text-balance text-hutan-950">{tr("Klaim gagal panen dicek dengan data", "Crop-failure claims are checked against data")}</h2>
@@ -162,6 +176,7 @@ export function OpenMeteoCard({ nomor, dari }: { nomor?: number; dari?: number }
           )}
         </p>
       </div>
+      )}
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={tr("Lokasi lahan", "Field location")}>
         {PLACES.map((x, i) => (
           <button
@@ -223,6 +238,6 @@ export function OpenMeteoCard({ nomor, dari }: { nomor?: number; dari?: number }
         ))}
       </dl>
       <p className="-mt-3 text-xs text-stone-400">{tr("Data langsung dari Open-Meteo saat halaman dibuka · koordinat lahan contoh di", "Live data from Open-Meteo when the page opens · sample field coordinates in")} {p.name}</p>
-    </Card>
+    </Pembungkus>
   );
 }
