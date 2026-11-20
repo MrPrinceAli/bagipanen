@@ -8,7 +8,7 @@ import Image from "next/image";
 import { useState } from "react";
 import proofImage from "@/public/demo/sidrap-pra-panen.jpg";
 import { PoweredBy } from "./BrandLogos";
-import { Card, cn } from "./ui";
+import { Card, cn, PanelNomor } from "./ui";
 
 /* ================================================================ Gemini Vision */
 
@@ -16,7 +16,7 @@ import { Card, cn } from "./ui";
  * Cara agen menilai foto: Gemini sebagai "mata", aturan BagiPanen yang memutuskan (agent/src/verdict.ts).
  * Contohnya putusan sungguhan: bukti Pra-panen proyek padi Sidrap di BSC testnet (3 Okt 2026).
  */
-export function GeminiVisionCard() {
+export function GeminiVisionCard({ nomor, dari }: { nomor?: number; dari?: number }) {
   const json: [string, string, string][] = [
     [tr("foto_lahan", "farm_photo"), "true", "text-sky-300"],
     [tr("komoditas", "crop"), tr('"Padi"', '"Rice"'), "text-emas-200"],
@@ -27,7 +27,10 @@ export function GeminiVisionCard() {
   ];
   return (
     <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
-      <PoweredBy items={[{ logo: "gemini", label: "Google Gemini" }]} />
+      <div className="flex items-start justify-between gap-3">
+        <PoweredBy items={[{ logo: "gemini", label: "Google Gemini" }]} />
+        {nomor && dari ? <PanelNomor ke={nomor} dari={dari} /> : null}
+      </div>
       <div>
         <p className="text-xs font-semibold tracking-[0.18em] text-emas-600 uppercase">{tr("Mata agen AI · Gemini Vision", "The AI agent's eyes · Gemini Vision")}</p>
         <h2 className="mt-2 font-display text-3xl font-semibold text-balance text-hutan-950">{tr("Foto lahan dinilai, bukan sekadar diunggah", "Field photos are judged, not just uploaded")}</h2>
@@ -136,7 +139,7 @@ function useWeather(lat: number, lon: number) {
   });
 }
 
-export function OpenMeteoCard() {
+export function OpenMeteoCard({ nomor, dari }: { nomor?: number; dari?: number }) {
   const [place, setPlace] = useState(0);
   const p = PLACES[place];
   const { data, isLoading, isError } = useWeather(p.lat, p.lon);
@@ -145,7 +148,10 @@ export function OpenMeteoCard() {
 
   return (
     <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
-      <PoweredBy items={[{ logo: "openmeteo", label: "Open-Meteo" }]} />
+      <div className="flex items-start justify-between gap-3">
+        <PoweredBy items={[{ logo: "openmeteo", label: "Open-Meteo" }]} />
+        {nomor && dari ? <PanelNomor ke={nomor} dari={dari} /> : null}
+      </div>
       <div>
         <p className="text-xs font-semibold tracking-[0.18em] text-emas-600 uppercase">{tr("Cuaca sebagai saksi · Open-Meteo", "Weather as a witness · Open-Meteo")}</p>
         <h2 className="mt-2 font-display text-3xl font-semibold text-balance text-hutan-950">{tr("Klaim gagal panen dicek dengan data", "Crop-failure claims are checked against data")}</h2>

@@ -28,7 +28,7 @@ import { StepBadge, StepVisual } from "@/components/HowItWorksVisuals";
 import { GeminiVisionCard, OpenMeteoCard } from "@/components/TechCards";
 import { HeroLatar } from "@/components/HeroLatar";
 import { Reveal, useReducedMotion, useScrollProgress } from "@/components/scroll";
-import { ButtonLink, Card, Container, cn, EmptyState, Notice, SectionTitle, Skeleton, Stat } from "@/components/ui";
+import { ButtonLink, Card, Container, cn, EmptyState, Notice, PanelLanjut, PanelNomor, RelLangkah, SectionTitle, Skeleton, Stat } from "@/components/ui";
 import { useCampaignList, useReserveBalance } from "@/lib/campaigns";
 import { HIDDEN_FROM_HOME, IS_LOCAL } from "@/lib/config";
 import { formatPercent, formatRupiah, formatUsdt } from "@/lib/format";
@@ -36,6 +36,9 @@ import { identityIsMock, useAgentProfile, useRegistrations } from "@/lib/registr
 import { useRole } from "@/lib/role";
 import { type CampaignSummary, FailType, Status } from "@/lib/types";
 import heroImage from "@/public/hero-lahan.jpg";
+import fotoSawah from "@/public/hero-lahan.jpg";
+import fotoSidrap from "@/public/demo/sidrap-pra-panen.jpg";
+import fotoJagung from "@/public/demo/foto-contoh/2-tumbuh-jagung.jpg";
 
 /** Teknologi utama di hero; di mode lokal adapter AI & penyimpanan memakai mock. */
 const TECH_STACK = [
@@ -265,89 +268,8 @@ export default function HomePage() {
       {/* ------------------------------------------------------ Cara kerja */}
       <HowItWorks />
 
-      {/* ------------------------------------------------- Dua kunci + bagi hasil */}
-      <section className="py-16 sm:py-24">
-        <Container className="grid gap-6 lg:grid-cols-2">
-          <Reveal className="h-full">
-            <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
-              <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />
-              <div>
-                <div className="label-baris"><span className="label-pil label-atas text-tinta">{tr("Dua kunci pencairan", "Two-key release")}</span></div>
-                <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Uang baru keluar kalau dua pihak setuju", "Money only moves when both sides agree")}</h2>
-                <p className="mt-2 text-pretty text-redup">
-                  {tr(
-                    "Agen AI memeriksa foto: lokasi GPS, tanggal, jenis tanaman, fase tumbuh, sampai cuaca 14 hari terakhir. Koperasi yang kenal lahannya ikut memastikan. Kalau salah satu menolak, dananya tetap terkunci.",
-                    "The AI agent checks each photo: GPS location, date, crop type, growth stage, even the last 14 days of weather. The cooperative, who knows the land, confirms too. If either one says no, the funds stay locked.",
-                  )}
-                </p>
-              </div>
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-4 text-center">
-                  <Bot className="size-6 text-daun" aria-hidden />
-                  <p className="text-sm font-semibold text-tinta">{tr("Agen AI", "AI agent")}</p>
-                </div>
-                <span className="judul-kecil text-2xl text-daun">+</span>
-                <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-4 text-center">
-                  <Users className="size-6 text-daun" aria-hidden />
-                  <p className="text-sm font-semibold text-tinta">{tr("Koperasi", "Cooperative")}</p>
-                </div>
-              </div>
-              <div className="mt-auto">
-                <div className="grow-x flex h-12 overflow-hidden rounded-2xl text-sm font-semibold">
-                  <div className="flex w-[40%] items-center justify-center bg-daun-tua text-white">{tr("Tanam", "Planting")} 40%</div>
-                  <div className="flex w-[35%] items-center justify-center bg-daun text-white">{tr("Tumbuh", "Growing")} 35%</div>
-                  <div className="flex w-[25%] items-center justify-center bg-daun-terang text-daun-tua">{tr("Pra-panen", "Pre-harvest")} 25%</div>
-                </div>
-                <p className="mt-2 text-xs text-pretty text-redup">
-                  {tr(
-                    "Kalau ditolak tiga kali berturut-turut, admin yang memutuskan, dan keputusannya tercatat publik.",
-                    "If a stage is rejected three times in a row, the admin decides, and the decision is recorded publicly.",
-                  )}
-                </p>
-              </div>
-            </Card>
-          </Reveal>
-
-          <Reveal delay={120} className="h-full">
-            <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
-              <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />
-              <div>
-                <div className="label-baris"><span className="label-pil label-atas text-tinta">{tr("Bagi hasil", "Profit sharing")}</span></div>
-                <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Modal kembali dulu, baru untung dibagi", "Capital comes back first, then profit is shared")}</h2>
-                <p className="mt-2 text-pretty text-redup">
-                  {tr(
-                    "Contoh dari proyek demo cabai merah: modal 1.000\u00a0USDT, panen terjual 1.650\u00a0USDT, jadi untungnya 650\u00a0USDT.",
-                    "Example from the red chili demo project: 1,000\u00a0USDT of capital, the harvest sold for 1,650\u00a0USDT, so the profit is 650\u00a0USDT.",
-                  )}
-                </p>
-              </div>
-              <SplitBar />
-              <dl className="grid grid-cols-2 gap-4 text-sm">
-                {[
-                  ["bg-daun-tua", tr("Modal investor", "Investor capital"), tr("1.000 USDT kembali utuh", "1,000 USDT returned in full")],
-                  ["bg-daun-lembut0", tr("Investor (40% untung)", "Investors (40% of profit)"), tr("260 USDT, imbal hasil 26%", "260 USDT, a 26% return")],
-                  ["bg-daun-terang", tr("Petani (55% untung)", "Farmer (55% of profit)"), tr("357,5 USDT di luar modal kerja", "357.5 USDT on top of working capital")],
-                  ["bg-daun/40", tr("Dana cadangan (5%)", "Reserve fund (5%)"), tr("32,5 USDT untuk musim gagal panen", "32.5 USDT for crop-failure seasons")],
-                ].map(([color, label, value]) => (
-                  <div key={label} className="flex gap-2.5">
-                    <span className={cn("mt-1 size-3 shrink-0 rounded-full", color)} aria-hidden />
-                    <div>
-                      <dt className="font-semibold text-tinta">{label}</dt>
-                      <dd className="text-redup">{value}</dd>
-                    </div>
-                  </div>
-                ))}
-              </dl>
-            </Card>
-          </Reveal>
-          <Reveal className="h-full">
-            <GeminiVisionCard />
-          </Reveal>
-          <Reveal delay={120} className="h-full">
-            <OpenMeteoCard />
-          </Reveal>
-        </Container>
-      </section>
+      {/* --------------------------------------------- Cara kerjanya (4 panel) */}
+      <SolusiSection />
 
       {/* ------------------------------------------------------- Agen AI */}
       <AgentSection />
@@ -385,18 +307,14 @@ export default function HomePage() {
 
 /* ================================================================ Kenapa */
 
-/**
- * Paragraf masalah lalu paragraf solusi, menyala kata demi kata mengikuti gulir (berlanjut dari
- * paragraf pertama ke kedua). `*kata*` = sorotan emas.
- */
-/** Teks hero di tengah layar, di atas latar foto yang berjalan. */
+/** Teks hero di sisi kiri layar, di atas latar foto yang berjalan. */
 function HeroTeks() {
   const { role } = useRole();
   return (
     <>
       <Container className="hero-exit relative flex flex-1 items-center py-12 sm:py-14">
-        <div className="mx-auto flex max-w-4xl flex-col items-center text-center animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu/85 px-3.5 py-1.5 text-xs font-medium text-redup backdrop-blur-sm">
+        <div className="flex max-w-2xl flex-col items-start text-left animate-fade-up">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/85 backdrop-blur-md">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-daun-terang opacity-60" />
               <span className="relative inline-flex size-2 rounded-full bg-daun" />
@@ -404,30 +322,30 @@ function HeroTeks() {
             {IS_LOCAL ? tr("Mode demo lokal", "Local demo mode") : tr("Sudah berjalan di BNB Smart Chain Testnet", "Live on BNB Smart Chain Testnet")}
           </span>
 
-          <h1 className="judul mt-7 text-[2.6rem] text-balance sm:text-[4rem] xl:text-[5.25rem]">
-            <span className="text-[#176c2d]">{tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}</span>{" "}
-            <span className="tekan pe-[0.08em] text-[#2f9c49]">
+          <h1 className="judul mt-6 text-[2.1rem] text-balance sm:text-[2.9rem] xl:text-[3.5rem]">
+            <span className="text-white">{tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}</span>{" "}
+            <span className="tekan pe-[0.08em] text-[#9fdcae]">
               {tr("Panen dibagi smart\u00a0contract.", "The harvest is split by smart\u00a0contract.")}
             </span>
           </h1>
 
-          <p className="mt-7 max-w-2xl text-lg leading-relaxed text-pretty text-redup">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-white/80 sm:text-lg">
             {tr(
               "Investor mendanai petani sejak awal musim tanam dan menerima bagian hasil saat panen berhasil. Agen AI beridentitas ERC-8004 bersama koperasi memeriksa tiap tahap, jadi aliran modal sampai pembagian hasil tercatat terbuka di BNB\u00a0Chain.",
               "Investors back farmers from the first day of the season and share the harvest when it succeeds. An ERC-8004 AI agent and the cooperative check every stage, so the money and the split stay in the open on BNB\u00a0Chain.",
             )}
           </p>
 
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/#proyek" variant="daun" size="lg">
               {tr("Lihat proyek tanam", "See crop projects")} <ArrowRight className="size-4" aria-hidden />
             </ButtonLink>
             {role === "petani" ? (
-              <ButtonLink href="/create" variant="garis" size="lg">
+              <ButtonLink href="/create" variant="light" size="lg">
                 {tr("Ajukan proyek tanam", "Propose a crop project")}
               </ButtonLink>
             ) : (
-              <ButtonLink href="/#cara-kerja" variant="garis" size="lg">
+              <ButtonLink href="/#cara-kerja" variant="light" size="lg">
                 {tr("Begini cara kerjanya", "See how it works")}
               </ButtonLink>
             )}
@@ -438,14 +356,146 @@ function HeroTeks() {
   );
 }
 
+/**
+ * Empat panel cara kerja, bergaya bagian "Solutions" situs acuan: kepala dengan
+ * judul dua warna dan rel langkah bertitik di kanan, lalu panel-panel yang
+ * masing-masing membawa chip, penghitung, dan baris penunjuk panel berikutnya.
+ * Rel-nya mengikuti posisi gulir, jadi titiknya menyala saat panelnya terlewati.
+ */
+function SolusiSection() {
+  const reduced = useReducedMotion();
+  const [ref, progress] = useScrollProgress<HTMLElement>();
+  const langkah = [
+    { nama: tr("Dua kunci", "Two keys"), sub: tr("Agen AI + koperasi", "AI agent + cooperative") },
+    { nama: tr("Bagi hasil", "Profit split"), sub: tr("Modal kembali dulu", "Capital returns first") },
+    { nama: tr("Mata agen", "Agent's eyes"), sub: tr("Foto dinilai Gemini", "Photos judged by Gemini") },
+    { nama: tr("Saksi cuaca", "Weather witness"), sub: tr("Data Open-Meteo", "Open-Meteo data") },
+  ];
+  const aktif = reduced ? langkah.length - 1 : Math.min(langkah.length - 1, Math.floor(Math.max(0, progress - 0.05) * langkah.length * 1.35));
+
+  return (
+    <section ref={ref} className="py-16 sm:py-24">
+      <Container className="mb-10 flex flex-col gap-8 lg:mb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+        <div className="max-w-xl">
+          <div className="label-baris mb-5">
+            <span className="label-pil label-atas text-tinta">{tr("Cara kerjanya", "How it works")}</span>
+          </div>
+          <h2 className="judul-sedang text-[2.1rem] sm:text-[2.7rem]">
+            <span className="text-tinta">{tr("Dicek. Dicairkan. Dibagi.", "Checked. Released. Split.")}</span>{" "}
+            <span className="text-redup/55">{tr("Empat tahap, satu kontrak.", "Four stages, one contract.")}</span>
+          </h2>
+        </div>
+        <div className="w-full lg:max-w-md">
+          <RelLangkah langkah={langkah} aktif={aktif} />
+        </div>
+      </Container>
+      <Container className="grid gap-6 lg:grid-cols-2">
+          <Reveal className="h-full">
+            <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
+              <div className="flex items-start justify-between gap-3">
+                <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />
+                <PanelNomor ke={1} dari={4} />
+              </div>
+              <div>
+                <div className="label-baris"><span className="label-pil label-atas text-tinta">{tr("Dua kunci pencairan", "Two-key release")}</span></div>
+                <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Uang baru keluar kalau dua pihak setuju", "Money only moves when both sides agree")}</h2>
+                <p className="mt-2 text-pretty text-redup">
+                  {tr(
+                    "Agen AI memeriksa foto: lokasi GPS, tanggal, jenis tanaman, fase tumbuh, sampai cuaca 14 hari terakhir. Koperasi yang kenal lahannya ikut memastikan. Kalau salah satu menolak, dananya tetap terkunci.",
+                    "The AI agent checks each photo: GPS location, date, crop type, growth stage, even the last 14 days of weather. The cooperative, who knows the land, confirms too. If either one says no, the funds stay locked.",
+                  )}
+                </p>
+              </div>
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-4 text-center">
+                  <Bot className="size-6 text-daun" aria-hidden />
+                  <p className="text-sm font-semibold text-tinta">{tr("Agen AI", "AI agent")}</p>
+                </div>
+                <span className="judul-kecil text-2xl text-daun">+</span>
+                <div className="flex flex-col items-center gap-2 rounded-2xl bg-daun-lembut p-4 text-center">
+                  <Users className="size-6 text-daun" aria-hidden />
+                  <p className="text-sm font-semibold text-tinta">{tr("Koperasi", "Cooperative")}</p>
+                </div>
+              </div>
+              <div className="mt-auto">
+                <div className="grow-x flex h-12 overflow-hidden rounded-2xl text-sm font-semibold">
+                  <div className="flex w-[40%] items-center justify-center bg-daun-tua text-white">{tr("Tanam", "Planting")} 40%</div>
+                  <div className="flex w-[35%] items-center justify-center bg-daun text-white">{tr("Tumbuh", "Growing")} 35%</div>
+                  <div className="flex w-[25%] items-center justify-center bg-daun-terang text-daun-tua">{tr("Pra-panen", "Pre-harvest")} 25%</div>
+                </div>
+                <p className="mt-2 text-xs text-pretty text-redup">
+                  {tr(
+                    "Kalau ditolak tiga kali berturut-turut, admin yang memutuskan, dan keputusannya tercatat publik.",
+                    "If a stage is rejected three times in a row, the admin decides, and the decision is recorded publicly.",
+                  )}
+                </p>
+              </div>
+              <PanelLanjut judul={tr("Lalu bagi hasil.", "Next, the split.")}>
+                {tr("Modal investor kembali utuh dulu, baru sisanya dibagi.", "Investor capital returns in full first, then the rest is shared.")}
+              </PanelLanjut>
+            </Card>
+          </Reveal>
+
+          <Reveal delay={120} className="h-full">
+            <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">
+              <div className="flex items-start justify-between gap-3">
+                <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />
+                <PanelNomor ke={2} dari={4} />
+              </div>
+              <div>
+                <div className="label-baris"><span className="label-pil label-atas text-tinta">{tr("Bagi hasil", "Profit sharing")}</span></div>
+                <h2 className="judul-sedang mt-3 text-[2.1rem] text-tinta sm:text-[2.6rem]">{tr("Modal kembali dulu, baru untung dibagi", "Capital comes back first, then profit is shared")}</h2>
+                <p className="mt-2 text-pretty text-redup">
+                  {tr(
+                    "Contoh dari proyek demo cabai merah: modal 1.000\u00a0USDT, panen terjual 1.650\u00a0USDT, jadi untungnya 650\u00a0USDT.",
+                    "Example from the red chili demo project: 1,000\u00a0USDT of capital, the harvest sold for 1,650\u00a0USDT, so the profit is 650\u00a0USDT.",
+                  )}
+                </p>
+              </div>
+              <SplitBar />
+              <dl className="grid grid-cols-2 gap-4 text-sm">
+                {[
+                  ["bg-daun-tua", tr("Modal investor", "Investor capital"), tr("1.000 USDT kembali utuh", "1,000 USDT returned in full")],
+                  ["bg-daun", tr("Investor (40% untung)", "Investors (40% of profit)"), tr("260 USDT, imbal hasil 26%", "260 USDT, a 26% return")],
+                  ["bg-daun-terang", tr("Petani (55% untung)", "Farmer (55% of profit)"), tr("357,5 USDT di luar modal kerja", "357.5 USDT on top of working capital")],
+                  ["bg-daun/40", tr("Dana cadangan (5%)", "Reserve fund (5%)"), tr("32,5 USDT untuk musim gagal panen", "32.5 USDT for crop-failure seasons")],
+                ].map(([color, label, value]) => (
+                  <div key={label} className="flex gap-2.5">
+                    <span className={cn("mt-1 size-3 shrink-0 rounded-full", color)} aria-hidden />
+                    <div>
+                      <dt className="font-semibold text-tinta">{label}</dt>
+                      <dd className="text-redup">{value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+              <PanelLanjut judul={tr("Lalu mata agennya.", "Next, the agent's eyes.")}>
+                {tr("Foto lahan dinilai Gemini sebelum dana tahap berikutnya cair.", "Field photos are judged by Gemini before the next stage is released.")}
+              </PanelLanjut>
+            </Card>
+          </Reveal>
+          <Reveal className="h-full">
+            <GeminiVisionCard nomor={3} dari={4} />
+          </Reveal>
+          <Reveal delay={120} className="h-full">
+            <OpenMeteoCard nomor={4} dari={4} />
+          </Reveal>
+        </Container>
+    </section>
+  );
+}
+
+/** Foto pil kecil yang menyatu di dalam kalimat besar, urut sesuai penanda [1] [2] [3]. */
+const FOTO_KALIMAT = [fotoSawah, fotoSidrap, fotoJagung];
+
 const STATEMENT = {
   id: [
-    "Selama ini modal tanam petani kecil datang dari *tengkulak.* Panen dibeli *murah sebelum waktunya,* dan kalau gagal, petani yang *terjerat utang.* Semua risikonya ditanggung petani sendirian.",
-    "BagiPanen menggantinya dengan modal yang transparan: dikunci di kontrak, cair per tahap, *risikonya ditanggung bersama investor,* dan *untungnya dibagi adil.*",
+    "Selama ini modal tanam petani kecil datang dari *tengkulak.* [1] Panen dibeli *murah sebelum waktunya,* dan kalau gagal, petani yang *terjerat utang.* Semua risikonya ditanggung petani sendirian.",
+    "BagiPanen menggantinya dengan modal yang transparan: dikunci di kontrak, [2] cair per tahap, *risikonya ditanggung bersama investor,* [3] dan *untungnya dibagi adil.*",
   ],
   en: [
-    "Until now, small farmers' working capital has come from *middlemen.* The harvest is bought *cheap, before it's even grown,* and when it fails, the farmer is *left in debt.* All the risk falls on the farmer alone.",
-    "BagiPanen replaces that with transparent capital: locked in a contract, released stage by stage, *with the risk shared by investors,* and *the profit split fairly.*",
+    "Until now, small farmers' working capital has come from *middlemen.* [1] The harvest is bought *cheap, before it's even grown,* and when it fails, the farmer is *left in debt.* All the risk falls on the farmer alone.",
+    "BagiPanen replaces that with transparent capital: locked in a contract, [2] released stage by stage, *with the risk shared by investors,* [3] and *the profit split fairly.*",
   ],
 };
 
@@ -455,7 +505,9 @@ function statementParagraphs() {
     let accent = false;
     return paragraph.split(" ").map((raw) => {
       if (raw.startsWith("*")) accent = true;
-      const word = { text: raw.replaceAll("*", ""), accent, index: index++ };
+      const bersih = raw.replaceAll("*", "");
+      const foto = /^\[(\d)\]$/.exec(bersih);
+      const word = { text: bersih, accent, index: index++, foto: foto ? Number(foto[1]) : 0 };
       if (/\*[.,]?$/.test(raw)) accent = false;
       return word;
     });
@@ -468,6 +520,10 @@ const facts = () => [
   { value: "100%", label: tr("refund jika target gagal", "refund if the target fails") },
 ];
 
+/**
+ * Paragraf masalah lalu paragraf solusi, menyala kata demi kata mengikuti gulir
+ * (berlanjut dari paragraf pertama ke kedua). `*kata*` = klausa penekanan.
+ */
 function ProblemStatement() {
   const reduced = useReducedMotion();
   const [ref, progress] = useScrollProgress<HTMLElement>();
@@ -492,17 +548,30 @@ function ProblemStatement() {
                 p > 0 && "mt-4 sm:mt-6",
               )}
             >
-              {words.map((w) => (
-                <span
-                  key={w.index}
-                  className={cn(
-                    "transition-colors duration-300",
-                    w.index < lit ? (w.accent ? "tekan" : "text-tinta") : w.accent ? "tekan opacity-15" : "text-tinta/15",
-                  )}
-                >
-                  {w.text}{" "}
-                </span>
-              ))}
+              {words.map((w) =>
+                w.foto ? (
+                  <span
+                    key={w.index}
+                    className={cn(
+                      "relative mx-1.5 inline-block h-[0.74em] w-[2.3em] shrink-0 overflow-hidden rounded-full align-middle ring-1 ring-garis transition-opacity duration-500",
+                      w.index < lit ? "opacity-100" : "opacity-15",
+                    )}
+                    aria-hidden
+                  >
+                    <Image src={FOTO_KALIMAT[w.foto - 1]} alt="" fill sizes="96px" placeholder="blur" className="object-cover" />
+                  </span>
+                ) : (
+                  <span
+                    key={w.index}
+                    className={cn(
+                      "transition-colors duration-300",
+                      w.index < lit ? (w.accent ? "tekan" : "text-tinta") : w.accent ? "tekan opacity-15" : "text-tinta/15",
+                    )}
+                  >
+                    {w.text}{" "}
+                  </span>
+                ),
+              )}
             </p>
           ))}
           <dl

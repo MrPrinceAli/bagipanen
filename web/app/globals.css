@@ -116,46 +116,49 @@ body {
 /* ---------- Tipografi arah Gridora ----------
    Judul besar: Space Grotesk ringan dengan tracking rapat negatif. Makin besar
    ukurannya, makin rapat tracking-nya — itu yang bikin judul terasa mahal. */
-.judul {
-  font-family: var(--font-judul);
-  font-weight: 300;
-  letter-spacing: -0.045em;
-  line-height: 1.04;
-  text-wrap: balance;
-}
-.judul-sedang {
-  font-family: var(--font-judul);
-  font-weight: 300;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-.judul-kecil {
-  font-family: var(--font-judul);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-}
+@layer components {
+  .judul {
+    font-family: var(--font-judul);
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .judul-sedang {
+    font-family: var(--font-judul);
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .judul-kecil {
+    font-family: var(--font-judul);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
 
-/* Klausa penekanan — satu-satunya tempat Fraunces muncul. */
-.tekan {
-  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  color: var(--color-daun);
-}
+  /* Klausa penekanan — satu-satunya tempat Fraunces muncul. */
+  .tekan {
+    font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--color-daun);
+  }
 
-/* Label di atas judul section. */
-.label-atas {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-redup);
+  /* Label di atas judul section. */
+  .label-atas {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-redup);
+  }
 }
 
 /* Eyebrow ala Gridora: pil bertitik, lalu garis rambut memanjang ke kanan. */
+@layer components {
 .label-pil {
   display: inline-flex;
   align-items: center;
@@ -183,6 +186,7 @@ body {
   height: 1px;
   flex: 1;
   background: var(--color-garis);
+}
 }
 
 /* Pita foto lebar: keempat tepinya dilarutkan, jadi foto menyatu dengan latar

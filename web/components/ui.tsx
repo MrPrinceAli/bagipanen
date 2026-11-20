@@ -1,5 +1,5 @@
 import { tr } from "@/lib/i18n";
-import { AlertTriangle, CheckCircle2, Info, type LucideIcon, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Info, type LucideIcon, XCircle } from "lucide-react";
 import Link from "next/link";
 import type {
   ButtonHTMLAttributes,
@@ -351,5 +351,63 @@ export function Loading({ children = tr("Memuat data…", "Loading data…") }: 
     <p className="flex items-center gap-2 text-sm text-stone-500">
       <Spinner /> {children}
     </p>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Panel bergaya "Solutions": chip + penghitung di atas, baris lanjut   */
+/* di kaki, dan rel langkah bertitik di kepala bagian.                  */
+/* ------------------------------------------------------------------ */
+
+/** Penghitung panel, mis. 02 / 04. */
+export function PanelNomor({ ke, dari }: { ke: number; dari: number }) {
+  const dua = (v: number) => String(v).padStart(2, "0");
+  return (
+    <span className="shrink-0 font-mono text-xs tracking-widest text-redup tabular-nums" aria-hidden>
+      {dua(ke)} <span className="text-redup/50">/</span> {dua(dari)}
+    </span>
+  );
+}
+
+/** Baris di kaki panel yang menunjuk ke panel berikutnya. */
+export function PanelLanjut({ judul, children }: { judul: string; children: ReactNode }) {
+  return (
+    <div className="mt-auto flex items-start gap-3 border-t border-garis pt-4">
+      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-daun-lembut text-daun" aria-hidden>
+        <ArrowRight className="size-3.5" />
+      </span>
+      <p className="text-sm leading-relaxed text-redup">
+        <span className="font-semibold text-tinta">{judul}</span> {children}
+      </p>
+    </div>
+  );
+}
+
+/** Rel langkah bertitik. Titik yang sudah dilewati terisi hijau. */
+export function RelLangkah({ langkah, aktif }: { langkah: { nama: string; sub: string }[]; aktif: number }) {
+  return (
+    <ol className="flex w-full items-start" aria-label="Urutan tahap">
+      {langkah.map((s, i) => {
+        const lewat = i <= aktif;
+        return (
+          <li key={s.nama} className={cn("relative min-w-0", i === langkah.length - 1 ? "shrink-0" : "flex-1")}>
+            <div className="flex items-center">
+              <span
+                className={cn(
+                  "size-2.5 shrink-0 rounded-full ring-2 transition-colors duration-500",
+                  lewat ? "bg-daun ring-daun" : "bg-dasar ring-garis",
+                )}
+                aria-hidden
+              />
+              {i < langkah.length - 1 && (
+                <span className={cn("h-px flex-1 transition-colors duration-500", i < aktif ? "bg-daun" : "bg-garis")} aria-hidden />
+              )}
+            </div>
+            <p className={cn("mt-3 truncate pe-3 text-sm font-medium transition-colors", lewat ? "text-tinta" : "text-redup")}>{s.nama}</p>
+            <p className="truncate pe-3 text-xs text-redup">{s.sub}</p>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

@@ -56,34 +56,36 @@ export function HeroLatar({ items, children }: { items: CampaignSummary[]; child
 
   return (
     <>
-      <div className="lebur-pita absolute inset-0 -z-20" aria-hidden>
+      <div className="absolute inset-0 -z-20" aria-hidden>
         {items.map((c, idx) => (
           <Lembar key={c.address} c={c} aktif={idx === i % n} />
         ))}
       </div>
 
-      {/* Kabut warna latar: pekat di atas dan bawah, tipis di tengah supaya foto tetap terbaca. */}
+      {/* Selubung hijau tua dari kiri. Teks terang duduk di bagian pekatnya,
+          lalu selubung memudar ke kanan supaya fotonya tetap terlihat utuh.
+          Beda terang-gelap inilah yang membuat teks terbaca, bukan pilihan warnanya. */}
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--color-dasar)_0%,rgb(244_245_241/0.90)_22%,rgb(244_245_241/0.60)_52%,rgb(244_245_241/0.93)_88%,var(--color-dasar)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(11_36_20/0.93)_0%,rgb(11_36_20/0.86)_26%,rgb(11_36_20/0.56)_46%,rgb(11_36_20/0.22)_64%,rgb(11_36_20/0.04)_80%,transparent_92%)]"
         aria-hidden
       />
-      {/* Kabut lembut tepat di belakang kolom teks supaya paragraf tetap terbaca
-          di atas foto, tanpa membuat seluruh foto ikut pudar. */}
+      {/* Sedikit gelap di puncak supaya header kaca tetap punya kontras. */}
       <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(46%_42%_at_50%_46%,rgb(244_245_241/0.72),transparent_72%)]"
+        className="absolute inset-x-0 top-0 -z-10 h-28 bg-[linear-gradient(to_bottom,rgb(11_36_20/0.45),transparent)]"
         aria-hidden
       />
+      {/* Pudar pendek ke warna halaman supaya sambungan ke bagian berikutnya tidak putus. */}
       <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_-8%,rgb(87_199_106/0.12),transparent_70%)]"
+        className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-[linear-gradient(to_bottom,transparent,var(--color-dasar))]"
         aria-hidden
       />
 
       {children}
 
       {/* Pita proyek: menandai foto mana yang sedang tampil. */}
-      <Container className="relative z-10 pb-10">
+      <Container className="relative z-10 pb-12">
       <div
-        className="mx-auto flex w-full max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-3 rounded-full border border-garis bg-dasar-kartu/85 px-4 py-2.5 backdrop-blur-sm sm:px-5"
+        className="flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 backdrop-blur-md sm:px-5"
         onMouseEnter={() => setBerhenti(true)}
         onMouseLeave={() => setBerhenti(false)}
       >
@@ -93,11 +95,11 @@ export function HeroLatar({ items, children }: { items: CampaignSummary[]; child
           onFocus={() => setBerhenti(true)}
           onBlur={() => setBerhenti(false)}
         >
-          <span className="size-1.5 shrink-0 rounded-full bg-daun" aria-hidden />
-          <span className="truncate font-medium text-tinta group-hover:text-daun">
+          <span className="size-1.5 shrink-0 rounded-full bg-daun-terang" aria-hidden />
+          <span className="truncate font-medium text-white group-hover:text-daun-terang">
             {trTerm(kini.commodity)} {tr("di", "in")} {kini.locationName}
           </span>
-          <span className="hidden shrink-0 items-center gap-1 text-xs text-redup sm:flex">
+          <span className="hidden shrink-0 items-center gap-1 text-xs text-white/70 sm:flex">
             <MapPin className="size-3" aria-hidden /> {STATUS_LABEL[kini.status]} · {fundedPercent(kini)}%
           </span>
         </Link>
@@ -113,7 +115,7 @@ export function HeroLatar({ items, children }: { items: CampaignSummary[]; child
               onClick={() => setI(idx)}
               className={cn(
                 "h-1.5 rounded-full transition-all duration-500",
-                idx === i % n ? "w-6 bg-daun" : "w-1.5 bg-garis hover:bg-redup/60",
+                idx === i % n ? "w-6 bg-daun-terang" : "w-1.5 bg-white/35 hover:bg-white/60",
               )}
             />
           ))}

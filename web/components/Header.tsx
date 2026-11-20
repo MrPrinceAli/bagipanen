@@ -81,7 +81,7 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-30 bg-dasar/80 text-tinta backdrop-blur-xl">
+    <header className="sticky top-0 z-30 bg-dasar/45 text-tinta shadow-[inset_0_-1px_0_rgb(255_255_255/0.4),0_1px_0_rgb(223_227_219/0.55)] backdrop-blur-2xl backdrop-saturate-150">
       <Container className="flex h-16 items-center gap-3">
         <Logo />
         {/* Garis rambut menembus header, seperti situs acuan: menyambungkan logo,
