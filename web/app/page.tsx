@@ -674,113 +674,81 @@ const SCENES = [
  * bergerak sedikit mengikuti gulir, dan navigasi titik di kanan bisa diklik untuk lompat.
  */
 function HowItWorks() {
-  const reduced = useReducedMotion();
-  const [ref, progress] = useScrollProgress<HTMLDivElement>(400);
   const STEPS = steps();
-  const n = STEPS.length;
-  const active = Math.min(n - 1, Math.floor(progress * n));
-  const local = progress * n - active;
-  const lightNav = SCENES[active].nav === "light";
-
-  const jump = (i: number) => {
-    const el = ref.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const span = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + (span * (i + 0.2)) / n, behavior: reduced ? "auto" : "smooth" });
-  };
+  const hantu = [
+    tr("Pengajuan", "Proposal"),
+    tr("Pendanaan", "Funding"),
+    tr("Pencairan", "Release"),
+    tr("Panen", "Harvest"),
+  ];
 
   return (
-    <section id="cara-kerja" className="scroll-mt-24 bg-white">
-      <Container className="pt-16 pb-10 sm:pt-24 sm:pb-14">
+    <section id="cara-kerja" className="scroll-mt-24 bg-dasar py-16 sm:py-24">
+      <Container>
         <Reveal>
-          <SectionTitle
-            eyebrow={tr("Cara kerja", "How it works")}
-            description={tr(
-              "Tidak ada perantara yang memegang uangmu. Semua aturan main sudah ditulis di smart\u00a0contract sejak awal.",
-              "No middleman holds your money. All the rules are written into the smart\u00a0contract from day one.",
-            )}
-          >
-            {tr("Dari lahan sampai bagi hasil", "From the field to the profit split")}
-          </SectionTitle>
+          <div className="mx-auto max-w-2xl text-center">
+            <div className="label-baris justify-center [&::after]:hidden">
+              <span className="label-pil label-atas text-tinta">{tr("Cara kerja", "How it works")}</span>
+            </div>
+            <h2 className="judul-sedang mt-5 text-[2rem] text-tinta sm:text-[2.6rem]">
+              {tr("Dari lahan sampai bagi hasil", "From the field to the profit split")}
+            </h2>
+            <p className="mt-4 text-pretty text-redup">
+              {tr(
+                "Tidak ada perantara yang memegang uangmu. Semua aturan main sudah ditulis di smart\u00a0contract sejak awal.",
+                "No middleman holds your money. All the rules are written into the smart\u00a0contract from day one.",
+              )}
+            </p>
+          </div>
         </Reveal>
-      </Container>
 
-      <div ref={ref} className="relative" style={{ height: `${n * 100}svh` }}>
-        <div className="sticky top-28 h-[calc(100svh-7rem)] overflow-hidden lg:top-16 lg:h-[calc(100svh-4rem)]">
+        {/* Garis waktu: kartu berselang-seling kiri dan kanan, lingkaran bernomor
+            duduk di garis tengah, dan label besar pudar di sisi seberangnya.
+            Tiap kartu tetap memakai gaya adegannya sendiri. */}
+        <ol className="relative mx-auto mt-14 max-w-5xl sm:mt-20">
+          <span className="absolute inset-y-0 left-4 w-px bg-garis sm:left-5 lg:left-1/2" aria-hidden />
+
           {STEPS.map((s, i) => {
-            const t = SCENES[i];
-            const state = i === active ? "on" : i < active ? "past" : "next";
+            const adegan = SCENES[i];
+            const kanan = i % 2 === 1;
             return (
-              <div
-                key={s.title}
-                data-state={state}
-                aria-hidden={i !== active}
-                className={cn("scene absolute inset-0", t.bg)}
-                style={{ zIndex: i + 1 }}
-              >
+              <li key={s.title} className="relative pb-12 last:pb-0 sm:pb-16">
+                <div className="grid items-center gap-4 ps-12 sm:ps-16 lg:grid-cols-2 lg:gap-16 lg:ps-0">
+                  <Reveal className={cn(kanan ? "lg:col-start-2" : "lg:col-start-1 lg:row-start-1")}>
+                    <div className={cn("overflow-hidden rounded-[1.25rem] p-5 shadow-soft sm:p-7", adegan.bg)}>
+                      <StepBadge index={i} />
+                      <h3 className={cn("judul-sedang mt-4 text-2xl sm:text-[1.9rem]", adegan.title)}>{s.title}</h3>
+                      <p className={cn("mt-3 text-sm leading-relaxed text-pretty sm:text-base", adegan.body)}>{s.body}</p>
+                      <div className="mt-6 [&_.how-panel]:min-h-[16rem] [&_.how-panel]:p-4">
+                        <StepVisual index={i} active />
+                      </div>
+                    </div>
+                  </Reveal>
+
+                  {/* Label besar pudar di sisi seberang kartu. */}
+                  <p
+                    aria-hidden
+                    className={cn(
+                      "hidden select-none font-[family-name:var(--font-judul)] text-[clamp(2.5rem,6vw,4.75rem)] leading-none font-light tracking-[-0.045em] text-tinta/[0.08] lg:block",
+                      kanan ? "lg:col-start-1 lg:row-start-1 lg:text-right" : "lg:col-start-2 lg:row-start-1",
+                    )}
+                  >
+                    {hantu[i]}
+                  </p>
+                </div>
+
+                {/* Lingkaran bernomor di garis. */}
                 <span
                   aria-hidden
-                  className={cn("scene-number pointer-events-none absolute -right-2 -bottom-4 font-[family-name:var(--font-judul)] font-bold select-none sm:-right-6 sm:-bottom-10", t.num)}
+                  className="absolute top-6 left-4 grid size-9 -translate-x-1/2 place-items-center rounded-full bg-daun font-mono text-xs font-semibold text-white ring-8 ring-dasar sm:left-5 lg:left-1/2"
                 >
                   0{i + 1}
                 </span>
-                <Container className="relative grid h-full grid-cols-1 content-center items-center gap-5 py-5 pr-12 sm:gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:pr-20">
-                  <div>
-                    <StepBadge index={i} />
-                    <h3 className={cn("judul mt-3 text-3xl sm:mt-5 sm:text-5xl xl:text-6xl", t.title)}>
-                      {s.title}
-                    </h3>
-                    <p className={cn("mt-3 max-w-md text-sm leading-relaxed text-pretty sm:mt-5 sm:text-lg", t.body)}>{s.body}</p>
-                  </div>
-                  <div
-                    className="mx-auto w-full max-w-xl transition-transform duration-300 ease-out max-sm:[&_.how-panel]:min-h-[20rem] max-sm:[&_.how-panel]:p-4"
-                    style={i === active && !reduced ? { transform: `translateY(${(0.5 - local) * 48}px)` } : undefined}
-                  >
-                    <StepVisual index={i} active={i === active} />
-                  </div>
-                </Container>
-              </div>
+              </li>
             );
           })}
-
-          {/* Navigasi titik: posisi langkah & lompat langsung */}
-          <nav aria-label={tr("Langkah cara kerja", "How-it-works steps")} className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col gap-2.5 sm:right-6">
-            {STEPS.map((s, i) => (
-              <button
-                key={s.title}
-                type="button"
-                onClick={() => jump(i)}
-                aria-label={`${tr("Langkah", "Step")} ${i + 1}: ${s.title}`}
-                aria-current={i === active ? "step" : undefined}
-                className="group flex items-center justify-end gap-2"
-              >
-                <span
-                  className={cn(
-                    "hidden text-xs font-semibold whitespace-nowrap opacity-0 transition group-hover:opacity-100 lg:inline",
-                    i === active && "opacity-100",
-                    lightNav ? "text-white/80" : "text-tinta/70",
-                  )}
-                >
-                  {s.title}
-                </span>
-                <span
-                  className={cn(
-                    "block rounded-full transition-all duration-500",
-                    i === active ? "h-8 w-2.5" : "size-2.5",
-                    lightNav ? (i === active ? "bg-daun-terang" : "bg-white/35") : i === active ? "bg-daun" : "bg-daun/30",
-                  )}
-                />
-              </button>
-            ))}
-          </nav>
-
-          {/* Garis progres di dasar panggung */}
-          <div className="absolute inset-x-0 bottom-0 z-20 h-1 bg-black/10">
-            <div className={cn("h-full transition-[width] duration-150", lightNav ? "bg-daun-terang" : "bg-daun")} style={{ width: `${progress * 100}%` }} />
-          </div>
-        </div>
-      </div>
+        </ol>
+      </Container>
     </section>
   );
 }

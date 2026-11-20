@@ -25,14 +25,14 @@ function ProposalPanel({ on }: PanelProps) {
   return (
     <div data-on={onAttr(on)} className="how-panel how-paper relative h-full min-h-[27rem] -rotate-1 rounded-[1.75rem] p-6 pl-16 text-[#3b2a14] sm:p-8 sm:pl-20">
       <span className="how-clip absolute -top-4 left-9 rotate-[8deg]" aria-hidden />
-      <p className="font-mono text-[11px] font-bold tracking-[0.25em] text-[#8d5a1c] uppercase">{tr("Formulir pengajuan · No. 007", "Proposal form · No. 007")}</p>
+      <p className="font-mono text-[11px] font-bold tracking-[0.25em] text-[#6b5a35] uppercase">{tr("Formulir pengajuan · No. 007", "Proposal form · No. 007")}</p>
       <p className="mt-2 font-display text-2xl font-semibold">{tr("Modal tanam cabai merah", "Red chili crop funding")}</p>
       <div className="mt-5 grid grid-cols-[1fr_auto] items-start gap-4">
         <dl className="flex flex-col gap-2.5">
           {rows.map(([k, v]) => (
             <div key={k} className="flex items-baseline gap-2">
-              <dt className="w-24 shrink-0 font-mono text-[10px] tracking-wider text-[#8d5a1c]/80 uppercase sm:w-28">{k}</dt>
-              <dd className="flex-1 border-b border-dotted border-[#8d5a1c]/50 pb-0.5 font-display text-lg leading-none italic">{v}</dd>
+              <dt className="w-24 shrink-0 font-mono text-[10px] tracking-wider text-[#6b5a35]/80 uppercase sm:w-28">{k}</dt>
+              <dd className="flex-1 border-b border-dotted border-[#6b5a35]/50 pb-0.5 font-display text-lg leading-none italic">{v}</dd>
             </div>
           ))}
         </dl>
@@ -184,16 +184,16 @@ function SplitPanel({ on }: PanelProps) {
           <br />
           {tr("hasil", "split")}
         </p>
-        <span className="rotate-6 border-[3px] border-hutan-950 bg-hutan-950 px-2.5 py-1 font-mono text-xs font-black tracking-widest text-emas-300 uppercase shadow-[4px_4px_0_#e6b043]">
+        <span className="rotate-6 border-[3px] border-hutan-950 bg-hutan-950 px-2.5 py-1 font-mono text-xs font-black tracking-widest text-emas-300 uppercase shadow-[4px_4px_0_#57c76a]">
           {tr("Otomatis!", "Automatic!")}
         </span>
       </div>
       <div className="my-auto grid items-center gap-7 py-6 sm:grid-cols-[auto_1fr]">
         <div
           className="how-donut relative mx-auto size-44 sm:size-48 rounded-full border-[3px] border-hutan-950 shadow-[6px_6px_0_#0b1d15]"
-          style={{ background: "conic-gradient(#1b4130 0 60.6%, #3d855d 0 76.4%, #e6b043 0 98.1%, #c0392b 0)" }}
+          style={{ background: "conic-gradient(#1b4130 0 60.6%, #3d855d 0 76.4%, #b4e2be 0 98.1%, #c0392b 0)" }}
         >
-          <div className="absolute inset-[24%] grid place-items-center rounded-full border-[3px] border-hutan-950 bg-[#fdf9ee] text-center">
+          <div className="absolute inset-[24%] grid place-items-center rounded-full border-[3px] border-hutan-950 bg-[#f4f5f1] text-center">
             <div>
               <p className="font-display text-2xl leading-none font-black">{tr("1.650", "1,650")}</p>
               <p className="font-mono text-[9px] font-bold tracking-widest uppercase">USDT</p>

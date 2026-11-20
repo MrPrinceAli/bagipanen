@@ -84,7 +84,7 @@ export function HeroLatar({ items, children }: { items: CampaignSummary[]; child
       {children}
 
       {/* Pita proyek: menandai foto mana yang sedang tampil. */}
-      <Container className="pointer-events-none relative z-10 pb-12 lg:absolute lg:inset-x-0 lg:bottom-[26%] lg:pb-0">
+      <Container className="pointer-events-none relative z-10 pb-12 lg:absolute lg:inset-x-0 lg:bottom-[15%] lg:pb-0">
       <div
         className="pointer-events-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 backdrop-blur-md sm:px-5 lg:ms-auto"
         onMouseEnter={() => setBerhenti(true)}
