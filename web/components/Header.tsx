@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Coins } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAccount, usePublicClient, useSwitchChain } from "wagmi";
 import { mockUSDTAbi } from "@/lib/abi/MockUSDT";
 import { addresses, CONTRACTS_READY } from "@/lib/addresses";
@@ -35,9 +35,9 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, terang = false }: { className?: string; terang?: boolean }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2.5 text-tinta", className)}>
+    <Link href="/" className={cn("flex items-center gap-2.5", terang ? "text-white" : "text-tinta", className)}>
       <LogoMark className="size-8" />
       <span className="judul-kecil text-xl font-semibold">BagiPanen</span>
     </Link>
@@ -47,6 +47,17 @@ export function Logo({ className }: { className?: string }) {
 export function Header() {
   const { role } = useRole();
   const pathname = usePathname();
+  // Di beranda, hero berupa foto gelap. Selama header masih berada di atasnya,
+  // kaca terang justru terlihat kusam, jadi headernya dibuat bening berteks putih
+  // dan baru berubah jadi kaca terang setelah digulir ke konten yang terang.
+  const [diAtas, setDiAtas] = useState(true);
+  useEffect(() => {
+    const cek = () => setDiAtas(window.scrollY < 40);
+    cek();
+    window.addEventListener("scroll", cek, { passive: true });
+    return () => window.removeEventListener("scroll", cek);
+  }, []);
+  const diHero = pathname === "/" && diAtas;
   // Menu publik untuk semua orang + satu pintu ke ruang kerja sesuai peran dompet.
   const roleHome =
     role === "petani" || role === "investor"
@@ -73,7 +84,13 @@ export function Header() {
       href={n.href}
       className={cn(
         "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition",
-        isActive(n.href) ? "bg-dasar-kartu/85 text-tinta shadow-sm" : "text-tinta/70 hover:bg-dasar-kartu/60 hover:text-tinta",
+        diHero
+          ? isActive(n.href)
+            ? "bg-white/20 text-white"
+            : "text-white/75 hover:bg-white/10 hover:text-white"
+          : isActive(n.href)
+            ? "bg-dasar-kartu/85 text-tinta shadow-sm"
+            : "text-tinta/70 hover:bg-dasar-kartu/60 hover:text-tinta",
       )}
     >
       {compact && n.short ? n.short : n.label}
@@ -81,14 +98,21 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-40 bg-dasar/30 text-tinta shadow-[inset_0_-1px_0_rgb(255_255_255/0.28)] backdrop-blur-2xl backdrop-saturate-150">
+    <header
+      className={cn(
+        "sticky top-0 z-40 transition-colors duration-500",
+        diHero
+          ? "bg-transparent text-white"
+          : "bg-dasar/55 text-tinta shadow-[inset_0_-1px_0_rgb(255_255_255/0.35)] backdrop-blur-2xl backdrop-saturate-150",
+      )}
+    >
       <Container className="flex h-16 items-center gap-3">
-        <Logo />
+        <Logo terang={diHero} />
         {/* Garis rambut menembus header, seperti situs acuan: menyambungkan logo,
             menu, dan tombol jadi satu baris horizontal, bukan tiga kelompok terpisah. */}
-        <span className="ml-5 hidden h-px flex-1 bg-tinta/15 xl:block" aria-hidden />
+        <span className={cn("ml-5 hidden h-px flex-1 xl:block", diHero ? "bg-white/25" : "bg-tinta/15")} aria-hidden />
         <nav className="hidden items-center gap-0.5 xl:flex">{nav.map((n) => link(n))}</nav>
-        <span className="mr-2 hidden h-px flex-1 bg-tinta/15 xl:block" aria-hidden />
+        <span className={cn("mr-2 hidden h-px flex-1 xl:block", diHero ? "bg-white/25" : "bg-tinta/15")} aria-hidden />
         <div className="ml-auto flex items-center gap-2 xl:ml-0">
           <div className="hidden sm:block">
             <FaucetButton />
@@ -99,10 +123,10 @@ export function Header() {
             </span>
           )}
           <WalletButton />
-          <LangToggle className="ml-1 sm:ml-4" />
+          <LangToggle terang={diHero} className="ml-1 sm:ml-4" />
         </div>
       </Container>
-      <div className="border-t border-garis xl:hidden">
+      <div className={cn("border-t xl:hidden", diHero ? "border-white/20" : "border-garis")}>
         <Container className="flex items-center gap-2 py-2">
           <nav className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto">{nav.map((n) => link(n, true))}</nav>
           <div className="sm:hidden">

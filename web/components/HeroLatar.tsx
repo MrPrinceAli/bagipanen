@@ -84,23 +84,23 @@ export function HeroLatar({ items, children }: { items: CampaignSummary[]; child
       {children}
 
       {/* Pita proyek: menandai foto mana yang sedang tampil. */}
-      <Container className="pointer-events-none relative z-10 pb-12 lg:absolute lg:inset-x-0 lg:bottom-[15%] lg:pb-0">
+      <Container className="pointer-events-none relative z-10 pb-12 lg:absolute lg:inset-x-0 lg:bottom-[7%] lg:pb-0">
       <div
-        className="pointer-events-auto flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 backdrop-blur-md sm:px-5 lg:ms-auto"
+        className="pointer-events-auto flex w-full max-w-full items-center gap-4 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 backdrop-blur-md sm:w-[30rem] sm:px-5 lg:-me-6 lg:ms-auto lg:w-[34rem] xl:-me-10"
         onMouseEnter={() => setBerhenti(true)}
         onMouseLeave={() => setBerhenti(false)}
       >
         <Link
           href={`/campaign/${kini.address}`}
-          className="group flex min-w-0 items-center gap-2.5 text-sm"
+          className="group flex min-w-0 flex-1 items-center gap-2.5 text-sm"
           onFocus={() => setBerhenti(true)}
           onBlur={() => setBerhenti(false)}
         >
           <span className="size-1.5 shrink-0 rounded-full bg-daun-terang" aria-hidden />
-          <span className="truncate font-medium text-white group-hover:text-daun-terang">
+          <span key={`n${kini.address}`} className="tukar-teks min-w-0 flex-1 truncate font-medium text-white group-hover:text-daun-terang">
             {trTerm(kini.commodity)} {tr("di", "in")} {kini.locationName}
           </span>
-          <span className="hidden shrink-0 items-center gap-1 text-xs text-white/70 sm:flex">
+          <span key={`s${kini.address}`} className="tukar-teks hidden shrink-0 items-center gap-1 text-xs whitespace-nowrap text-white/70 sm:flex">
             <MapPin className="size-3" aria-hidden /> {STATUS_LABEL[kini.status]} · {fundedPercent(kini)}%
           </span>
         </Link>
