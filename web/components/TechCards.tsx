@@ -19,7 +19,7 @@ import { Card, cn, PanelNomor } from "./ui";
  */
 /** Kartu penuh saat dipakai sendiri; tanpa bingkai kartu saat hanya visualnya yang dipakai. */
 function Pembungkus({ ringkas, children }: { ringkas: boolean; children: ReactNode }) {
-  if (ringkas) return <div className="flex h-full min-h-0 flex-col justify-center gap-3 overflow-hidden p-4 sm:p-5">{children}</div>;
+  if (ringkas) return <div className="flex h-full min-h-0 flex-col justify-center gap-3 overflow-hidden p-4 sm:p-5 [&_.mt-auto]:mt-0">{children}</div>;
   return <Card className="flex h-full flex-col gap-6 p-6 sm:p-8">{children}</Card>;
 }
 
