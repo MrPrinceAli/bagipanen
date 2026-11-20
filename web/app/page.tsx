@@ -12,6 +12,9 @@ import {
   HandCoins,
   Landmark,
   Scale,
+  CloudRain,
+  KeyRound,
+  PieChart,
   ScanEye,
   ShieldCheck,
   Sprout,
@@ -28,7 +31,7 @@ import { StepVisual } from "@/components/HowItWorksVisuals";
 import { GeminiVisionCard, OpenMeteoCard } from "@/components/TechCards";
 import { HeroLatar } from "@/components/HeroLatar";
 import { Reveal, useReducedMotion, useScrollProgress } from "@/components/scroll";
-import { ButtonLink, Container, cn, EmptyState, Notice, SectionTitle, Skeleton, Stat } from "@/components/ui";
+import { ButtonLink, Container, cn, EmptyState, Notice, RelLangkah, SectionTitle, Skeleton, Stat } from "@/components/ui";
 import { useCampaignList, useReserveBalance } from "@/lib/campaigns";
 import { HIDDEN_FROM_HOME, IS_LOCAL } from "@/lib/config";
 import { formatPercent, formatRupiah, formatUsdt } from "@/lib/format";
@@ -414,6 +417,9 @@ const pengaman = () => [
   {
     chip: <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />,
     eyebrow: tr("Dua kunci", "Two keys"),
+    ringkas: tr("Agen AI + koperasi", "AI agent + cooperative"),
+    ikon: KeyRound,
+    lanjut: tr("Begitu tahapnya lolos, hasil panennya dibagi menurut urutan yang sudah ditulis.", "Once a stage passes, the harvest is split in the order already written down."),
     lampiran: tr("Urutan pencairan per tahap", "Stage-by-stage release order"),
     rincian: [
       [tr("Pemeriksa", "Checkers"), tr("Agen AI + koperasi", "AI agent + cooperative")],
@@ -455,6 +461,9 @@ const pengaman = () => [
   {
     chip: <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />,
     eyebrow: tr("Bagi hasil", "Profit split"),
+    ringkas: tr("Modal kembali dulu", "Capital returns first"),
+    ikon: PieChart,
+    lanjut: tr("Pembagian itu hanya berlaku kalau bukti lapangannya lolos penilaian agen.", "That split only applies if the field evidence passes the agent's check."),
     lampiran: tr("Simulasi proyek cabai merah", "Red chili project simulation"),
     rincian: [
       [tr("Urutan", "Order"), tr("Modal dulu, untung kemudian", "Capital first, profit after")],
@@ -491,6 +500,10 @@ const pengaman = () => [
   {
     chip: <PoweredBy items={[{ logo: "gemini", label: "Google Gemini" }]} />,
     eyebrow: tr("Mata agen", "Agent's eyes"),
+    ringkas: tr("Foto dinilai Gemini", "Photos judged by Gemini"),
+    ikon: ScanEye,
+    gelap: true,
+    lanjut: tr("Kalau petani mengaku gagal panen, alasannya diuji ke data cuaca.", "If a farmer reports a crop failure, the reason is tested against weather data."),
     lampiran: tr("Putusan Gemini atas foto bukti", "Gemini verdict on a proof photo"),
     rincian: [
       [tr("Diperiksa", "Checked"), tr("GPS, tanggal, komoditas, fase", "GPS, date, crop, stage")],
@@ -507,6 +520,9 @@ const pengaman = () => [
   {
     chip: <PoweredBy items={[{ logo: "openmeteo", label: "Open-Meteo" }]} />,
     eyebrow: tr("Saksi cuaca", "Weather witness"),
+    ringkas: tr("Data Open-Meteo", "Open-Meteo data"),
+    ikon: CloudRain,
+    lanjut: tr("Keempat pengaman ini berlaku di tiap proyek, tanpa kecuali.", "All four safeguards apply to every project, without exception."),
     lampiran: tr("Curah hujan 14 hari dari Open-Meteo", "14 days of rainfall from Open-Meteo"),
     rincian: [
       [tr("Sumber", "Source"), tr("Open-Meteo, tanpa API key", "Open-Meteo, no API key")],
@@ -531,129 +547,126 @@ const pengaman = () => [
  * pengaman kini membawa tiga baris rincian verifikasi. Itu sekaligus menutup
  * anti-pola "no verification, hidden progress" yang ditandai skill tersebut.
  */
+/**
+ * Pengaman — mengikuti susunan bagian Solutions situs acuan.
+ *
+ * Tiga hal yang membuat susunan itu bekerja, dan sebelumnya tidak ada di sini:
+ * kepalanya diam (judul dua warna + rel langkah, hanya titik aktifnya yang
+ * bergerak), panelnya meluncur ke kiri alih-alih bertukar di tempat, dan judul
+ * beserta isinya hidup DI DALAM panel — kolom kiri hanya pengantar statis.
+ */
 function SolusiSection() {
   const reduced = useReducedMotion();
   const [ref, progress] = useScrollProgress<HTMLElement>(400);
   const daftar = pengaman();
   const n = daftar.length;
-  const aktif = Math.min(n - 1, Math.floor(progress * n * 0.999));
-  const kini = daftar[aktif];
-  const berikut = aktif < n - 1 ? daftar[aktif + 1] : null;
+  const langkah = daftar.map((d) => ({ nama: d.eyebrow, sub: d.ringkas }));
 
-  const lompat = (i: number) => {
-    const el = ref.current;
-    if (!el) return;
-    const atas = el.getBoundingClientRect().top + window.scrollY;
-    const rentang = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: atas + (rentang * (i + 0.35)) / n, behavior: reduced ? "auto" : "smooth" });
-  };
+  const jalan = Math.min(1, Math.max(0, (progress - 0.05) / 0.84));
+  // Panel berhenti rata di tiap langkah lalu meluncur di sepertiga tengahnya.
+  const pos = jalan * (n - 1);
+  const ke = Math.min(n - 2, Math.floor(pos));
+  const sisa = Math.min(1, Math.max(0, pos - ke));
+  const luncur = sisa < 0.4 ? 0 : sisa > 0.78 ? 1 : (sisa - 0.4) / 0.38;
+  const geser = reduced ? 0 : Math.min(n - 1, ke + luncur);
+  const aktif = reduced ? 0 : Math.round(geser);
 
   return (
     <section id="pengaman" ref={ref} className="relative bg-dasar" style={{ height: `${n * 100}svh` }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="kisi-kolom absolute inset-0 opacity-60" aria-hidden />
-
-        <Container className="relative grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.6rem,1.8vh,1.25rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(0.75rem,2.2vh,1.5rem)]">
-          {/* Kepala: blok tinta pekat, bukan baris teks lepas */}
-          <div className="flex items-stretch border-2 border-tinta">
-            <p className="flex items-center bg-tinta px-3 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] font-bold tracking-[0.22em] text-dasar uppercase">
-              {tr("Pengaman", "Safeguards")}
-            </p>
-            <div className="relative flex-1 bg-dasar">
-              <span className="absolute inset-y-0 left-0 bg-daun/20 transition-[width] duration-200 ease-out" style={{ width: `${progress * 100}%` }} aria-hidden />
-              <p className="relative flex h-full items-center px-3 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] tracking-[0.2em] text-redup uppercase">
-                {tr("Empat pengaman, satu kontrak", "Four safeguards, one contract")}
-              </p>
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(1rem,3vh,2rem)]">
+        {/* Kepala tetap: judul dua warna di kiri, rel langkah di kanan. */}
+        <Container className="shrink-0">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+            <div className="max-w-xl">
+              <div className="label-baris mb-4 lg:mb-5">
+                <span className="label-pil label-atas text-tinta">{tr("Pengaman", "Safeguards")}</span>
+              </div>
+              <h2 className="judul-sedang text-[clamp(1.6rem,4.2vh,2.6rem)]">
+                <span className="text-tinta">{tr("Dikunci. Diperiksa. Dibagi.", "Locked. Checked. Shared.")}</span>{" "}
+                <span className="text-redup/55">{tr("Empat pengaman, satu kontrak.", "Four safeguards, one contract.")}</span>
+              </h2>
             </div>
-            <p className="flex items-center border-s-2 border-tinta px-3 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] font-bold tracking-[0.2em] text-tinta tabular-nums">
-              {String(aktif + 1).padStart(2, "0")}/{String(n).padStart(2, "0")}
+            <div className="hidden w-full lg:block lg:max-w-lg">
+              <RelLangkah langkah={langkah} aktif={aktif} />
+            </div>
+          </div>
+        </Container>
+
+        <Container className="mt-[clamp(1rem,3vh,2.25rem)] grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-12">
+          {/* Kolom kiri statis: pengantar dan penanda alur. */}
+          <div className="hidden min-h-0 flex-col justify-between lg:flex">
+            <p className="text-[clamp(0.78rem,1.6vh,0.95rem)] leading-relaxed text-pretty text-redup">
+              {tr(
+                "Uangmu tidak dititipkan ke siapa pun. Tiap tahap punya pemeriksanya sendiri, dan tahap berikutnya baru terbuka setelah tahap sebelumnya lolos.",
+                "Your money is not handed to anyone. Each stage has its own checker, and the next stage only opens once the previous one passes.",
+              )}
             </p>
+            <div className="label-baris">
+              <span className="label-atas shrink-0 text-redup">{tr("Gulir untuk mengikuti alurnya", "Scroll to follow the flow")}</span>
+            </div>
           </div>
 
-          <div className="grid min-h-0 gap-[clamp(0.75rem,2vh,1.5rem)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-[clamp(1.25rem,2.5vw,2.5rem)]">
-            {/* Kiri: nomor sebagai blok pekat, judul tebal, lalu tabel rincian */}
-            <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col overflow-hidden">
-              <div className="flex items-stretch gap-0 border-2 border-tinta">
-                <p
-                  className="flex shrink-0 items-center bg-tinta px-[clamp(0.6rem,1.6vw,1.1rem)] font-[family-name:var(--font-judul)] text-[clamp(1.75rem,4.5vh,3rem)] leading-none font-bold text-dasar tabular-nums"
-                  aria-hidden
-                >
-                  {String(aktif + 1).padStart(2, "0")}
-                </p>
-                <p className="flex min-w-0 flex-1 items-center truncate px-3 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] font-bold tracking-[0.2em] text-tinta uppercase">
-                  {kini.eyebrow}
-                </p>
-              </div>
-
-              <div className="my-auto py-[clamp(0.5rem,1.5vh,1.25rem)]">
-                <h2 className="font-[family-name:var(--font-judul)] text-[clamp(1.5rem,4.6vh,3rem)] leading-[1.02] font-bold tracking-[-0.035em] text-tinta text-balance">
-                  {kini.judul}
-                </h2>
-                <p className="mt-[clamp(0.4rem,1.2vh,0.9rem)] max-w-lg text-[clamp(0.75rem,1.6vh,0.95rem)] leading-relaxed text-pretty text-redup">
-                  {kini.isi}
-                </p>
-              </div>
-
-              {/* Tabel rincian: inilah yang mengisi kolom, dan sekaligus
-                  menunjukkan apa yang sebenarnya diverifikasi. */}
-              <dl className="border-t-2 border-tinta">
-                {kini.rincian.map(([k, v]) => (
-                  <div key={k} className="flex items-baseline gap-3 border-b border-garis py-[clamp(0.3rem,0.95vh,0.6rem)] last:border-b-0">
-                    <dt className="w-[clamp(5rem,9vw,8rem)] shrink-0 font-mono text-[clamp(0.48rem,1.1vh,0.62rem)] tracking-[0.16em] text-redup uppercase">{k}</dt>
-                    <dd className="min-w-0 flex-1 text-[clamp(0.7rem,1.5vh,0.9rem)] font-medium text-tinta">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              <p className="mt-[clamp(0.4rem,1.2vh,0.85rem)] flex items-baseline gap-2 truncate font-mono text-[clamp(0.48rem,1.1vh,0.62rem)] tracking-[0.16em] text-redup uppercase">
-                {berikut ? tr("Lalu", "Next") : tr("Tutup", "End")}
-                <span className="truncate normal-case tracking-normal text-tinta">
-                  {berikut ? berikut.eyebrow : tr("Empat-empatnya berlaku di tiap proyek", "All four apply to every project")}
-                </span>
-              </p>
-            </div>
-
-            {/* Kanan: slab besar bergaris tebal, kepala tinta */}
-            <figure
-              key={`visual-${aktif}`}
-              className="tahap-masuk relative hidden h-full min-h-0 w-full flex-col overflow-hidden border-2 border-tinta bg-dasar-kartu lg:flex"
+          {/* Rel panel yang meluncur. Panel terakhir sengaja menjorok ke kanan. */}
+          <div className="-mx-4 min-h-0 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+            <div
+              data-rel-pengaman
+              className="flex h-full min-h-0 snap-x snap-mandatory gap-6 lg:snap-none lg:transition-transform lg:duration-500 lg:ease-out"
+              style={{ ["--i" as string]: geser }}
             >
-              <figcaption className="flex shrink-0 items-center gap-3 border-b-2 border-tinta bg-tinta px-3 py-2 font-mono text-[clamp(0.48rem,1.1vh,0.62rem)] tracking-[0.2em] text-dasar uppercase">
-                <span className="size-1.5 shrink-0 bg-daun-terang" aria-hidden />
-                <span className="truncate">{kini.lampiran}</span>
-                <span className="ms-auto shrink-0 tabular-nums text-dasar/50">{tr("Lampiran", "Exhibit")} {String(aktif + 1).padStart(2, "0")}</span>
-              </figcaption>
-              <div className="min-h-0 flex-1">{kini.visual}</div>
-            </figure>
-          </div>
-
-          {/* Dasar: empat blok persegi, yang aktif dibalik jadi tinta */}
-          <div className="grid grid-cols-4 border-2 border-tinta">
-            {daftar.map((d, i) => (
-              <button
-                key={d.eyebrow}
-                type="button"
-                onClick={() => lompat(i)}
-                aria-current={i === aktif ? "step" : undefined}
-                aria-label={`${tr("Pengaman", "Safeguard")} ${i + 1}: ${d.eyebrow}`}
-                className={cn(
-                  "group flex min-w-0 items-center gap-2 px-2 py-[clamp(0.3rem,0.95vh,0.6rem)] text-left not-last:border-e-2 not-last:border-tinta",
-                  i === aktif ? "bg-tinta" : "bg-dasar hover:bg-daun-lembut",
-                )}
-              >
-                <span className={cn("shrink-0 font-mono text-[clamp(0.45rem,1vh,0.58rem)] tabular-nums", i === aktif ? "text-dasar/55" : "text-redup/60")}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span
+              {daftar.map((d, i) => (
+                <article
+                  key={d.eyebrow}
+                  aria-hidden={i !== aktif}
                   className={cn(
-                    "truncate font-mono text-[clamp(0.48rem,1.1vh,0.64rem)] tracking-[0.16em] uppercase",
-                    i === aktif ? "font-bold text-dasar" : i < aktif ? "text-daun" : "text-redup/70 group-hover:text-redup",
+                    // Panel yang keluar tetap pekat. Kalau diredupkan, teks kolom
+                    // kiri menembus panel saat relnya meluncur dan terlihat kotor.
+                    "flex h-full w-[min(44rem,88vw)] min-h-0 shrink-0 snap-start flex-col overflow-hidden rounded-[1.25rem] border p-[clamp(1rem,2.6vh,1.75rem)]",
+                    d.gelap ? "border-daun-tua bg-daun-tua text-white" : "border-garis bg-dasar-kartu",
                   )}
                 >
-                  {d.eyebrow}
-                </span>
-              </button>
-            ))}
+                  <div className="flex shrink-0 items-center justify-between gap-3">
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-full px-3 py-1 text-[clamp(0.62rem,1.3vh,0.78rem)] font-medium",
+                        d.gelap ? "bg-white/10 text-white" : "bg-daun-lembut text-daun-tua",
+                      )}
+                    >
+                      <d.ikon className={cn("size-3.5", d.gelap ? "text-daun-terang" : "text-daun")} aria-hidden /> {d.eyebrow}
+                    </span>
+                    <span className={cn("shrink-0 font-mono text-[clamp(0.58rem,1.2vh,0.72rem)] tracking-widest tabular-nums", d.gelap ? "text-white/45" : "text-redup/70")}>
+                      {String(i + 1).padStart(2, "0")} <span className="opacity-50">/</span> {String(n).padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  <h3 className={cn("judul-sedang mt-[clamp(0.6rem,1.8vh,1.25rem)] shrink-0 text-[clamp(1.3rem,3.6vh,2.25rem)]", d.gelap ? "text-white" : "text-tinta")}>
+                    {d.judul}
+                  </h3>
+                  <p className={cn("mt-[clamp(0.3rem,1vh,0.75rem)] max-w-2xl shrink-0 text-[clamp(0.72rem,1.5vh,0.92rem)] leading-relaxed text-pretty", d.gelap ? "text-white/70" : "text-redup")}>
+                    {d.isi}
+                  </p>
+
+                  <div className="mt-[clamp(0.5rem,1.6vh,1.25rem)] min-h-0 flex-1 overflow-hidden">{d.visual}</div>
+
+                  <div className={cn("mt-[clamp(0.5rem,1.4vh,1rem)] flex shrink-0 items-start gap-3 border-t pt-[clamp(0.4rem,1.2vh,0.85rem)]", d.gelap ? "border-white/15" : "border-garis")}>
+                    <span
+                      className={cn(
+                        "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full",
+                        d.gelap ? "bg-white/10 text-daun-terang" : "bg-daun-lembut text-daun",
+                      )}
+                      aria-hidden
+                    >
+                      <ArrowRight className="size-3" />
+                    </span>
+                    <p className={cn("text-[clamp(0.68rem,1.4vh,0.85rem)] leading-relaxed", d.gelap ? "text-white/65" : "text-redup")}>
+                      <span className={cn("font-semibold", d.gelap ? "text-white" : "text-tinta")}>
+                        {i < n - 1 ? `${tr("Lalu", "Next")}, ${daftar[i + 1].eyebrow}.` : `${tr("Tutup", "End")}.`}
+                      </span>{" "}
+                      {d.lanjut}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </Container>
       </div>

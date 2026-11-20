@@ -242,6 +242,20 @@ body {
   background-size: 56px 56px;
 }
 
+/* Rel panel Pengaman: meluncur ke kiri mengikuti gulir. Geseran dihitung dari
+   lebar panel + jarak, bukan persen lebar kolom, supaya tiap panel berhenti
+   tepat di tepi kiri. Di layar kecil relnya digulir tangan. */
+@media (min-width: 1024px) {
+  [data-rel-pengaman] {
+    --panel: min(58rem, 68vw);
+    --jarak: 1.5rem;
+    transform: translate3d(calc(var(--i, 0) * (var(--panel) + var(--jarak)) * -1), 0, 0);
+  }
+  [data-rel-pengaman] > * {
+    width: var(--panel);
+  }
+}
+
 /* Kisi kolom tegak yang terlihat — salah satu penanda gaya brutalis: strukturnya
    tidak disembunyikan. */
 @utility kisi-kolom {
