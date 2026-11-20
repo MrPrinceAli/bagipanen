@@ -242,6 +242,13 @@ body {
   background-size: 56px 56px;
 }
 
+/* Kisi kolom tegak yang terlihat — salah satu penanda gaya brutalis: strukturnya
+   tidak disembunyikan. */
+@utility kisi-kolom {
+  background-image: linear-gradient(to right, var(--color-garis) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+}
+
 /* Angka tahap bergaya cetak: hanya garis luar, isinya kosong. */
 @utility angka-garis {
   color: transparent;

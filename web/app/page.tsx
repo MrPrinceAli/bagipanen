@@ -415,6 +415,11 @@ const pengaman = () => [
     chip: <PoweredBy items={[{ badge: "ERC-8004", label: tr("Agen #2544", "Agent #2544") }, { logo: "bnb", label: "BNB Smart Chain" }]} />,
     eyebrow: tr("Dua kunci", "Two keys"),
     lampiran: tr("Urutan pencairan per tahap", "Stage-by-stage release order"),
+    rincian: [
+      [tr("Pemeriksa", "Checkers"), tr("Agen AI + koperasi", "AI agent + cooperative")],
+      [tr("Ambang", "Threshold"), tr("2 dari 2 setuju", "2 of 2 must agree")],
+      [tr("Kalau ditolak", "If rejected"), tr("Dana tetap terkunci", "Funds stay locked")],
+    ],
     judul: tr("Uang baru keluar kalau dua pihak setuju", "Money only moves when both sides agree"),
     isi: tr(
       "Agen AI memeriksa foto: lokasi GPS, tanggal, jenis tanaman, fase tumbuh, sampai cuaca 14 hari terakhir. Koperasi yang kenal lahannya ikut memastikan. Kalau salah satu menolak, dananya tetap terkunci.",
@@ -451,6 +456,11 @@ const pengaman = () => [
     chip: <PoweredBy items={[{ logo: "solidity" }, { logo: "openzeppelin", label: "OpenZeppelin v5" }, { logo: "bnb" }]} />,
     eyebrow: tr("Bagi hasil", "Profit split"),
     lampiran: tr("Simulasi proyek cabai merah", "Red chili project simulation"),
+    rincian: [
+      [tr("Urutan", "Order"), tr("Modal dulu, untung kemudian", "Capital first, profit after")],
+      [tr("Pembagian", "Split"), tr("55% petani · 40% investor · 5% cadangan", "55% farmer · 40% investors · 5% reserve")],
+      [tr("Ditulis di", "Written in"), tr("Smart contract, bukan perjanjian", "The smart contract, not a side deal")],
+    ],
     judul: tr("Modal kembali dulu, baru untung dibagi", "Capital comes back first, then profit is shared"),
     isi: tr(
       "Contoh dari proyek demo cabai merah: modal 1.000\u00a0USDT, panen terjual 1.650\u00a0USDT, jadi untungnya 650\u00a0USDT.",
@@ -482,6 +492,11 @@ const pengaman = () => [
     chip: <PoweredBy items={[{ logo: "gemini", label: "Google Gemini" }]} />,
     eyebrow: tr("Mata agen", "Agent's eyes"),
     lampiran: tr("Putusan Gemini atas foto bukti", "Gemini verdict on a proof photo"),
+    rincian: [
+      [tr("Diperiksa", "Checked"), tr("GPS, tanggal, komoditas, fase", "GPS, date, crop, stage")],
+      [tr("Ambang yakin", "Confidence floor"), tr("Minimal 70%", "At least 70%")],
+      [tr("Alasan disimpan", "Reasons stored"), tr("IPFS, bisa dibaca siapa saja", "IPFS, readable by anyone")],
+    ],
     judul: tr("Foto lahan dinilai, bukan sekadar diunggah", "Field photos are judged, not just uploaded"),
     isi: tr(
       "Agen mengirim foto bukti beserta konteks proyek ke Gemini dan meminta jawaban JSON yang ketat. Keputusan tetap di tangan aturan BagiPanen: keyakinan minimal 70%, komoditas dan fase harus cocok, ditambah cek GPS, tanggal, dan foto daur ulang.",
@@ -493,6 +508,11 @@ const pengaman = () => [
     chip: <PoweredBy items={[{ logo: "openmeteo", label: "Open-Meteo" }]} />,
     eyebrow: tr("Saksi cuaca", "Weather witness"),
     lampiran: tr("Curah hujan 14 hari dari Open-Meteo", "14 days of rainfall from Open-Meteo"),
+    rincian: [
+      [tr("Sumber", "Source"), tr("Open-Meteo, tanpa API key", "Open-Meteo, no API key")],
+      [tr("Rentang", "Window"), tr("14 hari di koordinat lahan", "14 days at the field's coordinates")],
+      [tr("Ambang ekstrem", "Extreme threshold"), tr("Hujan di atas 100 mm sehari", "Over 100 mm of rain in a day")],
+    ],
     judul: tr("Klaim gagal panen dicek dengan data", "Crop-failure claims are checked against data"),
     isi: tr(
       "Agen membaca curah hujan dan suhu 14 hari di koordinat lahan dari Open-Meteo, gratis dan tanpa API key. Hujan di atas 100\u00a0mm sehari ditandai ekstrem, jadi alasan gagal panen bisa diuji dengan data.",
@@ -502,6 +522,15 @@ const pengaman = () => [
   },
 ];
 
+/**
+ * Pengaman — panggung penuh layar digerakkan gulir, bergaya brutalis sesuai
+ * arahan skill ui-ux-pro-max: sudut tajam, garis 2px yang terlihat, kisi kolom
+ * tidak disembunyikan, tipografi tebal, dan blok pekat berkontras tinggi.
+ *
+ * Ruang kosong pada versi sebelumnya diisi dengan isi, bukan hiasan: tiap
+ * pengaman kini membawa tiga baris rincian verifikasi. Itu sekaligus menutup
+ * anti-pola "no verification, hidden progress" yang ditandai skill tersebut.
+ */
 function SolusiSection() {
   const reduced = useReducedMotion();
   const [ref, progress] = useScrollProgress<HTMLElement>(400);
@@ -522,93 +551,103 @@ function SolusiSection() {
   return (
     <section id="pengaman" ref={ref} className="relative bg-dasar" style={{ height: `${n * 100}svh` }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(65%_55%_at_80%_0%,rgb(87_199_106/0.10),transparent_70%)]" aria-hidden />
+        <div className="kisi-kolom absolute inset-0 opacity-60" aria-hidden />
 
-        <Container className="relative grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.75rem,2.2vh,1.75rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(1rem,2.6vh,1.75rem)]">
-          <div className="flex items-center gap-[clamp(0.75rem,2vw,2rem)] border-b border-garis pb-[clamp(0.4rem,1.1vh,0.85rem)]">
-            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] font-semibold tracking-[0.24em] text-tinta uppercase">
+        <Container className="relative grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.6rem,1.8vh,1.25rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(0.75rem,2.2vh,1.5rem)]">
+          {/* Kepala: blok tinta pekat, bukan baris teks lepas */}
+          <div className="flex items-stretch border-2 border-tinta">
+            <p className="flex items-center bg-tinta px-3 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] font-bold tracking-[0.22em] text-dasar uppercase">
               {tr("Pengaman", "Safeguards")}
             </p>
-            <span className="relative h-px flex-1 bg-garis" aria-hidden>
-              <span className="absolute inset-y-0 left-0 bg-daun transition-[width] duration-200 ease-out" style={{ width: `${progress * 100}%` }} />
-            </span>
-            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] tracking-[0.24em] text-redup tabular-nums">
-              {String(aktif + 1).padStart(2, "0")} <span className="text-redup/40">/</span> {String(n).padStart(2, "0")}
+            <div className="relative flex-1 bg-dasar">
+              <span className="absolute inset-y-0 left-0 bg-daun/20 transition-[width] duration-200 ease-out" style={{ width: `${progress * 100}%` }} aria-hidden />
+              <p className="relative flex h-full items-center px-3 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] tracking-[0.2em] text-redup uppercase">
+                {tr("Empat pengaman, satu kontrak", "Four safeguards, one contract")}
+              </p>
+            </div>
+            <p className="flex items-center border-s-2 border-tinta px-3 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] font-bold tracking-[0.2em] text-tinta tabular-nums">
+              {String(aktif + 1).padStart(2, "0")}/{String(n).padStart(2, "0")}
             </p>
           </div>
 
-          <div className="grid min-h-0 gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-[clamp(2rem,4vw,4rem)]">
+          <div className="grid min-h-0 gap-[clamp(0.75rem,2vh,1.5rem)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-[clamp(1.25rem,2.5vw,2.5rem)]">
+            {/* Kiri: nomor sebagai blok pekat, judul tebal, lalu tabel rincian */}
             <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col overflow-hidden">
-              <div className="my-auto">
-                {/* Nomor dan nama pengaman dikunci pada satu baris dasar, dipisah
-                    garis tegak — bukan angka yang mengambang sendirian. */}
-                <div className="flex items-stretch gap-[clamp(0.6rem,1.6vw,1.1rem)]">
-                  <p
-                    className="font-[family-name:var(--font-judul)] text-[clamp(2.25rem,7vh,4rem)] leading-[0.82] font-light tracking-[-0.05em] text-daun"
-                    aria-hidden
-                  >
-                    {String(aktif + 1).padStart(2, "0")}
-                  </p>
-                  <span className="w-px shrink-0 bg-garis" aria-hidden />
-                  <div className="flex min-w-0 flex-col justify-between py-[0.15em]">
-                    <span className="inline-flex w-fit items-center rounded-full bg-tinta px-2.5 py-1 font-mono text-[clamp(0.5rem,1.15vh,0.65rem)] font-bold tracking-[0.18em] text-dasar uppercase">
-                      {kini.eyebrow}
-                    </span>
-                    <div className="mt-2 min-w-0">{kini.chip}</div>
-                  </div>
-                </div>
+              <div className="flex items-stretch gap-0 border-2 border-tinta">
+                <p
+                  className="flex shrink-0 items-center bg-tinta px-[clamp(0.6rem,1.6vw,1.1rem)] font-[family-name:var(--font-judul)] text-[clamp(1.75rem,4.5vh,3rem)] leading-none font-bold text-dasar tabular-nums"
+                  aria-hidden
+                >
+                  {String(aktif + 1).padStart(2, "0")}
+                </p>
+                <p className="flex min-w-0 flex-1 items-center truncate px-3 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] font-bold tracking-[0.2em] text-tinta uppercase">
+                  {kini.eyebrow}
+                </p>
+              </div>
 
-                <h2 className="judul mt-[clamp(0.75rem,2.2vh,1.75rem)] text-[clamp(1.6rem,5vh,3.3rem)] text-tinta">{kini.judul}</h2>
-                <p className="mt-[clamp(0.4rem,1.3vh,1rem)] max-w-lg text-[clamp(0.78rem,1.65vh,1rem)] leading-relaxed text-pretty text-redup">
+              <div className="my-auto py-[clamp(0.5rem,1.5vh,1.25rem)]">
+                <h2 className="font-[family-name:var(--font-judul)] text-[clamp(1.5rem,4.6vh,3rem)] leading-[1.02] font-bold tracking-[-0.035em] text-tinta text-balance">
+                  {kini.judul}
+                </h2>
+                <p className="mt-[clamp(0.4rem,1.2vh,0.9rem)] max-w-lg text-[clamp(0.75rem,1.6vh,0.95rem)] leading-relaxed text-pretty text-redup">
                   {kini.isi}
                 </p>
               </div>
 
-              <div className="flex items-baseline gap-3 border-t border-garis pt-[clamp(0.4rem,1.2vh,0.85rem)]">
-                <span className="shrink-0 font-mono text-[clamp(0.5rem,1.2vh,0.65rem)] tracking-[0.2em] text-redup uppercase">
-                  {berikut ? tr("Lalu", "Next") : tr("Tutup", "End")}
+              {/* Tabel rincian: inilah yang mengisi kolom, dan sekaligus
+                  menunjukkan apa yang sebenarnya diverifikasi. */}
+              <dl className="border-t-2 border-tinta">
+                {kini.rincian.map(([k, v]) => (
+                  <div key={k} className="flex items-baseline gap-3 border-b border-garis py-[clamp(0.3rem,0.95vh,0.6rem)] last:border-b-0">
+                    <dt className="w-[clamp(5rem,9vw,8rem)] shrink-0 font-mono text-[clamp(0.48rem,1.1vh,0.62rem)] tracking-[0.16em] text-redup uppercase">{k}</dt>
+                    <dd className="min-w-0 flex-1 text-[clamp(0.7rem,1.5vh,0.9rem)] font-medium text-tinta">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <p className="mt-[clamp(0.4rem,1.2vh,0.85rem)] flex items-baseline gap-2 truncate font-mono text-[clamp(0.48rem,1.1vh,0.62rem)] tracking-[0.16em] text-redup uppercase">
+                {berikut ? tr("Lalu", "Next") : tr("Tutup", "End")}
+                <span className="truncate normal-case tracking-normal text-tinta">
+                  {berikut ? berikut.eyebrow : tr("Empat-empatnya berlaku di tiap proyek", "All four apply to every project")}
                 </span>
-                <span className="truncate text-[clamp(0.75rem,1.6vh,0.95rem)] font-medium text-tinta">
-                  {berikut ? berikut.judul : tr("Empat-empatnya berlaku di tiap proyek", "All four apply to every project")}
-                </span>
-              </div>
+              </p>
             </div>
 
-            {/* Panel berkepala gelap: tanpa itu bingkai putih di latar bone hanya
-                terbaca sebagai kotak kosong besar. */}
+            {/* Kanan: slab besar bergaris tebal, kepala tinta */}
             <figure
               key={`visual-${aktif}`}
-              className="tahap-masuk relative hidden h-full min-h-0 w-full flex-col overflow-hidden rounded-[1rem] border border-tinta/15 bg-dasar-kartu lg:flex"
+              className="tahap-masuk relative hidden h-full min-h-0 w-full flex-col overflow-hidden border-2 border-tinta bg-dasar-kartu lg:flex"
             >
-              <figcaption className="flex shrink-0 items-center gap-3 bg-daun-tua px-4 py-2.5 font-mono text-[clamp(0.5rem,1.15vh,0.65rem)] tracking-[0.2em] text-white/85 uppercase">
-                <span className="size-1.5 shrink-0 rounded-full bg-daun-terang" aria-hidden />
+              <figcaption className="flex shrink-0 items-center gap-3 border-b-2 border-tinta bg-tinta px-3 py-2 font-mono text-[clamp(0.48rem,1.1vh,0.62rem)] tracking-[0.2em] text-dasar uppercase">
+                <span className="size-1.5 shrink-0 bg-daun-terang" aria-hidden />
                 <span className="truncate">{kini.lampiran}</span>
-                <span className="ms-auto shrink-0 tabular-nums text-white/45">
-                  {String(aktif + 1).padStart(2, "0")}/{String(n).padStart(2, "0")}
-                </span>
+                <span className="ms-auto shrink-0 tabular-nums text-dasar/50">{tr("Lampiran", "Exhibit")} {String(aktif + 1).padStart(2, "0")}</span>
               </figcaption>
               <div className="min-h-0 flex-1">{kini.visual}</div>
             </figure>
           </div>
 
-          {/* Dasar: empat nama pengaman, yang aktif ditebalkan dan digarisbawahi hijau */}
-          {/* Empat tab yang duduk pada satu garis; yang aktif terisi tinta. */}
-          <div className="grid grid-cols-4 overflow-hidden rounded-full border border-garis bg-dasar-kartu p-1">
+          {/* Dasar: empat blok persegi, yang aktif dibalik jadi tinta */}
+          <div className="grid grid-cols-4 border-2 border-tinta">
             {daftar.map((d, i) => (
               <button
                 key={d.eyebrow}
                 type="button"
                 onClick={() => lompat(i)}
                 aria-current={i === aktif ? "step" : undefined}
+                aria-label={`${tr("Pengaman", "Safeguard")} ${i + 1}: ${d.eyebrow}`}
                 className={cn(
-                  "group min-w-0 rounded-full px-3 py-[clamp(0.3rem,0.9vh,0.55rem)] text-center transition-colors duration-500",
-                  i === aktif ? "bg-tinta" : "hover:bg-dasar-lembut",
+                  "group flex min-w-0 items-center gap-2 px-2 py-[clamp(0.3rem,0.95vh,0.6rem)] text-left not-last:border-e-2 not-last:border-tinta",
+                  i === aktif ? "bg-tinta" : "bg-dasar hover:bg-daun-lembut",
                 )}
               >
+                <span className={cn("shrink-0 font-mono text-[clamp(0.45rem,1vh,0.58rem)] tabular-nums", i === aktif ? "text-dasar/55" : "text-redup/60")}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 <span
                   className={cn(
-                    "block truncate font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] tracking-[0.18em] uppercase transition-colors duration-500",
-                    i === aktif ? "font-bold text-dasar" : i < aktif ? "text-daun" : "text-redup/60 group-hover:text-redup",
+                    "truncate font-mono text-[clamp(0.48rem,1.1vh,0.64rem)] tracking-[0.16em] uppercase",
+                    i === aktif ? "font-bold text-dasar" : i < aktif ? "text-daun" : "text-redup/70 group-hover:text-redup",
                   )}
                 >
                   {d.eyebrow}
