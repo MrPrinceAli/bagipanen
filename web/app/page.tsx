@@ -130,19 +130,6 @@ export default function HomePage() {
         <Container>
           <Reveal>
             <div className="overflow-hidden rounded-[1.25rem] border border-garis bg-dasar-kartu">
-              {/* Kepala panel: penanda sumber data. */}
-              <div className="flex items-center gap-3 border-b border-garis px-5 py-3 sm:px-6">
-                <span className="relative flex size-2 shrink-0" aria-hidden>
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-daun-terang opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-daun" />
-                </span>
-                <p className="label-atas text-redup">{tr("Dibaca langsung dari kontrak", "Read straight from the contract")}</p>
-                <span className="hidden h-px flex-1 bg-garis sm:block" aria-hidden />
-                <p className="ms-auto shrink-0 font-mono text-[0.65rem] tracking-widest text-redup/70 uppercase sm:ms-0">
-                  {IS_LOCAL ? tr("Jaringan lokal", "Local network") : "BSC Testnet"}
-                </p>
-              </div>
-
               <div className="grid lg:grid-cols-[1.25fr_minmax(0,1fr)]">
                 {/* Kiri: angka utama + komposisi status proyek sebagai bar bertumpuk. */}
                 <div className="border-b border-garis p-5 sm:p-7 lg:border-r lg:border-b-0">
@@ -952,7 +939,7 @@ function HowItWorks() {
           {/* Kepala tetap */}
           <div className="flex items-baseline justify-between gap-6 border-b border-garis pb-[clamp(0.5rem,1.4vh,1rem)]">
             <div className="label-baris min-w-0 flex-1">
-              <span className="label-pil label-atas shrink-0 text-tinta">{tr("Cara kerja", "How it works")}</span>
+              <span className="label-pil label-atas shrink-0 text-tinta">{tr("Proses bisnis", "Business process")}</span>
             </div>
             <p className="shrink-0 font-mono text-[clamp(0.55rem,1.2vh,0.7rem)] tracking-[0.2em] text-redup tabular-nums">
               {String(aktif + 1).padStart(2, "0")} <span className="text-redup/40">/</span> {String(n).padStart(2, "0")}
@@ -960,7 +947,7 @@ function HowItWorks() {
           </div>
 
           {/* Isi: teks kiri, visual kanan */}
-          <div className="grid min-h-0 items-center gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-[clamp(2rem,4vw,4rem)]">
+          <div className="grid min-h-0 items-center gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-[clamp(2rem,4vw,4rem)]">
             <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col justify-center overflow-hidden">
               <p className="label-atas text-daun">{musim[aktif]}</p>
               <h3 className="judul mt-[clamp(0.5rem,1.6vh,1rem)] text-[clamp(1.6rem,5vh,3.2rem)] text-tinta">{s.title}</h3>
@@ -969,11 +956,15 @@ function HowItWorks() {
               </p>
             </div>
 
+            {/* Tanpa bingkai kartu luar. Tiap visual sudah punya bentuknya
+                sendiri, jadi membungkusnya sekali lagi membuatnya terasa kaku
+                dan terpisah dari halaman. Kemiringan dan sudut tumpul bawaan
+                panelnya dibiarkan apa adanya. */}
             <div
               key={`visual-${aktif}`}
-              className="tahap-masuk relative hidden h-full min-h-0 w-full overflow-hidden rounded-[1.25rem] border border-garis bg-dasar-kartu lg:block [&_.how-panel]:h-full [&_.how-panel]:min-h-0 [&_.how-panel]:rounded-none [&_.how-panel]:rotate-0"
+              className="tahap-masuk relative mx-auto hidden h-full max-h-[min(100%,56vh)] w-full max-w-[40rem] min-h-0 lg:block [&_.how-panel]:h-full [&_.how-panel]:min-h-0"
             >
-              <StepVisual index={aktif} active />
+              <StepVisual index={aktif} active terbuka={aktif > 0} />
             </div>
           </div>
 

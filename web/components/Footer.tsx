@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { explorerAddressUrl, IS_LOCAL, REPO_URL } from "@/lib/config";
 import { addresses } from "@/lib/addresses";
@@ -13,16 +13,22 @@ export function Footer() {
   const factoryUrl = addresses.factory ? explorerAddressUrl(addresses.factory) : null;
   return (
     <footer className="relative overflow-hidden bg-daun-tua text-white/70">
-      <div className="pola-bedengan absolute inset-0" aria-hidden />
       <Container className="relative grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div className="flex flex-col gap-4">
-          <Logo />
+          <Logo terang />
           <p className="max-w-sm text-sm leading-relaxed">
             {tr(
               "Modal tanam untuk petani tanpa jerat ijon. Dananya dikunci di smart contract, cair per tahap setelah lahan dicek, dan hasil panennya dibagi terbuka.",
               "Crop funding for farmers, free from the ijon trap. The money is locked in a smart contract, released stage by stage once the field is checked, and the harvest is shared in the open.",
             )}
           </p>
+          <Link
+            href="/coba"
+            className="mt-1 inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+          >
+            {tr("Coba demo", "Try the demo")}
+            <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
           <p className="text-xs text-white/45">{tr("Dibuat untuk Indonesia Web3 Hackathon 2026.", "Built for the Indonesia Web3 Hackathon 2026.")}</p>
         </div>
         <div>
@@ -95,6 +101,21 @@ export function Footer() {
             , CC BY-SA 4.0
           </span>
         </Container>
+      </div>
+
+      {/* Wordmark raksasa di dasar footer. Sengaja terpotong di tepi bawah dan
+          memudar ke bawah, jadi terbaca sebagai cap halaman, bukan judul. */}
+      <div className="relative select-none" aria-hidden>
+        <p
+          className="translate-y-[18%] text-center font-[family-name:var(--font-judul)] text-[clamp(4rem,19vw,19rem)] leading-[0.78] font-bold tracking-[-0.055em] whitespace-nowrap text-transparent"
+          style={{
+            backgroundImage: "linear-gradient(to bottom, rgb(87 199 106 / 0.22), rgb(87 199 106 / 0.03))",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+          }}
+        >
+          BagiPanen
+        </p>
       </div>
     </footer>
   );

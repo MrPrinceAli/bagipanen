@@ -10,7 +10,7 @@ import { cn } from "./ui";
  * tunas, neo-brutalist). Animasi dikendalikan CSS di globals.css (.how-*): berjalan saat `on`
  * (visual menempel di desktop) atau saat panel muncul di layar (Reveal, di HP). Angka = contoh PRD.
  */
-type PanelProps = { on: boolean };
+type PanelProps = { on: boolean; terbuka?: boolean };
 const onAttr = (on: boolean) => (on ? "" : undefined);
 
 /* ---------------------------------------------------------- 1 · Formulir kertas */
@@ -54,29 +54,35 @@ function ProposalPanel({ on }: PanelProps) {
 }
 
 /* ---------------------------------------------------------- 2 · Neon fintech */
-function FundingPanel({ on }: PanelProps) {
+function FundingPanel({ on, terbuka }: PanelProps) {
   const investors = [
     { name: "Rina", amt: "500", hue: "from-emas-300 to-emas-600" },
     { name: "Budi", amt: "300", hue: "from-hutan-300 to-hutan-600" },
     { name: "Sari", amt: "200", hue: "from-sky-300 to-sky-600" },
   ];
   return (
-    <div data-on={onAttr(on)} className="how-panel how-neon relative flex h-full min-h-[27rem] flex-col overflow-hidden rounded-[1.75rem] p-6 text-white sm:p-8">
-      <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.25em] text-white/60 uppercase">
+    <div
+      data-on={onAttr(on)}
+      className={cn(
+        "how-panel relative flex h-full flex-col overflow-hidden",
+        terbuka ? "min-h-0 bg-transparent text-tinta shadow-none" : "how-neon min-h-[27rem] rounded-[1.75rem] p-6 text-white sm:p-8",
+      )}
+    >
+      <p className={cn("flex items-center gap-2 font-mono text-[11px] tracking-[0.25em] uppercase", terbuka ? "text-redup" : "text-white/60")}>
         <span className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-hutan-300 opacity-70" />
-          <span className="relative inline-flex size-2 rounded-full bg-hutan-300" />
+          <span className={cn("absolute inline-flex size-full animate-ping rounded-full opacity-70", terbuka ? "bg-daun-terang" : "bg-hutan-300")} />
+          <span className={cn("relative inline-flex size-2 rounded-full", terbuka ? "bg-daun" : "bg-hutan-300")} />
         </span>
         {tr("Pool pendanaan · live onchain", "Funding pool · live onchain")}
       </p>
       <div className="my-auto grid items-center gap-7 py-6 sm:grid-cols-[auto_1fr]">
         <div className="relative mx-auto">
           <div className="how-ring grid size-48 place-items-center rounded-full">
-            <div className="grid size-[10.4rem] place-items-center rounded-full bg-[#04110b] text-center shadow-[inset_0_0_30px_rgb(237_197_106/0.15)]">
+            <div className={cn("grid size-[10.4rem] place-items-center rounded-full text-center", terbuka ? "bg-dasar" : "bg-[#04110b] shadow-[inset_0_0_30px_rgb(87_199_106/0.15)]")}>
               <div>
                 <p className="font-display text-4xl font-semibold tracking-tight">{tr("1.000", "1,000")}</p>
-                <p className="font-mono text-[10px] tracking-widest text-white/50 uppercase">{tr("USDT terkumpul", "USDT raised")}</p>
-                <p className="mt-1 text-sm font-semibold text-emas-300">100%</p>
+                <p className={cn("font-mono text-[10px] tracking-widest uppercase", terbuka ? "text-redup" : "text-white/50")}>{tr("USDT terkumpul", "USDT raised")}</p>
+                <p className={cn("mt-1 text-sm font-semibold", terbuka ? "text-daun" : "text-emas-300")}>100%</p>
               </div>
             </div>
           </div>
@@ -87,7 +93,7 @@ function FundingPanel({ on }: PanelProps) {
           ].map((k) => (
             <span
               key={k.t}
-              className={cn("how-token absolute rounded-full border border-emas-300/40 bg-emas-300/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emas-200 backdrop-blur", k.cls)}
+              className={cn("how-token absolute rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold backdrop-blur", terbuka ? "border border-daun/30 bg-daun-lembut text-daun-tua" : "border border-emas-300/40 bg-emas-300/15 text-emas-200", k.cls)}
               style={{ animationDelay: k.d }}
             >
               {k.t}
@@ -96,25 +102,25 @@ function FundingPanel({ on }: PanelProps) {
         </div>
         <ul className="flex flex-col gap-2.5">
           {investors.map((v) => (
-            <li key={v.name} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 backdrop-blur">
+            <li key={v.name} className={cn("flex items-center justify-between rounded-2xl px-3.5 py-2.5", terbuka ? "border border-garis bg-dasar-kartu" : "border border-white/10 bg-white/[0.04] backdrop-blur")}>
               <span className="flex items-center gap-2.5">
                 <span className={cn("grid size-7 place-items-center rounded-full bg-linear-to-br text-xs font-bold text-hutan-950", v.hue)}>{v.name[0]}</span>
                 <span className="font-semibold">{v.name}</span>
               </span>
-              <span className="font-mono text-xs text-white/70">
-                {v.amt} USDT <span className="text-white/35">→</span> <span className="text-emas-300">{v.amt} BPS</span>
+              <span className={cn("font-mono text-xs", terbuka ? "text-redup" : "text-white/70")}>
+                {v.amt} USDT <span className={terbuka ? "text-redup/50" : "text-white/35"}>→</span> <span className={terbuka ? "text-daun" : "text-emas-300"}>{v.amt} BPS</span>
               </span>
             </li>
           ))}
         </ul>
       </div>
-      <p className="font-mono text-[11px] text-white/45">{tr("1 USDT = 1 token porsi (BPS) · tidak bisa dipindahtangankan", "1 USDT = 1 share token (BPS) · non-transferable")}</p>
+      <p className={cn("font-mono text-[11px]", terbuka ? "text-redup" : "text-white/45")}>{tr("1 USDT = 1 token porsi (BPS) · tidak bisa dipindahtangankan", "1 USDT = 1 share token (BPS) · non-transferable")}</p>
     </div>
   );
 }
 
 /* ---------------------------------------------------------- 3 · Tanah & tunas */
-function ReleasePanel({ on }: PanelProps) {
+function ReleasePanel({ on, terbuka }: PanelProps) {
   const rows = [
     { name: tr("Pra-panen", "Pre-harvest"), pct: "25%", ai: true, coop: false, delay: "1.5s" },
     { name: tr("Tumbuh", "Growing"), pct: "35%", ai: true, coop: true, delay: "1s" },
@@ -122,7 +128,13 @@ function ReleasePanel({ on }: PanelProps) {
   ];
   const leaf = (y: number, d: string): CSSProperties => ({ transitionDelay: d, transformOrigin: `50px ${y}px` });
   return (
-    <div data-on={onAttr(on)} className="how-panel how-soil relative h-full min-h-[27rem] overflow-hidden rounded-[1.75rem] p-5 sm:p-6">
+    <div
+      data-on={onAttr(on)}
+      className={cn(
+        "how-panel relative h-full overflow-hidden",
+        terbuka ? "min-h-0 bg-transparent shadow-none" : "how-soil min-h-[27rem] rounded-[1.75rem] p-5 sm:p-6",
+      )}
+    >
       <p className="relative font-mono text-[11px] font-bold tracking-[0.25em] text-hutan-800 uppercase">{tr("Lahan · pencairan bertahap", "Field · staged release")}</p>
       <svg viewBox="0 0 100 400" className="absolute top-12 bottom-4 left-3 h-[calc(100%-4rem)] w-20 sm:left-6 sm:w-24" aria-hidden>
         <g stroke="#c9a87a" strokeOpacity="0.55" strokeWidth="1.5" fill="none" strokeLinecap="round">
@@ -169,7 +181,7 @@ function ReleasePanel({ on }: PanelProps) {
 }
 
 /* ---------------------------------------------------------- 4 · Neo-brutalist */
-function SplitPanel({ on }: PanelProps) {
+function SplitPanel({ on, terbuka }: PanelProps) {
   const tiles = [
     { label: tr("Modal investor", "Investor capital"), value: tr("1.000", "1,000"), cls: "bg-hutan-800 text-white", tilt: "-2deg", d: "0.35s" },
     { label: tr("Untung investor", "Investor profit"), value: "260", cls: "bg-hutan-500 text-white", tilt: "1.5deg", d: "0.5s" },
@@ -177,7 +189,13 @@ function SplitPanel({ on }: PanelProps) {
     { label: tr("Dana cadangan", "Reserve fund"), value: tr("32,5", "32.5"), cls: "bg-[#c0392b] text-white", tilt: "-1.5deg", d: "0.8s" },
   ];
   return (
-    <div data-on={onAttr(on)} className="how-panel how-brutal relative flex h-full min-h-[27rem] flex-col rounded-[1.25rem] p-6 text-hutan-950 sm:p-7">
+    <div
+      data-on={onAttr(on)}
+      className={cn(
+        "how-panel relative flex h-full flex-col text-hutan-950",
+        terbuka ? "min-h-0 bg-transparent shadow-none" : "how-brutal min-h-[27rem] rounded-[1.25rem] p-6 sm:p-7",
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <p className="font-display text-3xl leading-none font-black tracking-tight uppercase">
           {tr("Bagi", "Profit")}
@@ -216,9 +234,9 @@ function SplitPanel({ on }: PanelProps) {
 
 const PANELS = [ProposalPanel, FundingPanel, ReleasePanel, SplitPanel];
 
-export function StepVisual({ index, active }: { index: number; active: boolean }) {
+export function StepVisual({ index, active, terbuka }: { index: number; active: boolean; terbuka?: boolean }) {
   const Panel = PANELS[index];
-  return <Panel on={active} />;
+  return <Panel on={active} terbuka={terbuka} />;
 }
 
 /** Lencana nomor langkah, bergaya sesuai panelnya. */
