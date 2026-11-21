@@ -1,7 +1,9 @@
+"use client";
+
 import { tr } from "@/lib/i18n";
 import { Bot, Lock, LockOpen, Sprout, Users } from "lucide-react";
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import heroImage from "@/public/hero-lahan.jpg";
 import { cn } from "./ui";
 
@@ -65,7 +67,7 @@ function FundingPanel({ on, terbuka }: PanelProps) {
       data-on={onAttr(on)}
       className={cn(
         "how-panel relative flex h-full flex-col overflow-hidden",
-        terbuka ? "min-h-0 bg-transparent text-tinta shadow-none" : "how-neon min-h-[27rem] rounded-[1.75rem] p-6 text-white sm:p-8",
+        terbuka ? "min-h-0 bg-transparent px-6 text-tinta shadow-none sm:px-8" : "how-neon min-h-[27rem] rounded-[1.75rem] p-6 text-white sm:p-8",
       )}
     >
       <p className={cn("flex items-center gap-2 font-mono text-[11px] tracking-[0.25em] uppercase", terbuka ? "text-redup" : "text-white/60")}>
@@ -183,10 +185,12 @@ function ReleasePanel({ on, terbuka }: PanelProps) {
 /* ---------------------------------------------------------- 4 · Neo-brutalist */
 function SplitPanel({ on, terbuka }: PanelProps) {
   const tiles = [
-    { label: tr("Modal investor", "Investor capital"), value: tr("1.000", "1,000"), cls: "bg-hutan-800 text-white", tilt: "-2deg", d: "0.35s" },
-    { label: tr("Untung investor", "Investor profit"), value: "260", cls: "bg-hutan-500 text-white", tilt: "1.5deg", d: "0.5s" },
-    { label: tr("Untung petani", "Farmer profit"), value: tr("357,5", "357.5"), cls: "bg-emas-400 text-hutan-950", tilt: "1deg", d: "0.65s" },
-    { label: tr("Dana cadangan", "Reserve fund"), value: tr("32,5", "32.5"), cls: "bg-[#c0392b] text-white", tilt: "-1.5deg", d: "0.8s" },
+    // Empat warna yang benar-benar berbeda rona, bukan empat tingkat hijau.
+    // Satu bagian satu warna, jadi donat dan kepingnya bisa dibaca berpasangan.
+    { label: tr("Modal investor", "Investor capital"), value: tr("1.000", "1,000"), cls: "bg-[#14532d] text-white", tilt: "-2deg", d: "0.35s" },
+    { label: tr("Untung investor", "Investor profit"), value: "260", cls: "bg-[#0f766e] text-white", tilt: "1.5deg", d: "0.5s" },
+    { label: tr("Untung petani", "Farmer profit"), value: tr("357,5", "357.5"), cls: "bg-[#eab308] text-[#2a1f02]", tilt: "1deg", d: "0.65s" },
+    { label: tr("Dana cadangan", "Reserve fund"), value: tr("32,5", "32.5"), cls: "bg-[#c2410c] text-white", tilt: "-1.5deg", d: "0.8s" },
   ];
   return (
     <div
@@ -202,14 +206,14 @@ function SplitPanel({ on, terbuka }: PanelProps) {
           <br />
           {tr("hasil", "split")}
         </p>
-        <span className="rotate-6 border-[3px] border-hutan-950 bg-hutan-950 px-2.5 py-1 font-mono text-xs font-black tracking-widest text-emas-300 uppercase shadow-[4px_4px_0_#57c76a]">
+        <span className="rotate-6 border-[3px] border-hutan-950 bg-hutan-950 px-2.5 py-1 font-mono text-xs font-black tracking-widest text-[#eab308] uppercase shadow-[4px_4px_0_#eab308]">
           {tr("Otomatis!", "Automatic!")}
         </span>
       </div>
       <div className="my-auto grid items-center gap-7 py-6 sm:grid-cols-[auto_1fr]">
         <div
           className="how-donut relative mx-auto size-44 sm:size-48 rounded-full border-[3px] border-hutan-950 shadow-[6px_6px_0_#0b1d15]"
-          style={{ background: "conic-gradient(#1b4130 0 60.6%, #3d855d 0 76.4%, #b4e2be 0 98.1%, #c0392b 0)" }}
+          style={{ background: "conic-gradient(#14532d 0 60.6%, #0f766e 0 76.4%, #eab308 0 98.1%, #c2410c 0)" }}
         >
           <div className="absolute inset-[24%] grid place-items-center rounded-full border-[3px] border-hutan-950 bg-[#f4f5f1] text-center">
             <div>
@@ -236,7 +240,23 @@ const PANELS = [ProposalPanel, FundingPanel, ReleasePanel, SplitPanel];
 
 export function StepVisual({ index, active, terbuka }: { index: number; active: boolean; terbuka?: boolean }) {
   const Panel = PANELS[index];
-  return <Panel on={active} terbuka={terbuka} />;
+  // Panelnya dipasang ulang tiap tahap berganti, jadi kalau langsung ber-data-on
+  // tidak ada perubahan yang bisa ditransisikan dan animasinya terlewat. Nyalakan
+  // satu frame setelah terpasang supaya tumbuhnya benar-benar terlihat.
+  // Pembungkusnya di halaman sudah ber-key per tahap, jadi komponen ini terpasang
+  // ulang dan state-nya mulai dari false tanpa perlu direset di dalam effect.
+  const [nyala, setNyala] = useState(false);
+  useEffect(() => {
+    let kedua = 0;
+    const pertama = requestAnimationFrame(() => {
+      kedua = requestAnimationFrame(() => setNyala(active));
+    });
+    return () => {
+      cancelAnimationFrame(pertama);
+      cancelAnimationFrame(kedua);
+    };
+  }, [index, active]);
+  return <Panel on={nyala} terbuka={terbuka} />;
 }
 
 /** Lencana nomor langkah, bergaya sesuai panelnya. */
