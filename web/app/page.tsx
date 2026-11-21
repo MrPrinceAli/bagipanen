@@ -9,8 +9,6 @@ import {
   Boxes,
   CloudSun,
   Coins,
-  HandCoins,
-  Landmark,
   Lock,
   Scale,
   Check,
@@ -92,6 +90,14 @@ export default function HomePage() {
   const drafts = all.filter((c) => c.status === Status.Draft);
   const shown = visible.filter((c) => matches(c, filter));
   // Slide hero: cari dana dulu, lalu berjalan, lalu yang sudah selesai.
+  // Komposisi status proyek, dihitung dari daftar yang sama dengan yang ditampilkan.
+  const komposisi = [
+    { label: tr("Cari dana", "Funding"), warna: "bg-daun-terang", jumlah: visible.filter((c) => c.status === Status.Funding).length },
+    { label: tr("Berjalan", "Running"), warna: "bg-daun", jumlah: visible.filter((c) => c.status === Status.Active).length },
+    { label: tr("Sudah panen", "Harvested"), warna: "bg-daun-tua", jumlah: visible.filter((c) => c.status === Status.Harvested).length },
+    { label: tr("Gagal", "Failed"), warna: "bg-redup/35", jumlah: visible.filter((c) => c.status === Status.Failed || c.status === Status.Defaulted).length },
+  ];
+
   const featured = [Status.Funding, Status.Active].flatMap((st) => visible.filter((c) => c.status === st));
   featured.push(...visible.filter((c) => !featured.includes(c)));
 
@@ -119,89 +125,124 @@ export default function HomePage() {
       {/* ------------------------------------------------- Kenapa (gulir) */}
       <ProblemStatement />
 
-      {/* --------------------------------------- Angka: aturan + data rantai */}
+      {/* ------------------------------------------- Angka: ringkasan rantai */}
       <section className="bg-dasar pb-16 text-tinta sm:pb-20">
         <Container>
           <Reveal>
-            {/* Satu panel, dua tingkat. Pemisahnya garis rambut (gap-px di atas
-                latar garis), bukan kartu mengambang, supaya terbaca sebagai satu
-                tabel: tingkat atas aturan yang tidak berubah, tingkat bawah
-                angka yang dibaca langsung dari kontrak. */}
-            <div className="overflow-hidden rounded-[1.25rem] border border-garis">
-              <div className="grid gap-px bg-garis sm:grid-cols-3">
-                {facts().map((f) => (
-                  <div key={f.label} className="bg-daun-lembut px-5 py-5 sm:px-6">
-                    <p className="judul-sedang text-[1.75rem] tabular-nums text-daun-tua sm:text-[2.1rem]">{f.value}</p>
-                    <p className="mt-1 text-xs leading-snug text-daun-tua/70 sm:text-sm">{f.label}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-3 border-y border-garis bg-dasar-kartu px-5 py-2.5 sm:px-6">
-                <span className="size-1.5 shrink-0 rounded-full bg-daun" aria-hidden />
+            <div className="overflow-hidden rounded-[1.25rem] border border-garis bg-dasar-kartu">
+              {/* Kepala panel: penanda sumber data. */}
+              <div className="flex items-center gap-3 border-b border-garis px-5 py-3 sm:px-6">
+                <span className="relative flex size-2 shrink-0" aria-hidden>
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-daun-terang opacity-60" />
+                  <span className="relative inline-flex size-2 rounded-full bg-daun" />
+                </span>
                 <p className="label-atas text-redup">{tr("Dibaca langsung dari kontrak", "Read straight from the contract")}</p>
-                <span className="h-px flex-1 bg-garis" aria-hidden />
+                <span className="hidden h-px flex-1 bg-garis sm:block" aria-hidden />
+                <p className="ms-auto shrink-0 font-mono text-[0.65rem] tracking-widest text-redup/70 uppercase sm:ms-0">
+                  {IS_LOCAL ? tr("Jaringan lokal", "Local network") : "BSC Testnet"}
+                </p>
               </div>
 
-              <div className="grid gap-px bg-garis sm:grid-cols-2 lg:grid-cols-4">
-                {[
-            {
-              icon: HandCoins,
-              label: tr("Dana tersalurkan", "Funds deployed"),
-              value: campaigns ? formatUsdt(totalFunded) : "…",
-              sub: campaigns ? `USDT · ${tr("sekitar", "about")} ${formatRupiah(totalFunded)}` : tr("memuat dari blockchain", "loading from the blockchain"),
-            },
-            {
-              icon: Wheat,
-              label: tr("Proyek aktif", "Active projects"),
-              value: campaigns ? activeCount : "…",
-              sub: campaigns
-                ? tr(`cari dana atau berjalan, dari ${visible.length} proyek`, `funding or running, out of ${visible.length} projects`)
-                : tr("memuat…", "loading…"),
-            },
-            {
-              icon: Landmark,
-              label: tr("Dana cadangan", "Reserve fund"),
-              value: reserve === undefined ? "…" : formatUsdt(reserve),
-              sub: tr("USDT untuk kompensasi gagal panen", "USDT to compensate crop failures"),
-            },
-            {
-              icon: Users,
-              label: tr("Petani", "Farmers"),
-              value: regs ? regs.farmers.length : "…",
-              sub: regs ? tr(`didampingi ${regs.cooperatives.length} koperasi`, `supported by ${regs.cooperatives.length} cooperatives`) : tr("memuat…", "loading…"),
-            },
-          ].map((s) => (
-                  <div key={s.label} className="flex flex-col gap-1 bg-dasar-kartu px-5 py-5 sm:px-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="label-atas text-redup">{s.label}</p>
-                      <s.icon className="size-4 text-daun" aria-hidden />
-                    </div>
-                    <p className="judul-sedang text-[1.75rem] tabular-nums text-tinta sm:text-[2.1rem]">{s.value}</p>
-                    {s.sub && <p className="text-xs leading-relaxed text-redup">{s.sub}</p>}
+              <div className="grid lg:grid-cols-[1.25fr_minmax(0,1fr)]">
+                {/* Kiri: angka utama + komposisi status proyek sebagai bar bertumpuk. */}
+                <div className="border-b border-garis p-5 sm:p-7 lg:border-r lg:border-b-0">
+                  <p className="label-atas text-redup">{tr("Dana tersalurkan", "Funds deployed")}</p>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <p className="judul-sedang text-[2.6rem] tabular-nums text-tinta sm:text-[3.2rem]">
+                      {campaigns ? formatUsdt(totalFunded) : "…"}
+                    </p>
+                    <span className="font-mono text-sm text-redup">USDT</span>
                   </div>
-                ))}
+                  <p className="mt-1 text-sm text-redup">
+                    {campaigns ? `${tr("sekitar", "about")} ${formatRupiah(totalFunded)}` : tr("memuat dari blockchain", "loading from the blockchain")}
+                  </p>
+
+                  <div className="mt-6">
+                    <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-dasar-lembut" role="img" aria-label={tr("Komposisi status proyek", "Project status mix")}>
+                      {komposisi.map((k) =>
+                        k.jumlah === 0 ? null : (
+                          <span
+                            key={k.label}
+                            className={k.warna}
+                            style={{ width: `${(k.jumlah / Math.max(1, visible.length)) * 100}%` }}
+                            title={`${k.label}: ${k.jumlah}`}
+                          />
+                        ),
+                      )}
+                    </div>
+                    <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-4">
+                      {komposisi.map((k) => (
+                        <div key={k.label} className="flex items-baseline gap-2">
+                          <span className={cn("mt-1 size-2 shrink-0 rounded-full", k.warna)} aria-hidden />
+                          <div className="min-w-0">
+                            <dt className="truncate text-xs text-redup">{k.label}</dt>
+                            <dd className="text-sm font-semibold tabular-nums text-tinta">{k.jumlah}</dd>
+                          </div>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+
+                {/* Kanan: tiga metrik, masing-masing dengan visualnya sendiri. */}
+                <div className="grid">
+                  {/* Proyek aktif — cincin perbandingan terhadap seluruh proyek */}
+                  <div className="flex items-center gap-4 border-b border-garis px-5 py-4 sm:px-6">
+                    <span
+                      className="grid size-14 shrink-0 place-items-center rounded-full"
+                      style={{
+                        background: `conic-gradient(var(--color-daun) ${(activeCount / Math.max(1, visible.length)) * 360}deg, var(--color-dasar-lembut) 0)`,
+                      }}
+                      aria-hidden
+                    >
+                      <span className="grid size-10 place-items-center rounded-full bg-dasar-kartu font-mono text-xs font-bold tabular-nums text-tinta">
+                        {campaigns ? activeCount : "…"}
+                      </span>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="label-atas text-redup">{tr("Proyek aktif", "Active projects")}</p>
+                      <p className="mt-0.5 text-sm text-pretty text-redup">
+                        {campaigns
+                          ? tr(`cari dana atau berjalan, dari ${visible.length} proyek`, `funding or running, out of ${visible.length} projects`)
+                          : tr("memuat…", "loading…")}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Dana cadangan — batang kecil */}
+                  <div className="flex items-center gap-4 border-b border-garis px-5 py-4 sm:px-6">
+                    <span className="flex h-14 w-14 shrink-0 items-end justify-center gap-1" aria-hidden>
+                      {[0.45, 0.7, 1].map((h, i) => (
+                        <span key={h} className={cn("w-2.5 rounded-t-sm", i === 2 ? "bg-daun" : "bg-daun/30")} style={{ height: `${h * 100}%` }} />
+                      ))}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="label-atas text-redup">{tr("Dana cadangan", "Reserve fund")}</p>
+                      <p className="mt-0.5 text-lg font-semibold tabular-nums text-tinta">
+                        {reserve === undefined ? "…" : `${formatUsdt(reserve)} USDT`}
+                      </p>
+                      <p className="text-xs text-redup">{tr("untuk kompensasi gagal panen", "to compensate crop failures")}</p>
+                    </div>
+                  </div>
+
+                  {/* Petani — kisi titik, satu titik satu petani */}
+                  <div className="flex items-center gap-4 px-5 py-4 sm:px-6">
+                    <span className="grid w-14 shrink-0 grid-cols-4 gap-1" aria-hidden>
+                      {Array.from({ length: 12 }, (_, i) => (
+                        <span key={i} className={cn("size-2.5 rounded-full", i < (regs?.farmers.length ?? 0) ? "bg-daun" : "bg-dasar-lembut")} />
+                      ))}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="label-atas text-redup">{tr("Petani terdaftar", "Registered farmers")}</p>
+                      <p className="mt-0.5 text-lg font-semibold tabular-nums text-tinta">{regs ? regs.farmers.length : "…"}</p>
+                      <p className="text-xs text-redup">
+                        {regs ? tr(`didampingi ${regs.cooperatives.length} koperasi`, `supported by ${regs.cooperatives.length} cooperatives`) : tr("memuat…", "loading…")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </Reveal>
-        </Container>
-
-        <Container className="mt-8">
-
-          <Reveal>
-            <ul
-              aria-label={tr("Teknologi yang dipakai", "Technologies used")}
-              className="flex flex-wrap justify-center gap-2"
-            >
-              {TECH_STACK.map(({ icon: Icon, label }) => (
-                <li
-                  key={label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-xs font-medium text-redup"
-                >
-                  <Icon className="size-3.5 text-daun" aria-hidden /> {label}
-                </li>
-              ))}
-            </ul>
           </Reveal>
         </Container>
       </section>
@@ -311,8 +352,11 @@ export default function HomePage() {
       {/* ------------------------------------------------------- Agen AI */}
       <AgentSection />
 
+      {/* ------------------------------------------------- Pita teknologi */}
+      <PitaTeknologi />
+
       {/* ----------------------------------------------------------- Ajakan */}
-      <section className="py-16 sm:py-24">
+      <section className="pb-16 sm:pb-24">
         <Container>
           <Reveal>
             <div className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-daun-tua via-[#123d22] to-daun px-6 py-12 text-white sm:px-12 sm:py-16">
@@ -708,6 +752,35 @@ function SolusiSection() {
 /** Foto pil kecil yang menyatu di dalam kalimat besar, urut sesuai penanda [1] [2] [3]. */
 const FOTO_KALIMAT = [fotoSawah, fotoSidrap, fotoJagung];
 
+/**
+ * Pita teknologi yang berjalan mendatar. Daftarnya dirender dua kali dan relnya
+ * digeser setengah lebar, sehingga perulangannya mulus. Salinan kedua ditandai
+ * agar disembunyikan dari pembaca layar dan dari mode gerak-dikurangi.
+ */
+function PitaTeknologi() {
+  return (
+    <section className="pita-wadah relative overflow-hidden py-10 sm:py-14" aria-label={tr("Teknologi yang dipakai", "Technologies used")}>
+      <div className="[mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
+        <ul className="pita-jalan flex w-max items-center gap-10 sm:gap-14">
+          {[0, 1].map((salinan) =>
+            TECH_STACK.map(({ icon: Icon, label }) => (
+              <li
+                key={`${salinan}-${label}`}
+                data-salinan={salinan === 1 ? "" : undefined}
+                aria-hidden={salinan === 1}
+                className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-redup/70"
+              >
+                <Icon className="size-5 shrink-0" aria-hidden />
+                <span className="judul-kecil text-[1.05rem] sm:text-[1.25rem]">{label}</span>
+              </li>
+            )),
+          )}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 const STATEMENT = {
   id: [
     "Selama ini modal tanam petani kecil datang dari *tengkulak.* [1] Panen dibeli *murah sebelum waktunya,* dan kalau gagal, petani yang *terjerat utang.* Semua risikonya ditanggung petani sendirian.",
@@ -734,11 +807,6 @@ function statementParagraphs() {
   });
 }
 
-const facts = () => [
-  { value: "55%", label: tr("untung untuk petani", "profit to the farmer") },
-  { value: tr("3 tahap", "3 stages"), label: tr("pencairan terverifikasi", "verified releases") },
-  { value: "100%", label: tr("refund jika target gagal", "refund if the target fails") },
-];
 
 /**
  * Paragraf masalah lalu paragraf solusi, menyala kata demi kata mengikuti gulir
@@ -833,12 +901,6 @@ const steps = (): { title: string; body: string }[] => [
 ];
 
 /** Latar & warna teks tiap adegan layar penuh (selaras dengan gaya panelnya). */
-const SCENES = [
-  { bg: "scene-paper", title: "text-[#2c1d0c]", body: "text-[#4a3418]", num: "text-[#2c1d0c]/[0.09]", nav: "dark" },
-  { bg: "scene-neon", title: "text-white", body: "text-white/70", num: "text-daun-terang/[0.07]", nav: "light" },
-  { bg: "scene-field", title: "text-tinta", body: "text-hutan-900/80", num: "text-hutan-900/[0.08]", nav: "dark" },
-  { bg: "scene-brutal", title: "text-tinta", body: "text-tinta/80", num: "text-transparent [-webkit-text-stroke:3px_rgb(11_29_21/0.2)]", nav: "dark" },
-] as const;
 
 /**
  * Cara kerja sebagai pengalaman layar penuh: panggung menempel selama 4 layar gulir; tiap langkah
@@ -855,6 +917,12 @@ const SCENES = [
  * barisnya min-h-0, supaya tidak pernah terpotong di layar pendek — pelajaran dari
  * panggung sebelumnya yang patah pada zoom 100%.
  */
+/**
+ * Cara kerja — panggung penuh layar yang digerakkan gulir, disusun sebagai garis
+ * waktu mendatar. Nadanya sengaja tenang: tanpa kisi kertas, tanda potong, atau
+ * bayangan padat. Yang tersisa hanya garis rambut, satu garis waktu, dan
+ * peralihan yang halus.
+ */
 function HowItWorks() {
   const reduced = useReducedMotion();
   const [ref, progress] = useScrollProgress<HTMLElement>(400);
@@ -867,9 +935,7 @@ function HowItWorks() {
     tr("Panen", "Harvest"),
   ];
   const aktif = Math.min(n - 1, Math.floor(progress * n * 0.999));
-  const adegan = SCENES[aktif];
   const s = STEPS[aktif];
-  const berikut = aktif < n - 1 ? STEPS[aktif + 1] : null;
 
   const lompat = (i: number) => {
     const el = ref.current;
@@ -882,106 +948,76 @@ function HowItWorks() {
   return (
     <section id="cara-kerja" ref={ref} className="relative bg-dasar" style={{ height: `${n * 100}svh` }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="kertas-kisi absolute inset-0 opacity-55" aria-hidden />
-        <div className="absolute inset-0 bg-[radial-gradient(75%_60%_at_50%_0%,rgb(87_199_106/0.09),transparent_72%)]" aria-hidden />
-
-        {/* Tanda potong di empat sudut, seperti tanda registrasi cetakan. */}
-        {[
-          "left-[clamp(0.6rem,1.8vh,1.25rem)] top-[clamp(4.25rem,7.5vh,5rem)] [background-position:left_top,left_top]",
-          "right-[clamp(0.6rem,1.8vh,1.25rem)] top-[clamp(4.25rem,7.5vh,5rem)] [background-position:right_top,right_top]",
-          "left-[clamp(0.6rem,1.8vh,1.25rem)] bottom-[clamp(0.6rem,1.8vh,1.25rem)] [background-position:left_bottom,left_bottom]",
-          "right-[clamp(0.6rem,1.8vh,1.25rem)] bottom-[clamp(0.6rem,1.8vh,1.25rem)] [background-position:right_bottom,right_bottom]",
-        ].map((pos) => (
-          <span key={pos} aria-hidden className={cn("tanda-potong pointer-events-none absolute size-5 opacity-30", pos)} />
-        ))}
-
-        <Container className="relative grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.75rem,2.2vh,1.75rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(1rem,2.6vh,1.75rem)]">
-          {/* Kepala: label, pita kemajuan sebagai garis cetak, penghitung */}
-          <div className="flex items-center gap-[clamp(0.75rem,2vw,2rem)] border-b-2 border-tinta pb-[clamp(0.4rem,1.1vh,0.85rem)]">
-            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] font-semibold tracking-[0.24em] text-tinta uppercase">
-              {tr("Satu musim tanam", "One growing season")}
-            </p>
-            <span className="relative h-[3px] flex-1 bg-tinta/12" aria-hidden>
-              <span className="absolute inset-y-0 left-0 bg-daun transition-[width] duration-200 ease-out" style={{ width: `${progress * 100}%` }} />
-            </span>
-            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.3vh,0.72rem)] tracking-[0.24em] text-redup tabular-nums">
+        <Container className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-[clamp(0.75rem,2.5vh,2rem)] pt-[clamp(4.5rem,8vh,5.5rem)] pb-[clamp(1rem,3vh,2rem)]">
+          {/* Kepala tetap */}
+          <div className="flex items-baseline justify-between gap-6 border-b border-garis pb-[clamp(0.5rem,1.4vh,1rem)]">
+            <div className="label-baris min-w-0 flex-1">
+              <span className="label-pil label-atas shrink-0 text-tinta">{tr("Cara kerja", "How it works")}</span>
+            </div>
+            <p className="shrink-0 font-mono text-[clamp(0.55rem,1.2vh,0.7rem)] tracking-[0.2em] text-redup tabular-nums">
               {String(aktif + 1).padStart(2, "0")} <span className="text-redup/40">/</span> {String(n).padStart(2, "0")}
             </p>
           </div>
 
-          {/* Tengah: kolom kiri dibagi tiga dan disebar tegak, jadi tidak ada ruang mati */}
-          <div className="grid min-h-0 gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-[clamp(2rem,4vw,4rem)]">
-            <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col overflow-hidden">
-              {/* angka, badge, judul, dan isi dikelompokkan lalu dipusatkan;
-                  hanya baris "lalu" yang menempel di dasar kolom */}
-              <div className="my-auto">
-              <div className="flex items-start gap-[clamp(0.75rem,2vw,1.5rem)]">
-                <p className="angka-garis font-[family-name:var(--font-judul)] text-[clamp(3.25rem,13vh,8rem)] leading-[0.78] font-bold tracking-[-0.06em]" aria-hidden>
-                  {String(aktif + 1).padStart(2, "0")}
-                </p>
-                <span className="mt-[0.4em] inline-flex shrink-0 border-2 border-tinta bg-dasar px-2.5 py-1 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] font-bold tracking-[0.2em] text-tinta uppercase shadow-[3px_3px_0_var(--color-daun)]">
-                  {musim[aktif]}
-                </span>
-              </div>
-
-              <h3 className="judul mt-[clamp(0.6rem,1.8vh,1.5rem)] text-[clamp(1.7rem,5.4vh,3.6rem)] text-tinta">{s.title}</h3>
-              <p className="mt-[clamp(0.4rem,1.3vh,1rem)] max-w-lg text-[clamp(0.8rem,1.7vh,1.05rem)] leading-relaxed text-pretty text-redup">
+          {/* Isi: teks kiri, visual kanan */}
+          <div className="grid min-h-0 items-center gap-[clamp(1rem,3vh,2.5rem)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-[clamp(2rem,4vw,4rem)]">
+            <div key={`teks-${aktif}`} className="tahap-masuk flex min-h-0 flex-col justify-center overflow-hidden">
+              <p className="label-atas text-daun">{musim[aktif]}</p>
+              <h3 className="judul mt-[clamp(0.5rem,1.6vh,1rem)] text-[clamp(1.6rem,5vh,3.2rem)] text-tinta">{s.title}</h3>
+              <p className="mt-[clamp(0.5rem,1.4vh,1rem)] max-w-md text-[clamp(0.78rem,1.65vh,1rem)] leading-relaxed text-pretty text-redup">
                 {s.body}
               </p>
-              </div>
-
-              <div className="flex items-baseline gap-3 border-t border-tinta/20 pt-[clamp(0.4rem,1.2vh,0.85rem)]">
-                <span className="shrink-0 font-mono text-[clamp(0.5rem,1.2vh,0.65rem)] tracking-[0.2em] text-redup uppercase">
-                  {berikut ? tr("Lalu", "Next") : tr("Selesai", "Done")}
-                </span>
-                <span className="truncate text-[clamp(0.75rem,1.6vh,0.95rem)] font-medium text-tinta">
-                  {berikut ? berikut.title : tr("Hasil panen sudah dibagi", "The harvest has been split")}
-                </span>
-              </div>
             </div>
 
             <div
               key={`visual-${aktif}`}
-              className={cn(
-                "tahap-masuk relative hidden h-full min-h-0 w-full overflow-hidden border-2 border-tinta shadow-[10px_10px_0_var(--color-tinta)] lg:block",
-                "[&_.how-panel]:h-full [&_.how-panel]:min-h-0 [&_.how-panel]:rounded-none [&_.how-panel]:rotate-0",
-                adegan.bg,
-              )}
+              className="tahap-masuk relative hidden h-full min-h-0 w-full overflow-hidden rounded-[1.25rem] border border-garis bg-dasar-kartu lg:block [&_.how-panel]:h-full [&_.how-panel]:min-h-0 [&_.how-panel]:rounded-none [&_.how-panel]:rotate-0"
             >
               <StepVisual index={aktif} active />
             </div>
           </div>
 
-          {/* Dasar: penggaris musim — garis, tanda ukur, dan belah ketupat yang meluncur */}
+          {/* Garis waktu: satu garis, empat simpul, label di bawahnya */}
           <div className="relative">
-            <div className="flex">
-              {musim.map((m, i) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => lompat(i)}
-                  aria-current={i === aktif ? "step" : undefined}
-                  aria-label={`${tr("Lompat ke tahap", "Jump to stage")} ${i + 1}: ${m}`}
-                  className="group relative flex-1 border-t-2 border-tinta pt-[clamp(0.5rem,1.4vh,0.9rem)] text-left"
-                >
-                  <span className={cn("absolute -top-[2px] left-0 w-[2px] transition-all duration-500", i <= aktif ? "h-[clamp(0.6rem,1.6vh,1rem)] bg-daun" : "h-[clamp(0.35rem,0.9vh,0.6rem)] bg-tinta/35")} aria-hidden />
-                  <span
-                    className={cn(
-                      "block truncate pe-3 font-mono text-[clamp(0.5rem,1.2vh,0.68rem)] tracking-[0.18em] uppercase transition-colors duration-500",
-                      i < aktif ? "text-redup" : i === aktif ? "font-bold text-tinta" : "text-redup/55 group-hover:text-redup",
-                    )}
-                  >
-                    {m}
-                  </span>
-                </button>
-              ))}
-              <span className="w-[2px] shrink-0 self-start bg-tinta/35" style={{ height: "clamp(0.35rem,0.9vh,0.6rem)" }} aria-hidden />
-            </div>
+            <span className="absolute top-[0.3125rem] right-0 left-0 h-px bg-garis" aria-hidden />
             <span
+              className="absolute top-[0.3125rem] left-0 h-px bg-daun transition-[width] duration-700 ease-out"
+              style={{ width: `${(aktif / (n - 1)) * 100}%` }}
               aria-hidden
-              className="absolute -top-[clamp(0.3rem,0.75vh,0.45rem)] size-[clamp(0.6rem,1.5vh,0.85rem)] -translate-x-1/2 rotate-45 border-2 border-tinta bg-daun transition-[left] duration-500 ease-out"
-              style={{ left: `${((aktif + 0.5) / n) * 100}%` }}
             />
+            <ol className="relative grid grid-cols-4">
+              {musim.map((m, i) => (
+                <li key={m} className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => lompat(i)}
+                    aria-current={i === aktif ? "step" : undefined}
+                    aria-label={`${tr("Tahap", "Stage")} ${i + 1}: ${m}`}
+                    className="group flex w-full flex-col items-start gap-[clamp(0.5rem,1.4vh,0.9rem)] text-left"
+                  >
+                    <span
+                      className={cn(
+                        "block rounded-full transition-all duration-500 ease-out",
+                        i === aktif
+                          ? "size-2.5 bg-daun ring-4 ring-daun/15"
+                          : i < aktif
+                            ? "size-2.5 bg-daun"
+                            : "size-2.5 bg-dasar ring-1 ring-garis group-hover:ring-redup/50",
+                      )}
+                      aria-hidden
+                    />
+                    <span
+                      className={cn(
+                        "truncate pe-3 text-[clamp(0.65rem,1.4vh,0.82rem)] transition-colors duration-500",
+                        i === aktif ? "font-semibold text-tinta" : i < aktif ? "text-redup" : "text-redup/55 group-hover:text-redup",
+                      )}
+                    >
+                      {m}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
           </div>
         </Container>
       </div>

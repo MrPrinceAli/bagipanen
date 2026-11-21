@@ -7,7 +7,7 @@ import { useState } from "react";
 import { CampaignCard } from "@/components/CampaignCard";
 import { statusLabel } from "@/components/common";
 import { Reveal } from "@/components/scroll";
-import { cn, EmptyState, Notice, PageBody, PageHero, Skeleton } from "@/components/ui";
+import { cn, EmptyState, Notice, PageBody, PageHero, SectionTitle, Skeleton } from "@/components/ui";
 import { useCampaignList, useIpfsJson } from "@/lib/campaigns";
 import { HIDDEN_FROM_HOME } from "@/lib/config";
 import { INDONESIA_PATH, MAP_BOUNDS, MAP_HEIGHT, MAP_WIDTH, NEIGHBORS_PATH, projectToMap } from "@/lib/indonesiaMap";
@@ -307,6 +307,17 @@ export default function ProjectsPage() {
             ))}
           </div>
         </div>
+
+        {/* Judul daftar proyek, duduk tepat di bawah peta. */}
+        <SectionTitle
+          eyebrow={tr("Proyek tanam", "Crop projects")}
+          description={tr(
+            "Setiap proyek adalah satu musim tanam satu petani, lengkap dengan rencana biaya dan perkiraan panennya.",
+            "Each project is one growing season of one farmer, with its cost plan and harvest estimate.",
+          )}
+        >
+          {tr("Pilih petani yang mau kamu dukung", "Choose a farmer to support")}
+        </SectionTitle>
 
         {/* Bar filter */}
         <div className="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-soft ring-1 ring-krem-200 lg:flex-row lg:items-center">
