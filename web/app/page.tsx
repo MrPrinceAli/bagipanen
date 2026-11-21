@@ -234,6 +234,9 @@ export default function HomePage() {
         </Container>
       </section>
 
+      {/* ------------------------------------------------- Pita teknologi */}
+      <PitaTeknologi />
+
       {/* ------------------------------------------------------- Proyek */}
       <section id="proyek" className="scroll-mt-24 py-16 sm:py-24">
         <Container>
@@ -339,11 +342,8 @@ export default function HomePage() {
       {/* ------------------------------------------------------- Agen AI */}
       <AgentSection />
 
-      {/* ------------------------------------------------- Pita teknologi */}
-      <PitaTeknologi />
-
       {/* ----------------------------------------------------------- Ajakan */}
-      <section className="pb-16 sm:pb-24">
+      <section className="py-16 sm:py-24">
         <Container>
           <Reveal>
             <div className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-daun-tua via-[#123d22] to-daun px-6 py-12 text-white sm:px-12 sm:py-16">
@@ -746,7 +746,7 @@ const FOTO_KALIMAT = [fotoSawah, fotoSidrap, fotoJagung];
  */
 function PitaTeknologi() {
   return (
-    <section className="pita-wadah relative overflow-hidden py-10 sm:py-14" aria-label={tr("Teknologi yang dipakai", "Technologies used")}>
+    <section className="pita-wadah relative overflow-hidden py-8 sm:py-12" aria-label={tr("Teknologi yang dipakai", "Technologies used")}>
       <div className="[mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]">
         <ul className="pita-jalan flex w-max items-center gap-10 sm:gap-14">
           {[0, 1].map((salinan) =>
@@ -807,19 +807,19 @@ function ProblemStatement() {
   const lit = reduced ? n : Math.round(Math.min(1, Math.max(0, (progress - 0.06) / 0.72)) * n);
 
   return (
-    <section id="kenapa" ref={ref} className="relative h-[230svh] bg-dasar text-tinta">
-      <div className="sticky top-20 flex min-h-[calc(100svh-5rem)] items-center py-[clamp(1rem,2.5vh,1.75rem)] lg:top-16 lg:min-h-[calc(100svh-4rem)]">
+    <section id="kenapa" ref={ref} className="relative bg-dasar text-tinta lg:h-[230svh]">
+      <div className="flex items-center py-14 lg:sticky lg:top-16 lg:min-h-[calc(100svh-4rem)] lg:py-[clamp(1rem,2.5vh,1.75rem)]">
         <div className="pola-bedengan absolute inset-0" aria-hidden />
         <Container className="relative">
-          <div className="label-baris mb-[clamp(0.75rem,2vh,1.5rem)] max-w-5xl">
+          <div className="label-baris mb-[clamp(1rem,3vh,2.25rem)] max-w-6xl">
             <span className="label-pil label-atas text-tinta">{tr("Kenapa BagiPanen", "Why BagiPanen")}</span>
           </div>
           {paragraphs.map((words, p) => (
             <p
               key={p}
               className={cn(
-                "judul-sedang max-w-5xl text-[clamp(1.6rem,3.5vh+0.65rem,3.5rem)] leading-[1.24]",
-                p > 0 && "mt-[clamp(0.75rem,2.2vh,1.5rem)]",
+                "judul-sedang max-w-6xl text-[clamp(1.1rem,4.4vw,1.75rem)] leading-[1.25] lg:text-[clamp(1.75rem,4.9vh+0.5rem,4.5rem)] lg:leading-[1.18]",
+                p > 0 && "mt-[clamp(0.9rem,2.8vh,2rem)]",
               )}
             >
               {words.map((w) =>
