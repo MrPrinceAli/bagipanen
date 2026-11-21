@@ -17,27 +17,23 @@ import {
   PieChart,
   ScanEye,
   ShieldCheck,
-  Sprout,
   Users,
   Wheat,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
-import { CampaignCard } from "@/components/CampaignCard";
 import { PoweredBy } from "@/components/BrandLogos";
-import { CardSlider } from "@/components/CardSlider";
 import { StepVisual } from "@/components/HowItWorksVisuals";
 import { GeminiVisionCard, OpenMeteoCard } from "@/components/TechCards";
 import { HeroLatar } from "@/components/HeroLatar";
 import { Reveal, useReducedMotion, useScrollProgress } from "@/components/scroll";
-import { ButtonLink, Container, cn, EmptyState, Notice, RelLangkah, SectionTitle, Skeleton, Stat } from "@/components/ui";
+import { ButtonLink, Container, cn, RelLangkah, Stat } from "@/components/ui";
 import { useCampaignList, useReserveBalance } from "@/lib/campaigns";
 import { HIDDEN_FROM_HOME, IS_LOCAL } from "@/lib/config";
 import { formatPercent, formatRupiah, formatUsdt } from "@/lib/format";
 import { identityIsMock, useAgentProfile, useRegistrations } from "@/lib/registry";
 import { useRole } from "@/lib/role";
-import { type CampaignSummary, FailType, Status } from "@/lib/types";
+import { FailType, Status } from "@/lib/types";
 import heroImage from "@/public/hero-lahan.jpg";
 import fotoSawah from "@/public/hero-lahan.jpg";
 import fotoSidrap from "@/public/demo/sidrap-pra-panen.jpg";
@@ -54,27 +50,12 @@ const TECH_STACK = [
   { icon: Coins, label: "Stablecoin" },
 ];
 
-const FILTERS = [
-  { key: "all", label: ["Semua", "All"] },
-  { key: "funding", label: ["Cari dana", "Funding"] },
-  { key: "active", label: ["Berjalan", "Running"] },
-  { key: "done", label: ["Selesai", "Done"] },
-] as const;
-type FilterKey = (typeof FILTERS)[number]["key"];
-
-function matches(c: CampaignSummary, f: FilterKey) {
-  if (f === "funding") return c.status === Status.Funding;
-  if (f === "active") return c.status === Status.Active;
-  if (f === "done") return c.status !== Status.Funding && c.status !== Status.Active;
-  return true;
-}
 
 export default function HomePage() {
-  const { data: campaigns, isLoading, isError } = useCampaignList();
+  const { data: campaigns } = useCampaignList();
   const { data: reserve } = useReserveBalance();
   const { data: regs } = useRegistrations();
   const { role } = useRole();
-  const [filter, setFilter] = useState<FilterKey>("all");
 
   const all = (campaigns ?? []).filter((c) => !HIDDEN_FROM_HOME.has(c.address.toLowerCase()));
   const funded = all.filter(
@@ -87,9 +68,6 @@ export default function HomePage() {
   const totalFunded = funded.reduce((sum, c) => sum + c.raisedAmount, 0n);
   const visible = all.filter((c) => c.status !== Status.Draft && c.status !== Status.Cancelled);
   const activeCount = all.filter((c) => c.status === Status.Funding || c.status === Status.Active).length;
-  const drafts = all.filter((c) => c.status === Status.Draft);
-  const shown = visible.filter((c) => matches(c, filter));
-  // Slide hero: cari dana dulu, lalu berjalan, lalu yang sudah selesai.
   // Komposisi status proyek, dihitung dari daftar yang sama dengan yang ditampilkan.
   const komposisi = [
     { label: tr("Cari dana", "Funding"), warna: "bg-daun-terang", jumlah: visible.filter((c) => c.status === Status.Funding).length },
@@ -237,102 +215,6 @@ export default function HomePage() {
       {/* ------------------------------------------------- Pita teknologi */}
       <PitaTeknologi />
 
-      {/* ------------------------------------------------------- Proyek */}
-      <section id="proyek" className="scroll-mt-24 py-16 sm:py-24">
-        <Container>
-          <Reveal>
-            <SectionTitle
-              eyebrow={tr("Proyek tanam", "Crop projects")}
-              description={tr(
-                "Setiap proyek adalah satu musim tanam satu petani, lengkap dengan rencana biaya dan perkiraan panennya.",
-                "Each project is one growing season of one farmer, complete with a cost plan and a harvest estimate.",
-              )}
-              action={
-                <div className="flex flex-wrap gap-1 rounded-full border border-garis bg-white p-1 shadow-soft">
-                  {FILTERS.map((f) => {
-                    const n = visible.filter((c) => matches(c, f.key)).length;
-                    return (
-                      <button
-                        key={f.key}
-                        type="button"
-                        onClick={() => setFilter(f.key)}
-                        className={cn(
-                          "rounded-full px-3.5 py-1.5 text-sm font-medium transition",
-                          filter === f.key ? "bg-tinta text-white" : "text-redup hover:bg-dasar-lembut",
-                        )}
-                      >
-                        {tr(f.label[0], f.label[1])} <span className={cn("ml-0.5 text-xs tabular-nums", filter === f.key ? "text-daun-terang" : "text-redup/70")}>{n}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              }
-            >
-              {tr("Pilih petani yang mau kamu dukung", "Choose a farmer to support")}
-            </SectionTitle>
-          </Reveal>
-
-          {isLoading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-[26rem] rounded-3xl" />
-              ))}
-            </div>
-          ) : isError ? (
-            <Notice tone="error">
-              {tr(
-                "Data proyek belum bisa dibaca dari blockchain. Cek koneksi internetmu, lalu muat ulang halaman.",
-                "Project data can't be read from the blockchain yet. Check your internet connection, then reload the page.",
-              )}
-            </Notice>
-          ) : shown.length === 0 ? (
-            <EmptyState icon={Sprout} title={
-                visible.length === 0
-                  ? tr("Belum ada proyek tanam yang dibuka", "No crop projects are open yet")
-                  : tr("Belum ada proyek di kategori ini", "No projects in this category yet")
-              }>
-              {role === "petani" ? (
-                <Link href="/create" className="font-semibold text-daun underline">
-                  {tr("Ajukan proyek tanam pertamamu", "Propose your first crop project")}
-                </Link>
-              ) : (
-                tr(
-                  "Proyek baru muncul di sini setelah petani mengajukan dan admin menyetujuinya.",
-                  "New projects appear here after a farmer proposes them and the admin approves.",
-                )
-              )}
-            </EmptyState>
-          ) : (
-            <CardSlider
-              key={filter}
-              label={tr("Daftar proyek tanam", "Crop projects")}
-              footer={
-                <Link href="/proyek" className="inline-flex items-center gap-1 text-sm font-semibold text-daun hover:text-daun-tua">
-                  {tr("Lihat semua di peta", "See all on the map")} <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              }
-            >
-              {shown.map((c, i) => (
-                <Reveal key={c.address} delay={(i % 3) * 90} className="h-full">
-                  <CampaignCard c={c} />
-                </Reveal>
-              ))}
-            </CardSlider>
-          )}
-
-          {drafts.length > 0 && (role === "admin" || role === "petani") && (
-            <div className="mt-12">
-              <h3 className="judul-kecil mb-4 text-xl text-tinta">{tr("Menunggu review admin", "Awaiting admin review")} ({drafts.length})</h3>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {drafts.map((c) => (
-                  <CampaignCard key={c.address} c={c} />
-                ))}
-              </div>
-            </div>
-          )}
-        </Container>
-      </section>
-
       {/* ------------------------------------------------------ Cara kerja */}
       <HowItWorks />
 
@@ -356,7 +238,7 @@ export default function HomePage() {
                 )}
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <ButtonLink href="/#proyek" variant="primary" size="lg">
+                <ButtonLink href="/proyek" variant="primary" size="lg">
                   {tr("Pilih proyek tanam", "Choose a crop project")} <ArrowRight className="size-4" aria-hidden />
                 </ButtonLink>
                 {role === "petani" && (
@@ -405,7 +287,7 @@ function HeroTeks() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/#proyek" variant="daun" size="lg">
+            <ButtonLink href="/proyek" variant="daun" size="lg">
               {tr("Lihat proyek tanam", "See crop projects")} <ArrowRight className="size-4" aria-hidden />
             </ButtonLink>
             {role === "petani" ? (

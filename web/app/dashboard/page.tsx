@@ -202,7 +202,7 @@ function InvestorDashboard() {
         </SectionTitle>
         {!positions?.length ? (
           <EmptyState icon={HandCoins} title={tr("Kamu belum mendanai proyek apa pun", "You haven't funded any projects yet")}>
-            <Link href="/#proyek" className="inline-flex items-center gap-1 font-semibold text-hutan-700 underline">
+            <Link href="/proyek" className="inline-flex items-center gap-1 font-semibold text-hutan-700 underline">
               {tr("Lihat proyek yang sedang cari dana", "See projects that are raising money")} <ArrowRight className="size-3.5" aria-hidden />
             </Link>
           </EmptyState>
