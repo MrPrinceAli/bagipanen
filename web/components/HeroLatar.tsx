@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { CampaignCover, fundedPercent } from "@/components/CampaignCard";
 import { useIpfsJson } from "@/lib/campaigns";
+import { heroPhoto } from "@/lib/heroPhotos";
 import { tr, trTerm } from "@/lib/i18n";
 import { STATUS_LABEL, type CampaignMetadata, type CampaignSummary } from "@/lib/types";
 import { useReducedMotion } from "@/components/scroll";
@@ -14,6 +16,7 @@ const JEDA_MS = 6000;
 
 /** Satu foto latar. Komponennya terpisah supaya tiap kampanye memanggil hook IPFS-nya sendiri. */
 function Lembar({ c, aktif }: { c: CampaignSummary; aktif: boolean }) {
+  const hd = heroPhoto(c.address);
   const { data: meta } = useIpfsJson<CampaignMetadata>(c.metadataCID);
   return (
     <div
@@ -25,7 +28,13 @@ function Lembar({ c, aktif }: { c: CampaignSummary; aktif: boolean }) {
     >
       {/* Gerakan sangat pelan supaya foto terasa hidup tanpa menarik perhatian dari teks. */}
       <div className="latar-hanyut h-full w-full">
-        <CampaignCover cid={meta?.coverImageCID} commodity={c.commodity} className="object-cover" />
+        {/* Sampul IPFS hanya 1.280 px — cukup untuk kartu, lembek untuk latar
+            penuh layar. Kalau ada salinan HD-nya di repo, itu yang dipakai. */}
+        {hd ? (
+          <Image src={hd} alt="" fill priority={aktif} sizes="100vw" placeholder="blur" className="object-cover" />
+        ) : (
+          <CampaignCover cid={meta?.coverImageCID} commodity={c.commodity} className="object-cover" />
+        )}
       </div>
     </div>
   );

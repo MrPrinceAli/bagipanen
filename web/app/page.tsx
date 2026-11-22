@@ -18,6 +18,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { StepVisual } from "@/components/HowItWorksVisuals";
 import { HeroLatar } from "@/components/HeroLatar";
+import { PetaProyek } from "@/components/PetaProyek";
 import { Reveal, useReducedMotion, useScrollProgress } from "@/components/scroll";
 import { ButtonLink, Container, cn, Stat } from "@/components/ui";
 import { useCampaignList, useReserveBalance } from "@/lib/campaigns";
@@ -50,6 +51,9 @@ export default function HomePage() {
   const { role } = useRole();
 
   const all = (campaigns ?? []).filter((c) => !HIDDEN_FROM_HOME.has(c.address.toLowerCase()));
+  // Peta memakai daftar yang sama dengan halaman proyek: tanpa proyek demo juri.
+  const petaItems = all;
+  const petaProvinsi = new Set(all.map((c) => c.locationName.split(",").map((x) => x.trim()).at(-1) ?? c.locationName)).size;
   const funded = all.filter(
     (c) =>
       c.status === Status.Active ||
@@ -92,8 +96,58 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* ------------------------------------------------- Kenapa (gulir) */}
+      {/* ------------------------------------------- Kenapa (gulir) */}
       <ProblemStatement />
+
+      {/* ------------------------------------------------ Peta sebaran lahan */}
+      <section className="bg-dasar pt-10 pb-12 sm:pt-14 sm:pb-16">
+        <Container>
+          <Reveal>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-xl">
+                <div className="label-baris mb-4">
+                  <span className="label-pil label-atas text-tinta">{tr("Sebaran", "Spread")}</span>
+                </div>
+                <h2 className="judul-sedang text-[1.8rem] text-balance sm:text-[2.4rem]">
+                  {tr("Lahannya tersebar di berbagai penjuru Indonesia", "The fields are spread across Indonesia")}
+                </h2>
+              </div>
+              <p className="max-w-sm text-pretty text-redup">
+                {tr(
+                  "Tiap pin satu musim tanam satu petani. Arahkan kursor untuk melihat proyeknya, atau klik untuk membukanya.",
+                  "Each pin is one growing season of one farmer. Hover to preview a project, or click to open it.",
+                )}
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal className="mt-7">
+            <div className="relative overflow-hidden rounded-3xl bg-[#f3e7cb] shadow-lift ring-1 ring-[#d9c08c]">
+              <div className="p-2 sm:p-4">
+                <PetaProyek items={petaItems} highlight={() => true} />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#5c3d16]/25 bg-[#f6ecd4] px-4 py-3 font-[family-name:var(--font-fraunces)] text-xs text-[#5c3d16] italic sm:absolute sm:bottom-9 sm:left-9 sm:flex-col sm:items-start sm:gap-y-1 sm:rounded-xl sm:border sm:border-[#5c3d16]/40 sm:bg-[#f6ecd4]/90">
+                <span className="w-full font-semibold not-italic">
+                  {tr(`${petaItems.length} proyek · ${petaProvinsi} provinsi`, `${petaItems.length} projects · ${petaProvinsi} provinces`)}
+                </span>
+                {[
+                  ["#edc56a", tr("Cari dana", "Funding")],
+                  ["#5fa27b", tr("Berjalan", "Running")],
+                  ["#f8f3e8", tr("Sudah panen", "Harvested")],
+                  ["#ef6b5b", tr("Gagal", "Failed")],
+                ].map(([color, label]) => (
+                  <span key={label} className="inline-flex items-center gap-1.5">
+                    <svg viewBox="-10 -27 20 28" className="h-3.5 w-2.5" aria-hidden>
+                      <path d="M0 0 C-1.5 -5 -9 -9.5 -9 -16.5 A9 9 0 1 1 9 -16.5 C9 -9.5 1.5 -5 0 0 Z" fill={color} stroke="#0b1d15" strokeWidth="2" />
+                    </svg>
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </Container>
+      </section>
 
       {/* ------------------------------------------- Angka: ringkasan rantai */}
       <section className="bg-dasar pb-16 text-tinta sm:pb-20">
@@ -261,9 +315,9 @@ function HeroTeks() {
             {IS_LOCAL ? tr("Mode demo lokal", "Local demo mode") : tr("Sudah berjalan di BNB Smart Chain Testnet", "Live on BNB Smart Chain Testnet")}
           </span>
 
-          <h1 className="judul mt-6 text-[2.1rem] text-balance sm:text-[2.9rem] xl:text-[3.5rem]">
+          <h1 className="judul-warisan mt-6 text-[2.1rem] text-balance sm:text-[2.9rem] xl:text-[3.4rem]">
             <span className="text-white">{tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}</span>{" "}
-            <span className="tekan pe-[0.08em] text-[#9fdcae]">
+            <span className="tekan pe-[0.08em] font-bold text-[#9fdcae]">
               {tr("Panen dibagi smart\u00a0contract.", "The harvest is split by smart\u00a0contract.")}
             </span>
           </h1>

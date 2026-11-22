@@ -15,6 +15,8 @@ Foto berlisensi bebas dari [Wikimedia Commons](https://commons.wikimedia.org), d
 
 Foto hero di beranda (`web/public/hero-lahan.jpg`) adalah potongan landscape dari `lahan-awal.jpg`. Atribusinya tercantum di footer situs.
 
+Latar hero beranda yang berganti-ganti memakai salinan beresolusi tinggi dari sampul delapan proyek contoh, ada di `web/public/hero/` (lebar sampai 3.072 px, dibatasi resolusi sumbernya). Sampul yang sama di IPFS hanya 1.280 px — cukup untuk kartu proyek, tetapi lembek saat direntangkan penuh layar. Sumber, pembuat, dan lisensinya sama persis dengan tabel sampul di bawah.
+
 ## Cara pakai
 
 - **Mode lokal (MockVision).** Semua foto disetujui, kecuali `foto-salah-jagung.jpg` (nama filenya mengandung "salah"). Cocok untuk demo alur ditolak lalu diunggah ulang.

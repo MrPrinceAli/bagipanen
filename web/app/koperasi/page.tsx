@@ -4,6 +4,7 @@ import { tr } from "@/lib/i18n";
 import { ArrowRight, Bot, Lock, ShieldCheck, Users } from "lucide-react";
 import { isAddressEqual } from "viem";
 import { KoperasiLogo } from "@/components/KoperasiLogo";
+import { SiluetKoperasi } from "@/components/SiluetKoperasi";
 import { AddressLink } from "@/components/common";
 import { Reveal } from "@/components/scroll";
 import { ButtonLink, Container, EmptyState, Loading } from "@/components/ui";
@@ -52,7 +53,18 @@ export default function KoperasiPage() {
       {/* Kepala halaman terpusat, dengan lambang sebagai pembukanya. */}
       <section className="relative overflow-hidden bg-dasar">
         <div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_-10%,rgb(87_199_106/0.17),transparent_70%)]" aria-hidden />
-        <Container className="relative flex flex-col items-center pt-12 pb-12 text-center sm:pt-16">
+        {/* Siluet bangunan koperasi menempel di dasar kepala halaman, memudar ke
+            atas supaya judulnya tetap punya latar bersih. Satu warna tinta
+            transparan, bukan foto, agar tetap terbaca sebagai siluet. */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[clamp(7rem,22vh,11rem)] text-tinta/[0.09] [mask-image:linear-gradient(to_top,black_55%,transparent)]"
+          aria-hidden
+        >
+          <SiluetKoperasi className="h-full w-full" />
+        </div>
+        {/* Ruang bawah dilebihkan supaya garis tanah siluetnya terlihat utuh
+            dan tidak terbaca terpotong oleh pita gelap di bawahnya. */}
+        <Container className="relative flex flex-col items-center pt-12 pb-28 text-center sm:pt-16 sm:pb-32">
           <span className="label-pil label-atas text-tinta">{tr("Mitra", "Partners")}</span>
           <h1 className="judul mt-5 max-w-3xl text-[2.2rem] text-balance sm:text-[3.1rem]">
             {tr("Koperasi pendamping", "Partner cooperatives")}

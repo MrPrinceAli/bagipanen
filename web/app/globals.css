@@ -143,7 +143,18 @@ body {
     line-height: 1.25;
   }
 
-  /* Klausa penekanan — satu-satunya tempat Fraunces muncul. */
+  /* Judul hero beranda: kembali ke serif seperti versi awal BagiPanen, atas
+     permintaan Ali. Satu-satunya judul yang memakai Fraunces tegak; sisanya
+     tetap Space Grotesk, dan Fraunces hanya muncul sebagai klausa penekanan. */
+  .judul-warisan {
+    font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  /* Klausa penekanan — Fraunces italic. */
   .tekan {
     font-family: var(--font-fraunces), ui-serif, Georgia, serif;
     font-style: italic;

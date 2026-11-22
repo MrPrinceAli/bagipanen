@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { type Address, type Hash, isAddressEqual } from "viem";
 import { useAccount, usePublicClient } from "wagmi";
 import { campaignFactoryAbi } from "./abi/CampaignFactory";
@@ -11,7 +11,7 @@ import { CONTRACTS_READY, requireAddresses } from "./addresses";
 import { REFRESH_MS } from "./config";
 import { fetchIpfsJson } from "./ipfs";
 import { getLogsIncremental, logsClient } from "./logs";
-import type { CampaignSummary } from "./types";
+import type { CampaignMetadata, CampaignSummary } from "./types";
 
 /** Semua kampanye + ringkasannya (terbaru di atas). */
 export function useCampaignList() {
@@ -76,6 +76,32 @@ export function useIpfsJson<T>(cid: string | undefined) {
     retry: 2,
     queryFn: () => fetchIpfsJson<T>(cid as string),
   });
+}
+
+/**
+ * Judul proyek dari metadata IPFS untuk banyak kampanye sekaligus.
+ *
+ * Dipakai pencarian di halaman proyek: judulnya hidup di IPFS, bukan di
+ * kontrak, jadi tanpa ini kata kunci hanya bisa mencocokkan lokasi dan
+ * komoditas. Hasilnya dipakai bersama cache `useIpfsJson`, jadi kartu yang
+ * sudah menampilkan judul tidak mengunduh ulang.
+ */
+export function useCampaignTitles(campaigns: CampaignSummary[] | undefined) {
+  const hasil = useQueries({
+    queries: (campaigns ?? []).map((c) => ({
+      queryKey: ["ipfs", c.metadataCID],
+      enabled: Boolean(c.metadataCID),
+      staleTime: Infinity,
+      retry: 1,
+      queryFn: () => fetchIpfsJson<CampaignMetadata>(c.metadataCID),
+    })),
+  });
+  const judul = new Map<string, string>();
+  (campaigns ?? []).forEach((c, i) => {
+    const t = (hasil[i]?.data as CampaignMetadata | undefined)?.title;
+    if (t) judul.set(c.address.toLowerCase(), t);
+  });
+  return judul;
 }
 
 /** Posisi wallet yang login di satu kampanye: porsi, klaim, saldo & allowance mUSDT. */
