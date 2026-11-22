@@ -1,7 +1,7 @@
 "use client";
 
 import { tr, trTerm } from "@/lib/i18n";
-import { ArrowRight, Bot, Check, ExternalLink, FileCode2, HandCoins, Landmark, LockKeyhole, Sprout, Wheat } from "lucide-react";
+import { ArrowRight, Bot, Check, ChevronDown, ExternalLink, FileCode2, HandCoins, Landmark, LockKeyhole, Sprout, Wheat } from "lucide-react";
 import Link from "next/link";
 import { AddressLink, StatusBadge } from "@/components/common";
 import { Reveal } from "@/components/scroll";
@@ -48,39 +48,61 @@ const flow = () => [
   { icon: Landmark, title: tr("Bagi hasil", "Profit split"), body: tr("modal dulu, lalu 55 / 40 / 5", "capital first, then 55 / 40 / 5") },
 ];
 
+/**
+ * Satu baris proyek yang bisa dibuka. Ringkasannya cukup nama, status, dan
+ * jumlah yang didanai; tiga angka sisanya baru muncul saat dibuka. Dengan
+ * delapan proyek atau lebih, menampilkan lima kolom sekaligus membuat
+ * daftarnya terlalu padat untuk dipindai.
+ */
 function ProjectRow({ p }: { p: Project }) {
   const c = p.summary;
   const { data: meta } = useIpfsJson<CampaignMetadata>(c.metadataCID);
   const url = explorerAddressUrl(c.address);
+  const rinci: [string, bigint][] = [
+    [tr("Cair ke petani", "Released to farmer"), p.released],
+    [tr("Di kontrak sekarang", "In the contract now"), p.escrow],
+    [tr("Hasil panen", "Harvest"), c.harvestAmount],
+  ];
+
   return (
-    <div className="grid gap-3 border-t border-krem-200 py-4 first:border-t-0 md:grid-cols-[1.6fr_repeat(4,1fr)] md:items-center md:gap-4">
-      <div className="min-w-0">
-        <Link href={`/campaign/${c.address}`} className="font-semibold text-hutan-950 hover:text-hutan-700">
-          {meta?.title ?? `${trTerm(c.commodity)} ${tr("di", "in")} ${c.locationName}`}
-        </Link>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
-          <StatusBadge status={c.status} failType={c.failType} />
+    <details className="group border-t border-garis first:border-t-0">
+      <summary className="flex cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+        <ChevronDown className="size-4 shrink-0 text-redup transition group-open:rotate-180" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold text-tinta">
+            {meta?.title ?? `${trTerm(c.commodity)} ${tr("di", "in")} ${c.locationName}`}
+          </span>
+          <span className="mt-0.5 block">
+            <StatusBadge status={c.status} failType={c.failType} />
+          </span>
+        </span>
+        <span className="shrink-0 text-right">
+          <span className="block font-semibold tabular-nums text-tinta">{formatUsdt(c.raisedAmount)}</span>
+          <span className="block text-xs text-redup">{tr("didanai", "funded")}</span>
+        </span>
+      </summary>
+
+      <div className="grid gap-2 pb-4 ps-7 sm:grid-cols-3 sm:gap-4">
+        {rinci.map(([k, v]) => (
+          <div key={k} className="flex items-baseline justify-between gap-2 sm:block">
+            <span className="text-xs text-redup">{k}</span>
+            <span className={cn("font-semibold tabular-nums sm:block", v > 0n ? "text-tinta" : "text-redup/60")}>
+              {v > 0n ? formatUsdt(v) : "–"}
+            </span>
+          </div>
+        ))}
+        <div className="flex gap-3 pt-1 sm:col-span-3">
+          <Link href={`/campaign/${c.address}`} className="text-xs font-semibold text-daun hover:text-daun-tua">
+            {tr("Buka proyek", "Open project")} →
+          </Link>
           {url && (
-            <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-hutan-700">
+            <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-redup hover:text-tinta">
               {tr("kontrak", "contract")} <ExternalLink className="size-3" aria-hidden />
             </a>
           )}
         </div>
       </div>
-      {[
-        [tr("Didanai", "Funded"), c.raisedAmount],
-        [tr("Cair ke petani", "Released to farmer"), p.released],
-        [tr("Di kontrak sekarang", "In the contract now"), p.escrow],
-        [tr("Hasil panen", "Harvest"), c.harvestAmount],
-      ].map(([k, v]) => (
-        <div key={k as string} className="flex items-baseline justify-between gap-2 md:block md:text-right">
-          <span className="text-xs text-stone-500 md:hidden">{k as string}</span>
-          <span className={cn("font-semibold tabular-nums", (v as bigint) > 0n ? "text-hutan-950" : "text-stone-400")}>
-            {(v as bigint) > 0n ? formatUsdt(v as bigint) : "–"}
-          </span>
-        </div>
-      ))}
-    </div>
+    </details>
   );
 }
 
@@ -212,12 +234,9 @@ export default function TransparencyPage() {
               </div>
             ) : (
               <>
-                <div className="label-atas hidden gap-4 rounded-[0.625rem] bg-daun-lembut px-3 py-2.5 text-daun-tua/75 md:grid md:grid-cols-[1.6fr_repeat(4,1fr)]">
-                  <span>{tr("Proyek", "Project")}</span>
-                  <span className="text-right">{tr("Didanai", "Funded")}</span>
-                  <span className="text-right">{tr("Cair ke petani", "Released to farmer")}</span>
-                  <span className="text-right">{tr("Di kontrak", "In contract")}</span>
-                  <span className="text-right">{tr("Hasil panen", "Harvest")}</span>
+                <div className="label-atas flex items-center justify-between gap-4 rounded-[0.625rem] bg-daun-lembut px-3 py-2.5 text-daun-tua/75">
+                  <span>{tr("Proyek · klik untuk rinciannya", "Project · click for details")}</span>
+                  <span>{tr("Didanai", "Funded")}</span>
                 </div>
                 {data.projects.map((p) => (
                   <ProjectRow key={p.summary.address} p={p} />
