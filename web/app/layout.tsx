@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces, Space_Grotesk } from "next/font/google";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { ScrollProgress } from "@/components/ScrollProgress";
-import { TombolTanya } from "@/components/TombolTanya";
-import { TransisiHalaman } from "@/components/TransisiHalaman";
+import { AsapProvider } from "@/components/Asap";
+import { Kerangka } from "@/components/Kerangka";
 import { InitialLoader, NavigationLoader } from "@/components/PageLoader";
 import "./globals.css";
 import { Providers } from "./providers";
@@ -36,13 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InitialLoader />
         <NavigationLoader />
         <Providers>
-          <ScrollProgress />
-          <Header />
-          <main className="flex-1">
-            <TransisiHalaman>{children}</TransisiHalaman>
-          </main>
-          <Footer />
-          <TombolTanya />
+          <AsapProvider>
+            <Kerangka>{children}</Kerangka>
+          </AsapProvider>
         </Providers>
       </body>
     </html>

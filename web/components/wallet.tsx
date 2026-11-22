@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import type { Address } from "viem";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
 import { rememberDemoAccount } from "@/lib/anvilConnector";
+import { TautanAsap } from "./Asap";
 import { JUDGE_ACCOUNTS, type JudgeAccount } from "@/lib/demoJudge";
 import { rememberJudgeAccount } from "@/lib/judgeConnector";
 import { IS_LOCAL } from "@/lib/config";
@@ -69,12 +70,12 @@ export function WalletButton() {
         if (!mounted) return <div className="h-9 w-36" aria-hidden />;
         if (!account || !chain)
           return (
-            <Link
+            <TautanAsap
               href="/masuk"
               className="inline-flex h-9 items-center gap-2 rounded-full bg-[#e6b043] px-4 text-sm font-semibold text-[#0b1d15] transition hover:bg-[#edc56a]"
             >
               <Wallet className="size-4" aria-hidden /> Login
-            </Link>
+            </TautanAsap>
           );
         if (chain.unsupported)
           return (

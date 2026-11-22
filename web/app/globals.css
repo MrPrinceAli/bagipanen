@@ -817,3 +817,55 @@ html[data-intro] body > :not(#page-loader) {
     transition: none;
   }
 }
+
+/* ---------- Latar drone di halaman masuk ----------
+   Satu foto udara digerakkan tiga arah sekaligus: dorong maju (scale), geser
+   menyamping, dan miring kurang dari satu derajat. Siklusnya ganjil (54 detik
+   untuk foto, 71 detik untuk bayangan awan) supaya pengulangannya tidak
+   pernah jatuh di titik yang sama dan gerakannya terbaca sebagai rekaman,
+   bukan loop. */
+.drone-terbang {
+  animation: drone-melayang 54s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes drone-melayang {
+  0% {
+    transform: scale(1.14) translate3d(-1.6%, 1.4%, 0) rotate(-0.35deg);
+  }
+  35% {
+    transform: scale(1.21) translate3d(1.1%, -0.6%, 0) rotate(0.2deg);
+  }
+  68% {
+    transform: scale(1.26) translate3d(1.9%, -1.8%, 0) rotate(0.45deg);
+  }
+  100% {
+    transform: scale(1.14) translate3d(-1.6%, 1.4%, 0) rotate(-0.35deg);
+  }
+}
+
+.drone-awan {
+  background-image:
+    radial-gradient(42% 30% at 22% 30%, rgb(11 29 21 / 0.28), transparent 70%),
+    radial-gradient(34% 26% at 68% 58%, rgb(11 29 21 / 0.22), transparent 72%),
+    radial-gradient(28% 22% at 45% 82%, rgb(11 29 21 / 0.18), transparent 74%);
+  filter: blur(26px);
+  animation: drone-awan-lewat 71s linear infinite;
+  will-change: transform;
+}
+
+@keyframes drone-awan-lewat {
+  from {
+    transform: translate3d(-14%, -6%, 0);
+  }
+  to {
+    transform: translate3d(14%, 6%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drone-terbang,
+  .drone-awan {
+    animation: none;
+  }
+}
