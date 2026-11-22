@@ -102,7 +102,7 @@ export default function FarmerReportPage() {
           </span>
           {blocked && (
             <Badge tone="red" dot>
-              {tr("Diblokir dari proyek baru karena pernah gagal bayar", "Blocked from new projects after defaulting")}
+              {tr("Tidak bisa mengajukan proyek baru (pernah gagal bayar)", "Can't propose new projects (has defaulted before)")}
             </Badge>
           )}
         </div>
@@ -111,7 +111,7 @@ export default function FarmerReportPage() {
         <Card className="bg-linear-to-br from-white to-emas-50/60">
           <p className="max-w-3xl leading-relaxed text-stone-700">
             {tr(
-              "Petani kecil umumnya tidak punya riwayat kredit di bank, dan rapor ini dipakai sebagai gantinya. Tiap musim yang didanai lewat BagiPanen dicatat di sini, termasuk panennya tepat waktu atau tidak dan seberapa dekat hasilnya dengan perkiraan. Catatan itulah yang dia bawa waktu mengajukan modal berikutnya.",
+              "Petani kecil umumnya tidak punya riwayat kredit di bank, dan rapor ini dipakai sebagai gantinya. Rapor ini mencatat setiap musim yang didanai lewat BagiPanen, dari ketepatan waktu panen sampai seberapa akurat perkiraan hasilnya, supaya bisa jadi bukti kelayakan saat mengajukan modal berikutnya.",
               "Many small farmers have no credit history at a bank. This report card records every season funded through BagiPanen, from harvest punctuality to how accurate the yield estimate was, so it can serve as proof of trustworthiness when asking for the next round of capital.",
             )}
           </p>

@@ -93,13 +93,13 @@ export default function FarmerDirectoryPage() {
         eyebrow={tr("Mitra", "Partners")}
         title={tr("Rapor Petani yang bisa dicek siapa saja", "Farmer report cards anyone can check")}
         description={tr(
-          "Petani kecil jarang punya riwayat kredit di bank. Lewat BagiPanen, tiap musim yang didanai tercatat di blockchain: berapa kali dapat modal, berapa panen yang tepat waktu, dan berapa yang gagal. Catatannya tidak bisa diubah siapa pun, admin sekalipun.",
+          "Banyak petani kecil tidak punya riwayat kredit di bank. Setiap musim yang didanai lewat BagiPanen tercatat di blockchain: berapa kali dapat modal, berapa panen yang tepat waktu, dan berapa yang gagal. Catatan ini tidak bisa diubah, termasuk oleh admin.",
           "Many small farmers have no credit history at a bank. Every season funded through BagiPanen is recorded on the blockchain: how often they were funded, how many harvests came in on time, and which ones failed. Nobody can change these records, not even the admin.",
         )}
       >
         <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-sm text-redup">
           <ShieldCheck className="size-4 text-daun" aria-hidden />{" "}
-          {tr("Ditulis sendiri oleh kontrak ReputationBook", "Written automatically by the ReputationBook contract")}
+          {tr("Ditulis otomatis oleh kontrak ReputationBook", "Written automatically by the ReputationBook contract")}
         </span>
       </PageHero>
       <PageBody>
@@ -118,7 +118,7 @@ export default function FarmerDirectoryPage() {
         <section>
           <SectionTitle
             eyebrow={tr("Direktori", "Directory")}
-            description={tr("Buka kartunya untuk melihat rapor lengkap dan riwayat tiap musimnya.", "Open a card to see the full report card and the history of every season.")}
+            description={tr("Klik kartu untuk melihat Rapor lengkap dan riwayat setiap musimnya.", "Click a card to see the full report card and the history of every season.")}
           >
             {tr("Petani mitra BagiPanen", "BagiPanen partner farmers")}
           </SectionTitle>

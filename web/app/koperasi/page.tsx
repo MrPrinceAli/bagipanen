@@ -33,7 +33,7 @@ export default function KoperasiPage() {
         eyebrow={tr("Mitra", "Partners")}
         title={tr("Koperasi pendamping", "Partner cooperatives")}
         description={tr(
-          "Koperasi mendaftarkan petani anggotanya, lalu ikut membantu menjual hasil panennya. Di antara keduanya, mereka memeriksa lahan sebagai kunci kedua pencairan, sesudah agen AI memeriksa fotonya.",
+          "Koperasi mendaftarkan petani anggotanya, memeriksa lahan sebagai kunci kedua pencairan setelah agen AI, lalu membantu penjualan hasil panennya.",
           "Cooperatives register their member farmers, check the field as the second key for releasing funds after the AI agent, then help sell the harvest.",
         )}
         actions={
