@@ -11,6 +11,18 @@ import { cn } from "./ui";
  * sampai menutup layar, halaman diganti di balik asap, lalu asapnya menipis
  * dan menyingkap halaman baru. Tombol kembali memakai jalur yang sama, jadi
  * gerakannya terbaca sebagai kebalikannya.
+ *
+ * Asapnya tidak digambar sebagai lingkaran bergradien. Lingkaran selalu
+ * terbaca sebagai bola kabut yang membesar, bukan asap. Yang dipakai di sini:
+ *
+ *   1. butirannya berupa gumpalan bernoise (fbm) yang dibuat sekali di awal,
+ *      jadi tepinya compang-camping dan tiap putarannya terlihat;
+ *   2. butirannya disemburkan bertahap dari titik klik, bukan dipasang
+ *      sekaligus di seluruh layar, sehingga terbaca sebagai kepulan yang
+ *      merambat;
+ *   3. lajunya ditekuk medan olak yang berubah menurut waktu, ditambah daya
+ *      apung ke atas dan gesekan, jadi jalurnya berkelok dan melambat sendiri;
+ *   4. tiap butir berputar dan membesar sepanjang umurnya.
  */
 
 type Titik = { x: number; y: number };
@@ -22,100 +34,118 @@ export function useAsap() {
   return useContext(AsapCtx);
 }
 
-// Sengaja lambat. Asap yang menutup layar dalam setengah detik hanya terbaca
-// sebagai kilatan putih; pada tempo ini kepulannya sempat terlihat tumbuh,
-// berguling, dan naik sebelum halaman berganti.
+const SEMBUR_MS = 900;
 const MAJU_MS = 1250;
 const TAHAN_MS = 260;
-const MUNDUR_MS = 1500;
+const MUNDUR_MS = 1650;
 
-type Kepul = {
-  tx: number;
-  ty: number;
+/* ------------------------------------------------------------------ */
+/* Gumpalan asap: tekstur noise yang dibuat sekali, lalu dipakai ulang  */
+/* ------------------------------------------------------------------ */
+
+function acak(i: number, j: number, s: number) {
+  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+function halus(t: number) {
+  return t * t * (3 - 2 * t);
+}
+
+function nilai(x: number, y: number, s: number) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const u = halus(x - xi);
+  const v = halus(y - yi);
+  const a = acak(xi, yi, s);
+  const b = acak(xi + 1, yi, s);
+  const c = acak(xi, yi + 1, s);
+  const d = acak(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/** Noise berlapis: lapisan kasar memberi bentuk, lapisan halus memberi serat. */
+function fbm(x: number, y: number, s: number) {
+  let total = 0;
+  let amp = 0.5;
+  let frek = 1;
+  for (let o = 0; o < 5; o++) {
+    total += amp * nilai(x * frek, y * frek, s + o * 101);
+    amp *= 0.5;
+    frek *= 2;
+  }
+  return total;
+}
+
+const SISI = 160;
+
+function bikinGumpal(benih: number, warna: [number, number, number]) {
+  const c = document.createElement("canvas");
+  c.width = SISI;
+  c.height = SISI;
+  const ctx = c.getContext("2d");
+  if (!ctx) return c;
+  const gambar = ctx.createImageData(SISI, SISI);
+  const d = gambar.data;
+  const tengah = SISI / 2;
+  for (let y = 0; y < SISI; y++) {
+    for (let x = 0; x < SISI; x++) {
+      const jarak = Math.hypot(x - tengah, y - tengah) / tengah;
+      if (jarak >= 1) continue;
+      // Tepi gumpal dibuat bergerigi: ambang redupnya sendiri digoyang noise,
+      // jadi batasnya tidak pernah berupa lingkaran.
+      const n = fbm((x / SISI) * 3.4, (y / SISI) * 3.4, benih);
+      const tepi = Math.pow(1 - jarak, 1.35) * (0.55 + n * 0.9);
+      const a = Math.max(0, Math.min(1, (n * 1.35 - 0.22) * tepi * 2.3));
+      const i = (y * SISI + x) * 4;
+      d[i] = warna[0];
+      d[i + 1] = warna[1];
+      d[i + 2] = warna[2];
+      d[i + 3] = Math.round(a * 255);
+    }
+  }
+  ctx.putImageData(gambar, 0, 0);
+  return c;
+}
+
+let gumpal: HTMLCanvasElement[] | null = null;
+function ambilGumpal() {
+  if (!gumpal) {
+    gumpal = [
+      bikinGumpal(7, [247, 248, 244]),
+      bikinGumpal(23, [240, 242, 236]),
+      bikinGumpal(41, [221, 226, 218]),
+      bikinGumpal(59, [250, 251, 248]),
+    ];
+  }
+  return gumpal;
+}
+
+/* ------------------------------------------------------------------ */
+/* Butiran asap                                                        */
+/* ------------------------------------------------------------------ */
+
+type Butir = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
   r: number;
-  goyang: number;
-  arah: number;
-  tunda: number;
-  gelap: boolean;
-  fase: number;
+  tumbuh: number;
+  sudut: number;
   putar: number;
-  naik: number;
-  olak: number;
+  benih: number;
+  rupa: number;
+  puncak: number;
 };
 
-function mulus(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-/** Kepulan disebar sebagai kisi berjitter supaya layar benar-benar tertutup. */
-function bikinKepul(w: number, h: number): Kepul[] {
-  const langkah = Math.max(104, Math.min(w, h) / 5);
-  const kolom = Math.ceil(w / langkah) + 2;
-  const baris = Math.ceil(h / langkah) + 2;
-  const out: Kepul[] = [];
-  for (let i = 0; i < kolom; i++) {
-    for (let j = 0; j < baris; j++) {
-      out.push({
-        tx: (i - 0.5) * langkah + (Math.random() - 0.5) * langkah * 0.9,
-        ty: (j - 0.5) * langkah + (Math.random() - 0.5) * langkah * 0.9,
-        r: langkah * (0.95 + Math.random() * 0.8),
-        goyang: Math.random() * langkah * 1.2,
-        arah: Math.random() * Math.PI * 2,
-        tunda: Math.random() * 0.34,
-        gelap: Math.random() > 0.7,
-        fase: Math.random() * Math.PI * 2,
-        putar: (Math.random() - 0.5) * 1.6,
-        naik: 6 + Math.random() * 14,
-        olak: langkah * (0.06 + Math.random() * 0.1),
-      });
-    }
-  }
-  return out;
-}
-
-function gambar(ctx: CanvasRenderingContext2D, kepul: Kepul[], asal: Titik, t: number, detik: number, w: number, h: number) {
-  ctx.clearRect(0, 0, w, h);
-  for (const p of kepul) {
-    const lokal = Math.min(1, Math.max(0, (t - p.tunda) / (1 - p.tunda)));
-    if (lokal <= 0) continue;
-    const e = mulus(lokal);
-    const simpang = Math.sin(e * Math.PI) * p.goyang;
-    // Olakan berjalan menurut waktu, bukan menurut kemajuan, jadi kepulannya
-    // tetap berguling walau gerak majunya sudah berhenti.
-    const olakX = Math.sin(detik * 0.9 + p.fase) * p.olak;
-    const olakY = Math.cos(detik * 0.75 + p.fase * 1.7) * p.olak * 0.8 - detik * p.naik * e;
-    const x = asal.x + (p.tx - asal.x) * e + Math.cos(p.arah) * simpang + olakX;
-    const y = asal.y + (p.ty - asal.y) * e + Math.sin(p.arah) * simpang + olakY;
-    const r = Math.max(1, p.r * (0.18 + 0.82 * e));
-    const a = Math.min(1, e * 1.5);
-    const warna = p.gelap ? "223,227,219" : "246,247,243";
-    // Tiga gumpal kecil per kepulan, diputar pelan. Satu lingkaran mulus
-    // terbaca sebagai titik cahaya; tiga gumpal yang bertindih memberi tepi
-    // bergelombang seperti asap sungguhan.
-    const sudut = p.fase + detik * p.putar * 0.4;
-    for (let k = 0; k < 3; k++) {
-      const su = sudut + (k * Math.PI * 2) / 3;
-      const jarak = r * 0.3;
-      const gx = x + Math.cos(su) * jarak;
-      const gy = y + Math.sin(su) * jarak * 0.85;
-      const gr = r * (0.72 + k * 0.1);
-      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
-      g.addColorStop(0, `rgba(${warna},${0.5 * a})`);
-      g.addColorStop(0.5, `rgba(${warna},${0.28 * a})`);
-      g.addColorStop(1, `rgba(${warna},0)`);
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  // Lapis rata di puncak gerakan: menjamin halaman lama benar-benar tertutup
-  // saat rutenya diganti, tanpa menghilangkan tekstur asap di tepi waktu.
-  const rata = Math.max(0, (t - 0.72) / 0.28);
-  if (rata > 0) {
-    ctx.fillStyle = `rgba(246,247,243,${rata})`;
-    ctx.fillRect(0, 0, w, h);
-  }
+/** Medan olak: dua gelombang sinus bersilang yang bergeser menurut waktu. */
+function olak(x: number, y: number, t: number) {
+  return [
+    Math.sin(y * 0.0062 + t * 1.15) * 46 + Math.cos(y * 0.0151 - t * 0.73) * 22,
+    Math.cos(x * 0.0058 - t * 0.97) * 40 + Math.sin(x * 0.0171 + t * 0.61) * 20,
+  ];
 }
 
 export function AsapProvider({ children }: { children: ReactNode }) {
@@ -138,40 +168,118 @@ export function AsapProvider({ children }: { children: ReactNode }) {
 
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.75, window.devicePixelRatio || 1);
     c.width = Math.round(w * dpr);
     c.height = Math.round(h * dpr);
     c.style.width = `${w}px`;
     c.style.height = `${h}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const kepul = bikinKepul(w, h);
+    const rupa = ambilGumpal();
+    const diagonal = Math.hypot(w, h);
+    const butir: Butir[] = [];
+    // Jumlahnya mengikuti luas layar: layar ponsel tidak perlu dibebani
+    // butiran sebanyak layar desktop untuk tertutup penuh.
+    const target = Math.round(Math.min(340, Math.max(120, (w * h) / 5200)));
+
+    const lahir = (saat: number) => {
+      const arah = Math.random() * Math.PI * 2;
+      // Sebagian besar butir harus sampai tepi layar sebelum lapisan rata
+      // menutup. Lajunya dihitung dari situ, bukan dikira-kira.
+      const laju = (diagonal / 2 / (SEMBUR_MS / 1000)) * (0.55 + Math.random() * 1.05);
+      butir.push({
+        x: asal.x + (Math.random() - 0.5) * 26,
+        y: asal.y + (Math.random() - 0.5) * 26,
+        vx: Math.cos(arah) * laju,
+        vy: Math.sin(arah) * laju * 0.86,
+        r: 30 + Math.random() * 40,
+        tumbuh: 130 + Math.random() * 190,
+        sudut: Math.random() * Math.PI * 2,
+        putar: (Math.random() - 0.5) * 1.5,
+        benih: Math.random(),
+        rupa: Math.floor(Math.random() * rupa.length),
+        puncak: 0.5 + Math.random() * 0.45,
+        // `saat` tidak disimpan: umur butir diurus lewat tahap keseluruhan.
+      });
+      void saat;
+    };
+
     jalan.current = true;
     setAktif(true);
 
     const mulai = performance.now();
+    let sebelum = mulai;
+    let lahirTertunda = 0;
     let pindah = false;
+
     const langkah = (saat: number) => {
-      const dt = saat - mulai;
-      let t: number;
-      if (dt < MAJU_MS) {
-        t = dt / MAJU_MS;
-      } else if (dt < MAJU_MS + TAHAN_MS) {
-        t = 1;
-      } else {
-        t = 1 - (dt - MAJU_MS - TAHAN_MS) / MUNDUR_MS;
-      }
-      if (!pindah && dt >= MAJU_MS) {
+      const dt = Math.min(0.05, (saat - sebelum) / 1000);
+      sebelum = saat;
+      const lewat = saat - mulai;
+      const detik = lewat / 1000;
+
+      // Tahap: 0 → 1 menutup, bertahan sebentar, lalu 1 → 0 menyingkap.
+      let tahap: number;
+      if (lewat < MAJU_MS) tahap = lewat / MAJU_MS;
+      else if (lewat < MAJU_MS + TAHAN_MS) tahap = 1;
+      else tahap = 1 - (lewat - MAJU_MS - TAHAN_MS) / MUNDUR_MS;
+
+      if (!pindah && lewat >= MAJU_MS) {
         pindah = true;
         lalu();
       }
-      if (t <= 0) {
+      if (tahap <= 0) {
         ctx.clearRect(0, 0, w, h);
         jalan.current = false;
         setAktif(false);
         return;
       }
-      gambar(ctx, kepul, asal, Math.min(1, t), dt / 1000, w, h);
+
+      // Semburan: deras di awal lalu mereda, seperti kepulan yang kehabisan
+      // dorongan. Butir lama tetap hidup dan terus melayang.
+      if (lewat < SEMBUR_MS) {
+        const sisa = 1 - lewat / SEMBUR_MS;
+        lahirTertunda += target * (0.6 + sisa * 1.9) * dt;
+        while (lahirTertunda >= 1 && butir.length < target * 1.6) {
+          lahirTertunda -= 1;
+          lahir(lewat);
+        }
+      }
+
+      for (const b of butir) {
+        const [ox, oy] = olak(b.x, b.y, detik);
+        b.vx += ox * dt;
+        b.vy += (oy - 34) * dt; // daya apung: asap naik
+        const rem = Math.pow(0.34, dt); // gesekan udara
+        b.vx *= rem;
+        b.vy *= rem;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.r += b.tumbuh * dt;
+        b.sudut += b.putar * dt;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      const naik = Math.min(1, tahap * 1.8);
+      for (const b of butir) {
+        const a = b.puncak * naik;
+        if (a <= 0.01) continue;
+        ctx.globalAlpha = a;
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.sudut);
+        ctx.drawImage(rupa[b.rupa], -b.r, -b.r, b.r * 2, b.r * 2);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      ctx.globalAlpha = 1;
+
+      // Lapisan rata hanya di puncak, untuk memastikan halaman lama benar-benar
+      // tertutup saat rutenya diganti. Di luar itu yang terlihat murni asap.
+      const rata = Math.max(0, (tahap - 0.88) / 0.12);
+      if (rata > 0) {
+        ctx.fillStyle = `rgba(246,247,243,${rata})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
       requestAnimationFrame(langkah);
     };
     requestAnimationFrame(langkah);

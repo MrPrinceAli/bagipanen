@@ -819,21 +819,67 @@ html[data-intro] body > :not(#page-loader) {
 }
 
 /* ---------- Latar foto di halaman masuk ----------
-   Fotonya diam selama ditampilkan. Zoom yang jalan terus menarik mata
-   menjauh dari kartu masuk, padahal kartu itu satu-satunya pekerjaan
-   halaman ini. Gerakan hanya ada di detik pergantian: foto lama memudar,
-   foto baru mengendap dari 1,04 ke ukuran aslinya lalu berhenti. */
-.drone-mendarat {
-  animation: drone-mendarat 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+   Fotonya bergerak, tapi tidak satu pun membesar: skalanya dikunci di 1,06
+   (cukup untuk menyembunyikan tepi saat digeser) dan yang berubah hanya
+   posisi atau kemiringannya. Empat foto, empat arah, supaya pergantiannya
+   tidak terasa seperti satu gerakan yang diulang. Perpindahan antarfoto
+   sendiri murni silang pudar, tanpa gerak tambahan. */
+.lintas-kiri,
+.lintas-kanan,
+.lintas-turun,
+.lintas-miring {
   will-change: transform;
+  animation-duration: 20s;
+  animation-timing-function: cubic-bezier(0.33, 0, 0.5, 1);
+  animation-fill-mode: both;
 }
 
-@keyframes drone-mendarat {
+.lintas-kiri {
+  animation-name: lintas-kiri;
+}
+.lintas-kanan {
+  animation-name: lintas-kanan;
+}
+.lintas-turun {
+  animation-name: lintas-turun;
+}
+.lintas-miring {
+  animation-name: lintas-miring;
+}
+
+@keyframes lintas-kiri {
   from {
-    transform: scale(1.04);
+    transform: scale(1.06) translate3d(2.2%, 0, 0);
   }
   to {
-    transform: scale(1);
+    transform: scale(1.06) translate3d(-2.2%, 0, 0);
+  }
+}
+
+@keyframes lintas-kanan {
+  from {
+    transform: scale(1.06) translate3d(-2.2%, 0.6%, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(2.2%, -0.6%, 0);
+  }
+}
+
+@keyframes lintas-turun {
+  from {
+    transform: scale(1.06) translate3d(0, -2%, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(0, 2%, 0);
+  }
+}
+
+@keyframes lintas-miring {
+  from {
+    transform: scale(1.07) rotate(-0.6deg) translate3d(-1%, 0.8%, 0);
+  }
+  to {
+    transform: scale(1.07) rotate(0.6deg) translate3d(1%, -0.8%, 0);
   }
 }
 
@@ -857,7 +903,10 @@ html[data-intro] body > :not(#page-loader) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drone-mendarat,
+  .lintas-kiri,
+  .lintas-kanan,
+  .lintas-turun,
+  .lintas-miring,
   .drone-awan {
     animation: none;
   }

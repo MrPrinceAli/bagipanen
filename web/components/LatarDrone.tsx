@@ -9,14 +9,14 @@ import fotoTerasering from "@/public/drone-terasering.jpg";
 import fotoPetak from "@/public/drone-petak.jpg";
 import fotoNgadas from "@/public/drone-ngadas.jpg";
 
-type Foto = { src: StaticImageData; tempat: string; oleh: string; lisensi: string };
+type Foto = { src: StaticImageData; tempat: string; oleh: string; lisensi: string; gerak: string };
 
 /** Empat rekaman udara lahan petani Indonesia, semuanya berlisensi bebas. */
 const FOTO: Foto[] = [
-  { src: fotoSawah, tempat: tr("Sawah Ubud, Bali", "Rice fields in Ubud, Bali"), oleh: "Artem Beliaikin", lisensi: "CC0" },
-  { src: fotoTerasering, tempat: tr("Terasering di kaki gunung", "Terraces at the foot of a mountain"), oleh: "RahmadHimawan Photography", lisensi: "CC BY-SA 4.0" },
-  { src: fotoPetak, tempat: tr("Petak sayur berundak", "Stepped vegetable plots"), oleh: "Naila Fathinah", lisensi: "CC BY-SA 4.0" },
-  { src: fotoNgadas, tempat: tr("Ladang Ngadas, Jawa Timur", "Ngadas fields, East Java"), oleh: "Ivuvisual", lisensi: "CC BY-SA 4.0" },
+  { src: fotoSawah, tempat: tr("Sawah Ubud, Bali", "Rice fields in Ubud, Bali"), oleh: "Artem Beliaikin", lisensi: "CC0", gerak: "lintas-kiri" },
+  { src: fotoTerasering, tempat: tr("Terasering di kaki gunung", "Terraces at the foot of a mountain"), oleh: "RahmadHimawan Photography", lisensi: "CC BY-SA 4.0", gerak: "lintas-turun" },
+  { src: fotoPetak, tempat: tr("Petak sayur berundak", "Stepped vegetable plots"), oleh: "Naila Fathinah", lisensi: "CC BY-SA 4.0", gerak: "lintas-kanan" },
+  { src: fotoNgadas, tempat: tr("Ladang Ngadas, Jawa Timur", "Ngadas fields, East Java"), oleh: "Ivuvisual", lisensi: "CC BY-SA 4.0", gerak: "lintas-miring" },
 ];
 
 const TAHAN_MS = 8000;
@@ -73,11 +73,11 @@ export function LatarDrone() {
               i === ke ? "opacity-100" : "opacity-0",
             )}
           >
-            {/* Fotonya diam. Yang bergerak hanya saat pergantian: foto baru
-                masuk sambil mengendap dari sedikit lebih besar ke ukuran
-                aslinya, lalu berhenti di situ. */}
-            <div className={cn("absolute inset-0", i === ke && "drone-mendarat")}>
-              <Image src={f.src} alt="" fill priority={i === 0} sizes="100vw" placeholder="blur" className="object-cover" />
+            {/* Tiap foto punya geraknya sendiri — melintas ke kiri, turun,
+                ke kanan, lalu memiring — dan semuanya memakai skala tetap,
+                jadi tidak ada satu pun yang terbaca sebagai zoom. */}
+            <div className={cn("absolute inset-0", i === ke && f.gerak)}>
+              <Image src={f.src} alt="" fill priority={i === 0} quality={85} sizes="100vw" placeholder="blur" className="object-cover" />
             </div>
           </div>
           ),
