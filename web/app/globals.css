@@ -299,17 +299,26 @@ body {
 
 
 /* Isi tahap: masuk dengan geser tegak singkat, keluar tanpa animasi. */
+/* Pergantian tahap pada panggung Proses bisnis: isinya masuk dengan
+   mendekat, bukan naik. Skalanya mulai dari 0,88 supaya gerakannya terbaca
+   sebagai kamera yang maju ke tahap berikutnya; indikator garis waktunya
+   tidak ikut dianimasikan dan tetap bergerak sendiri. */
 .tahap-masuk {
-  animation: tahap-masuk 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tahap-masuk 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: 50% 55%;
+  will-change: transform, opacity;
 }
 @keyframes tahap-masuk {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: scale(0.88);
+  }
+  60% {
+    opacity: 1;
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: scale(1);
   }
 }
 .tahap-angka {
