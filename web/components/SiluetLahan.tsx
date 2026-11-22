@@ -1,18 +1,20 @@
 import Image, { type StaticImageData } from "next/image";
-import lahan from "@/public/hero/sidrap.jpg";
+import lahan from "@/public/hero/proyek-panen.jpg";
 
 /**
  * Siluet dari foto sungguhan untuk latar kepala halaman.
  *
  * Fotonya dibuat kelabu, kontrasnya dinaikkan sampai tinggal bentuknya, lalu
  * dipudarkan ke atas, jadi ia membawa suasana tanpa ikut bersaing dengan
- * judul di depannya. Dipakai halaman proyek (lahan yang sedang dibajak) dan
- * halaman koperasi (lumbung desa), dengan foto yang berbeda tapi perlakuan
- * yang sama persis.
+ * judul di depannya. Dipakai halaman proyek (petani sedang memanen padi) dan
+ * halaman koperasi (lumbung desa): foto berbeda, perlakuan sama persis.
+ *
+ * Sosok petani yang membungkuk di petak sawah sengaja dipilih — siluet lahan
+ * kosong tidak menunjukkan siapa yang mengerjakannya.
  */
 export function SiluetLahan({
   foto = lahan,
-  fokus = "50% 65%",
+  fokus = "50% 72%",
   kuat = 0.22,
 }: {
   foto?: StaticImageData;
