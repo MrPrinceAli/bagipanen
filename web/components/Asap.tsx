@@ -164,10 +164,13 @@ export function AsapProvider({ children }: { children: ReactNode }) {
   const selimuti = useCallback<Selimut>((asal, lalu) => {
     const c = kanvas.current;
     const kurangGerak = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Sedang berjalan: klik kedua diabaikan saja. Meneruskannya ke `lalu()`
-    // akan melompat ke halaman tujuan tanpa asap, dan itu terbaca sebagai
-    // kedipan.
-    if (jalan.current) return;
+    // Sedang berjalan: pindah saat itu juga, tanpa asap baru. Menelan kliknya
+    // membuat tombol terasa mati selama dua detik — orang mengira kliknya
+    // tidak masuk lalu menekan dua kali.
+    if (jalan.current) {
+      lalu();
+      return;
+    }
     if (!c || kurangGerak) {
       lalu();
       return;
