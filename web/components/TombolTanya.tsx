@@ -125,7 +125,10 @@ export function TombolTanya() {
         aria-label={buka ? tr("Tutup tanya jawab", "Close FAQ") : tr("Buka tanya jawab", "Open FAQ")}
         className={cn(
           "fixed right-[max(1.25rem,env(safe-area-inset-right))] bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-50",
-          "group relative inline-flex h-12 items-center gap-2 rounded-full bg-daun pr-4 pl-3.5 font-semibold text-white shadow-lift",
+          // `fixed` sudah jadi acuan posisi untuk riak ::before; jangan tambahkan
+          // `relative` di sini, karena ia menimpa `fixed` dan tombolnya jatuh ke
+          // dasar halaman.
+          "group inline-flex h-12 items-center gap-2 rounded-full bg-daun pr-4 pl-3.5 font-semibold text-white shadow-lift",
           "transition hover:-translate-y-0.5 hover:bg-[#176c2d] hover:shadow-[0_16px_32px_-14px_rgb(11_29_21/0.6)]",
           "focus-visible:ring-2 focus-visible:ring-daun focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 active:scale-[0.97]",
           // Saat panelnya tertutup, tombol berdenyut sekali tiap 13 detik:

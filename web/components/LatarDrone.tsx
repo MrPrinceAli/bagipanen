@@ -87,8 +87,9 @@ export function LatarDrone() {
         <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-dasar/80 to-transparent" />
       </div>
 
-      {/* Indikator foto + kredit pemotretnya. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {/* Indikator foto + kredit pemotretnya. Di layar sempit didorong naik
+          supaya tidak bertabrakan dengan tombol tanya di pojok kanan bawah. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 px-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-white/60 px-2.5 py-2 ring-1 ring-white/60 backdrop-blur-md">
           {FOTO.map((f, i) => (
             <button
@@ -104,7 +105,7 @@ export function LatarDrone() {
             />
           ))}
         </div>
-        <p className="text-center text-[10.5px] text-redup/80">
+        <p className="max-w-[min(100%,26rem)] rounded-full bg-white/55 px-3 py-1 text-center text-[10.5px] leading-snug text-balance text-redup backdrop-blur-sm">
           {kini.tempat} · {tr("foto", "photo")} {kini.oleh} ({kini.lisensi})
         </p>
       </div>
