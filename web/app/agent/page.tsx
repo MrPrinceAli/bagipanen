@@ -27,7 +27,7 @@ import { Container, cn, EmptyState, Loading, Notice, PageBody, PageHero, Section
 import { REPUTATION_REGISTRY } from "@/lib/addresses";
 import { useAgentReputation } from "@/lib/agentReputation";
 import { useCampaignList, useIpfsJson } from "@/lib/campaigns";
-import { AGENT_WORKFLOW_URL, explorerAddressUrl, REPO_URL } from "@/lib/config";
+import { AGENT_WORKFLOW_URL, explorerAddressUrl } from "@/lib/config";
 import { formatDateTime, formatNumber, formatPercent, shortAddress } from "@/lib/format";
 import { INDONESIA_PATH, MAP_HEIGHT, MAP_WIDTH, NEIGHBORS_PATH, projectToMap } from "@/lib/indonesiaMap";
 import { identityIsMock, tokenUriHref, useAgentProfile, useRecentVerdicts, type VerdictEntry } from "@/lib/registry";
@@ -80,20 +80,25 @@ const pipeline = (): { icon: LucideIcon; title: string; body: string }[] => [
 
 /* ============================================================ Data tambahan */
 
-type WorkflowRun = { status: string; conclusion: string | null; created_at: string; updated_at: string; html_url: string };
+type AgentRun = { status: string; created_at: string; updated_at: string; web_url: string; source: string };
 
-/** Putaran terakhir agen di GitHub Actions (API publik, tanpa token). */
+/**
+ * Putaran terakhir agen di GitLab CI, dibaca lewat route sendiri.
+ *
+ * Repo-nya privat, jadi tidak bisa ditanya langsung dari browser seperti dulu
+ * ke api.github.com: tokennya harus tinggal di server. /api/agent-run yang
+ * memegangnya.
+ */
 function useLastAgentRun() {
-  const repo = REPO_URL.replace("https://github.com/", "");
   return useQuery({
     queryKey: ["agentLastRun"],
     staleTime: 60_000,
     refetchInterval: 120_000,
     retry: false,
-    queryFn: async (): Promise<WorkflowRun | null> => {
-      const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/agent.yml/runs?per_page=1`);
+    queryFn: async (): Promise<AgentRun | null> => {
+      const res = await fetch("/api/agent-run");
       if (!res.ok) return null;
-      return ((await res.json()) as { workflow_runs?: WorkflowRun[] }).workflow_runs?.[0] ?? null;
+      return (await res.json()) as AgentRun | null;
     },
   });
 }
@@ -401,7 +406,7 @@ export default function AgentPage() {
               Online
               {run && (
                 <span className="font-normal text-stone-500">
-                  · {run.status !== "completed" ? tr("sedang memeriksa", "checking now") : `${tr("putaran terakhir", "last round")} ${timeAgo(run.updated_at)}`}
+                  · {run.status === "running" || run.status === "pending" ? tr("sedang memeriksa", "checking now") : `${tr("putaran terakhir", "last round")} ${timeAgo(run.updated_at)}`}
                 </span>
               )}
             </span>
@@ -437,7 +442,7 @@ export default function AgentPage() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-hutan-900 px-5 py-2.5 text-sm font-semibold text-white shadow-soft transition hover:bg-hutan-800"
               >
-                <BrandLogo name="github" /> {tr("Log kerja agen", "Agent work log")}
+                <BrandLogo name="gitlab" /> {tr("Log kerja agen", "Agent work log")}
               </a>
               {registryUrl && (
                 <a

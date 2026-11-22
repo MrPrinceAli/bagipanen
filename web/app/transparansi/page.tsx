@@ -294,8 +294,8 @@ export default function TransparencyPage() {
             <CardTitle
               icon={Bot}
               description={tr(
-                "Agen berjalan di cloud (GitHub Actions) dan log setiap putarannya terbuka untuk publik.",
-                "The agent runs in the cloud (GitHub Actions), and the log of every round is public.",
+                "Agen berjalan di cloud (GitLab CI) dan log setiap putarannya tercatat di pipeline proyek.",
+                "The agent runs in the cloud (GitLab CI), and the log of every round is kept in the project's pipelines.",
               )}
             >
               {tr("Agen AI & kode sumber", "AI agent & source code")}
@@ -308,7 +308,7 @@ export default function TransparencyPage() {
               </li>
               <li>
                 <a href={AGENT_WORKFLOW_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-hutan-700 hover:text-hutan-900">
-                  {tr("Log kerja agen di GitHub Actions", "Agent work log on GitHub Actions")} <ExternalLink className="size-3.5" aria-hidden />
+                  {tr("Log kerja agen di GitLab CI", "Agent work log on GitLab CI")} <ExternalLink className="size-3.5" aria-hidden />
                 </a>
               </li>
               <li>

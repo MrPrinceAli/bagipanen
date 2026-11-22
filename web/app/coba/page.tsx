@@ -219,7 +219,7 @@ export default function TryDemoPage() {
             <li className="sm:col-span-2">
               <a href={AGENT_WORKFLOW_URL} target="_blank" rel="noreferrer" className="flex items-start gap-2 rounded-2xl bg-krem-50 p-3 ring-1 ring-krem-200 hover:bg-krem-100">
                 <ExternalLink className="mt-0.5 size-4 shrink-0 text-hutan-600" aria-hidden />
-                <span className="text-stone-700">{tr("Log kerja agen AI di GitHub Actions: setiap putaran pemeriksaan foto terbuka untuk publik", "The AI agent's work log on GitHub Actions: every photo-check round is public")}</span>
+                <span className="text-stone-700">{tr("Log kerja agen AI di GitLab CI: tiap putaran pemeriksaan foto tercatat di sana", "The AI agent's work log on GitLab CI: every photo-check round is recorded there")}</span>
               </a>
             </li>
           </ul>

@@ -12,7 +12,7 @@
 </p>
 
 <p>
-<a href="https://github.com/MrPrinceAli/bagipanen/actions/workflows/agent.yml"><img src="https://github.com/MrPrinceAli/bagipanen/actions/workflows/agent.yml/badge.svg" alt="Agen AI verifikator"></a>
+<a href="https://gitlab.com/jimvalco1/bagipanen/-/pipelines"><img src="https://gitlab.com/jimvalco1/bagipanen/badges/main/pipeline.svg" alt="Agen AI verifikator"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-BUSL%201.1%20·%20kontrak%20MIT-2c6a48" alt="BUSL 1.1, kontrak MIT"></a>
 <img src="https://img.shields.io/badge/kontrak-5%20terverifikasi%20BscScan-2c6a48" alt="5 kontrak terverifikasi">
 <img src="https://img.shields.io/badge/Foundry-90%20test%20·%20100%25%20coverage-2c6a48" alt="90 Foundry tests, 100% coverage">
@@ -57,7 +57,7 @@ BagiPanen adalah platform pendanaan modal tanam untuk petani Indonesia di BNB Ch
 | 🌐 **Demo web** | **[bagipanen.vercel.app](https://bagipanen.vercel.app)** (BSC testnet) |
 | 🤖 **Agen AI** | [#2544 di IdentityRegistry ERC-8004](https://testnet.bscscan.com/address/0x8004A818BFB912233c491871b3d84c89A494BD9e) · halaman `/agent` di demo |
 | 📜 **Kontrak** | [CampaignFactory di BscScan](https://testnet.bscscan.com/address/0xDaAAb760e8ba84dFBB209a1ec944875d71584809#code) · [daftar lengkap](#alamat-kontrak) |
-| ⚙️ **Agen di cloud** | [GitHub Actions · Agen AI verifikator](https://github.com/MrPrinceAli/bagipanen/actions/workflows/agent.yml) (tiap ±5 menit, log publik) |
+| ⚙️ **Agen di cloud** | [GitLab CI · pipeline agen](https://gitlab.com/jimvalco1/bagipanen/-/pipelines) (dipicu tiap foto bukti masuk, cadangan tiap 6 jam) |
 | ✅ **Hasil uji** | [docs/acceptance.md](docs/acceptance.md) (lokal & BSC testnet) |
 
 <details>
@@ -153,7 +153,7 @@ flowchart LR
     RR["ReputationRegistry ERC-8004<br/>(resmi)"]
   end
   IPFS[("IPFS (Pinata)<br/>foto bukti, metadata,<br/>JSON putusan")]
-  subgraph Agent["agent/ — Node.js (GitHub Actions)"]
+  subgraph Agent["agent/ — Node.js (GitLab CI)"]
     A["Loop agen: EXIF · duplikat ·<br/>cuaca · penilaian foto"]
   end
   UI -- baca/tulis kontrak (MetaMask) --> Chain
@@ -260,7 +260,7 @@ Mode lokal tidak butuh akun, API key, maupun MetaMask. Chain, penyimpanan file, 
 **Prasyarat:** Node.js 20+, Git, dan [Foundry](https://book.getfoundry.sh/getting-started/installation) (`forge`, `anvil`, `cast`).
 
 ```bash
-git clone https://github.com/MrPrinceAli/bagipanen.git && cd bagipanen
+git clone https://gitlab.com/jimvalco1/bagipanen.git && cd bagipanen
 git submodule update --init --depth 1     # library Foundry (forge-std, OpenZeppelin)
 (cd web && npm install) && (cd agent && npm install)
 ```
@@ -316,25 +316,25 @@ Semua layanan memakai paket gratis. Daftar variabelnya ada di [.env.example](.en
    npm run seed:testnet     # opsional: tBNB & mUSDT ke akun demo, daftarkan koperasi & petani
    ```
 2. **Daftarkan agen.** Isi `agent/.env`, lalu jalankan `cd agent && npm run register`. Perintah ini mendaftar di registri ERC-8004 dan mengunggah agent card ke Pinata. Setelah itu admin memanggil `setAgent` di halaman `/admin` (bagian *Konfigurasi agen AI*) dengan parameter yang dicetak.
-3. **Jalankan agen:** di cloud lewat GitHub Actions (lihat [Agen di cloud](#agen-di-cloud-github-actions)), atau di laptop dengan `npm run dev:agent` untuk respons paling cepat. Jangan jalankan keduanya bersamaan.
+3. **Jalankan agen:** di cloud lewat GitLab CI (lihat [Agen di cloud](#agen-di-cloud-gitlab-ci)), atau di laptop dengan `npm run dev:agent` untuk respons paling cepat. Jangan jalankan keduanya bersamaan.
 4. **Web:** isi `web/.env.local` (`NEXT_PUBLIC_APP_MODE=testnet`, `PINATA_JWT`, `NEXT_PUBLIC_IPFS_GATEWAY`, `NEXT_PUBLIC_BSC_TESTNET_RPC`), lalu `npm run dev:web` atau deploy ke Vercel.
 
 ### Deploy ke Vercel
 
 - Root directory: `web/` (framework Next.js terdeteksi otomatis).
-- Environment variable: `NEXT_PUBLIC_APP_MODE=testnet`, `PINATA_JWT` (rahasia, hanya dipakai API route di server), `NEXT_PUBLIC_IPFS_GATEWAY`, `NEXT_PUBLIC_BSC_TESTNET_RPC=https://bsc-testnet-rpc.publicnode.com`, `LOGS_RPC` (rahasia, hanya server: RPC log berkunci milik sendiri, mis. akun gratis NodeReal), `NEXT_PUBLIC_BSC_TESTNET_LOGS_RPC=https://rpc.sentio.xyz/bsc-testnet` (cadangan publik). Server `/api/logs` memindai log mulai dari snapshot `web/data/log-snapshot.json`, yang diperbarui otomatis tiap 6 jam oleh workflow *Snapshot log web*; penyedia dicoba berurutan (`LOGS_RPC` → publicnode untuk blok baru → Sentio → NodeReal publik), `NEXT_PUBLIC_IDR_PER_USDT=16000`.
+- Environment variable: `NEXT_PUBLIC_APP_MODE=testnet`, `PINATA_JWT` (rahasia, hanya dipakai API route di server), `NEXT_PUBLIC_IPFS_GATEWAY`, `NEXT_PUBLIC_BSC_TESTNET_RPC=https://bsc-testnet-rpc.publicnode.com`, `LOGS_RPC` (rahasia, hanya server: RPC log berkunci milik sendiri, mis. akun gratis NodeReal), `NEXT_PUBLIC_BSC_TESTNET_LOGS_RPC=https://rpc.sentio.xyz/bsc-testnet` (cadangan publik). Server `/api/logs` memindai log mulai dari snapshot `web/data/log-snapshot.json`, yang diperbarui otomatis tiap 6 jam oleh job *snapshot* di GitLab CI; penyedia dicoba berurutan (`LOGS_RPC` → publicnode untuk blok baru → Sentio → NodeReal publik), `NEXT_PUBLIC_IDR_PER_USDT=16000`.
 - Alamat kontrak tidak perlu diisi, karena sudah ada di `web/lib/deployments.ts` hasil `npm run sync`. Variabel `NEXT_PUBLIC_*_ADDRESS` hanya untuk menimpa alamat itu.
-- Agen AI tidak di-deploy ke Vercel (fungsi Vercel hanya hidup saat ada permintaan). Agen berjalan di GitHub Actions, lihat bagian berikut.
+- Agen AI tidak di-deploy ke Vercel (fungsi Vercel hanya hidup saat ada permintaan). Agen berjalan di GitLab CI, lihat bagian berikut.
 
-### Agen di cloud (GitHub Actions)
+### Agen di cloud (GitLab CI)
 
-[`.github/workflows/agent.yml`](.github/workflows/agent.yml) membangunkan agen setiap ±5 menit untuk **satu putaran** (`npm start -- --once`): membaca bukti baru di chain, menilainya, mencatat putusan, lalu berhenti. Gratis untuk repo publik dan tidak bergantung pada laptop siapa pun.
+[`.gitlab-ci.yml`](.gitlab-ci.yml) menjalankan agen untuk **satu putaran** (`npm start -- --once`): membaca bukti baru di chain, menilainya, mencatat putusan, lalu berhenti. Pemicunya unggahan foto dari web, dengan jadwal tiap 6 jam sebagai jaring pengaman. Tidak bergantung pada laptop siapa pun.
 
-- **State antar-run** (blok terakhir, sidik jari foto, antrean ulang) disimpan dengan cache Actions. Kalau cache kosong, agen memulihkan sidik jari foto lama langsung dari chain + IPFS tanpa memanggil Gemini, jadi deteksi foto daur ulang tetap jalan.
-- **Secrets** (Settings → Secrets and variables → Actions): `AGENT_PRIVATE_KEY`, `GEMINI_API_KEY`, `PINATA_JWT`, `IPFS_GATEWAY`, `BSC_TESTNET_RPC`, `LOGS_RPC` (RPC log berkunci, juga dipakai workflow snapshot). Model bisa diatur lewat *variables* `GEMINI_MODEL` dan `GEMINI_FALLBACK_MODELS`.
-- Log Actions bersifat publik, jadi agen hanya mencetak host RPC, bukan URL lengkapnya. Nilai secrets juga otomatis disensor GitHub.
-- Bisa dipicu manual dari tab **Actions → Agen AI verifikator → Run workflow**.
-- **Langsung saat foto dikirim (opsional):** isi `GITHUB_DISPATCH_TOKEN` di environment variable Vercel (fine-grained token, repo ini saja, izin *Actions: Read and write*). Setelah petani mengirim foto, web memanggil `/api/agent-wake`, yang memicu workflow hanya jika kontrak resmi itu benar-benar punya bukti yang menunggu putusan dan agen belum berjalan. Putusan jadi keluar ±1–3 menit, bukan 5–15 menit.
+- **State antar-run** (blok terakhir, sidik jari foto, antrean ulang) disimpan dengan cache GitLab CI. Kalau cache kosong, agen memulihkan sidik jari foto lama langsung dari chain + IPFS tanpa memanggil Gemini, jadi deteksi foto daur ulang tetap jalan.
+- **CI/CD Variables** (Settings → CI/CD → Variables): `AGENT_PRIVATE_KEY`, `GEMINI_API_KEY`, `PINATA_JWT`, `LOGS_RPC`, dan `SNAPSHOT_PUSH_TOKEN` ditandai *masked*; `IPFS_GATEWAY`, `BSC_TESTNET_RPC`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` biasa.
+- Agen hanya mencetak host RPC, bukan URL lengkapnya, dan nilai variabel *masked* disensor GitLab di log.
+- Bisa dijalankan manual dari **Build → Pipelines → Run pipeline**.
+- **Dipicu saat foto dikirim (jalur utama):** isi `GITLAB_TRIGGER_TOKEN`, `GITLAB_READ_TOKEN`, dan `GITLAB_PROJECT_ID` di environment variable Vercel. Setelah petani mengirim foto, web memanggil `/api/agent-wake`, yang memicu pipeline hanya jika kontrak resmi itu benar-benar punya bukti yang menunggu putusan dan agen belum berjalan. Kuota GitLab Free tidak cukup untuk menjadwalkan agen tiap beberapa menit, jadi jadwal 6 jam hanya jaring pengaman.
 
 ## 🧪 Test
 
@@ -360,7 +360,7 @@ Hasil uji acceptance per butir PRD, di lokal dan BSC testnet, ada di [docs/accep
 
 ## 📝 Catatan jujur
 
-- **Agen AI berjalan di GitHub Actions setiap ±5 menit**, bukan terus-menerus. Jadwal GitHub kadang terlambat beberapa menit, jadi putusan bisa datang 5–15 menit setelah foto dikirim; selama itu bukti berstatus "Bukti dikirim" dan koperasi tetap bisa memutuskan lebih dulu. Untuk demo langsung, agen yang sama bisa dijalankan di laptop (`npm run dev:agent`) dengan jeda ±10 detik.
+- **Agen AI dibangunkan saat foto bukti masuk**, bukan berjalan terus-menerus. Web memicu pipeline GitLab lewat `/api/agent-wake`, jadi putusan biasanya datang di bawah satu menit; kalau pemicunya gagal, jadwal 6 jam yang menyusul. Selama menunggu, bukti berstatus "Bukti dikirim" dan koperasi tetap bisa memutuskan lebih dulu. Untuk demo langsung, agen yang sama bisa dijalankan di laptop (`npm run dev:agent`) dengan jeda ±10 detik.
 - **Latensi putusan di testnet ±30–50 detik** (target PRD ≤ 30 detik tercapai di mode lokal). Penyebab utamanya Gemini paket gratis: model utama sering sibuk (503) atau kuota hariannya habis (429), sehingga agen pindah ke model cadangan. Rinciannya ada di [docs/acceptance.md](docs/acceptance.md#bsc-testnet-gelombang-8).
 - **Foto demo diambil dari Wikimedia Commons** (berlisensi CC, sumbernya dicatat). Foto ini bukan foto lapangan asli dan tidak punya EXIF. Agen mencatat "EXIF tidak ada" tanpa menolak, sesuai aturan PRD. Data EXIF tidak pernah dipalsukan.
 - **mUSDT adalah token demo** yang bisa di-mint siapa saja (maks 10.000 per panggilan). Admin memakai satu wallet (multisig ada di roadmap).

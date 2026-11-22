@@ -81,7 +81,7 @@ export function Footer() {
           <ul className="flex flex-col gap-2 text-sm">
             <li>
               <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white">
-                {tr("Kode sumber di GitHub", "Source code on GitHub")} <ExternalLink className="size-3" aria-hidden />
+                {tr("Kode sumber di GitLab", "Source code on GitLab")} <ExternalLink className="size-3" aria-hidden />
               </a>
             </li>
             {factoryUrl && (
