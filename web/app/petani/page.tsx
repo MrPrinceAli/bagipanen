@@ -48,7 +48,9 @@ function FarmerCard({ f, campaigns }: { f: FarmerRow; campaigns: CampaignSummary
           </Badge>
         ))}
       </div>
-      <dl className="mt-auto grid grid-cols-4 gap-2 rounded-2xl bg-krem-50 p-3 text-center ring-1 ring-krem-200">
+      {/* Dua kolom di layar sempit. Dengan empat kolom, lebar min-content
+          kartunya 433 px dan halaman ini bisa digeser ke samping di layar 390 px. */}
+      <dl className="mt-auto grid grid-cols-2 gap-2 rounded-2xl bg-krem-50 p-3 text-center ring-1 ring-krem-200 min-[26rem]:grid-cols-4">
         {[
           [tr("Didanai", "Funded"), s.campaignsFunded],
           [tr("Panen", "Harvests"), s.harvestsCompleted],
@@ -88,15 +90,16 @@ export default function FarmerDirectoryPage() {
   return (
     <>
       <PageHero
-        eyebrow={tr("Petani & koperasi", "Farmers & cooperatives")}
+        eyebrow={tr("Mitra", "Partners")}
         title={tr("Rapor Petani yang bisa dicek siapa saja", "Farmer report cards anyone can check")}
         description={tr(
-          "Banyak petani kecil tidak punya riwayat kredit di bank. Setiap musim yang didanai lewat BagiPanen tercatat di blockchain: berapa kali didanai, berapa yang panen tepat waktu, sampai yang gagal. Catatan ini tidak bisa diubah, termasuk oleh admin.",
+          "Petani kecil jarang punya riwayat kredit di bank. Lewat BagiPanen, tiap musim yang didanai tercatat di blockchain: berapa kali dapat modal, berapa panen yang tepat waktu, dan berapa yang gagal. Catatannya tidak bisa diubah siapa pun, admin sekalipun.",
           "Many small farmers have no credit history at a bank. Every season funded through BagiPanen is recorded on the blockchain: how often they were funded, how many harvests came in on time, and which ones failed. Nobody can change these records, not even the admin.",
         )}
       >
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/80">
-          <ShieldCheck className="size-4 text-emas-300" aria-hidden /> Ditulis otomatis oleh kontrak ReputationBook
+        <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-sm text-redup">
+          <ShieldCheck className="size-4 text-daun" aria-hidden />{" "}
+          {tr("Ditulis sendiri oleh kontrak ReputationBook", "Written automatically by the ReputationBook contract")}
         </span>
       </PageHero>
       <PageBody>
@@ -109,22 +112,24 @@ export default function FarmerDirectoryPage() {
           />
           <Stat icon={HandCoins} label={tr("Musim didanai", "Seasons funded")} value={data ? total.funded : "…"} />
           <Stat icon={Wheat} label={tr("Panen selesai", "Harvests completed")} value={data ? total.harvests : "…"} />
-          <Stat icon={CloudRainWind} label={tr("Gagal panen / bayar", "Crop failures / defaults")} value={data ? total.failures : "…"} sub={tr("tetap tercatat apa adanya", "recorded as they happened")} />
+          <Stat icon={CloudRainWind} label={tr("Gagal panen & gagal bayar", "Crop failures & defaults")} value={data ? total.failures : "…"} sub={tr("tetap tercatat apa adanya", "recorded as they happened")} />
         </section>
 
         <section>
           <SectionTitle
             eyebrow={tr("Direktori", "Directory")}
-            description={tr("Klik kartu untuk melihat Rapor lengkap dan riwayat setiap musimnya.", "Click a card to see the full report card and the history of every season.")}
+            description={tr("Buka kartunya untuk melihat rapor lengkap dan riwayat tiap musimnya.", "Open a card to see the full report card and the history of every season.")}
           >
             {tr("Petani mitra BagiPanen", "BagiPanen partner farmers")}
           </SectionTitle>
+          {/* grid-cols-1 di bawah wajib disebut: tanpa itu kolomnya auto dan
+              melebar mengikuti max-content kartu, sampai 433 px di layar 390 px. */}
           {isLoading || !data ? (
             <Loading>{tr("Membaca data petani dari blockchain…", "Reading farmer data from the blockchain…")}</Loading>
           ) : farmers.length === 0 ? (
             <EmptyState icon={Users} title={tr("Belum ada petani terdaftar", "No farmers registered yet")} />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {farmers.map((f, i) => (
                 <Reveal key={f.address} delay={(i % 3) * 80} className="h-full">
                   <FarmerCard f={f} campaigns={byFarmer(f.address)} />

@@ -33,9 +33,9 @@ function HistoryRow({ c }: { c: CampaignSummary }) {
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           {[
             [tr("Dana terkumpul", "Raised"), `${formatUsdt(c.raisedAmount)} USDT`],
-            [tr("Perkiraan jual", "Expected sales"), `${formatUsdt(c.estimatedRevenue)} USDT`],
+            [tr("Perkiraan penjualan", "Expected sales"), `${formatUsdt(c.estimatedRevenue)} USDT`],
             [tr("Hasil nyata", "Actual result"), c.harvestAmount > 0n ? `${formatUsdt(c.harvestAmount)} USDT` : "–"],
-            [tr("Perkiraan panen", "Expected harvest"), formatDate(c.expectedHarvestDate)],
+            [tr("Jadwal panen", "Harvest date"), formatDate(c.expectedHarvestDate)],
           ].map(([k, v]) => (
             <div key={k}>
               <dt className="text-xs text-stone-500">{k}</dt>
@@ -60,11 +60,11 @@ export default function FarmerReportPage() {
         <PageHero eyebrow={tr("Rapor Petani", "Farmer report card")} title={tr("Rekam jejak petani", "Farmer track record")} />
         <PageBody>
           {!farmer ? (
-            <Notice tone="error">{tr("Alamat petaninya tidak valid. Cek lagi tautannya, ya.", "That farmer address isn't valid. Please check the link.")}</Notice>
+            <Notice tone="error">{tr("Alamat petaninya tidak valid, coba periksa lagi tautannya.", "That farmer address isn't valid. Please check the link.")}</Notice>
           ) : isLoading || !report ? (
             <Loading>{tr("Membaca rapor dari blockchain…", "Reading the report card from the blockchain…")}</Loading>
           ) : (
-            <Notice tone="info">{tr("Alamat ini belum didaftarkan sebagai petani oleh koperasi mana pun.", "No cooperative has registered this address as a farmer yet.")}</Notice>
+            <Notice tone="info">{tr("Belum ada koperasi yang mendaftarkan alamat ini sebagai petani.", "No cooperative has registered this address as a farmer yet.")}</Notice>
           )}
         </PageBody>
       </>
@@ -92,17 +92,17 @@ export default function FarmerReportPage() {
         }
         description={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {tr("Didampingi", "Supported by")} {report.cooperativeName} · <AddressLink address={farmer} className="text-sm text-emas-200" />
+            {tr("Didampingi", "Supported by")} {report.cooperativeName} · <AddressLink address={farmer} className="text-sm text-daun" />
           </span>
         }
       >
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/80">
-            <ShieldCheck className="size-4 text-emas-300" aria-hidden /> {tr("Tercatat di BNB Chain, tidak bisa diubah siapa pun", "Recorded on BNB Chain, nobody can change it")}
+          <span className="inline-flex items-center gap-2 rounded-full border border-garis bg-dasar-kartu px-3 py-1.5 text-sm text-redup">
+            <ShieldCheck className="size-4 text-daun" aria-hidden /> {tr("Tercatat di BNB Chain, tidak bisa diubah siapa pun", "Recorded on BNB Chain, nobody can change it")}
           </span>
           {blocked && (
             <Badge tone="red" dot>
-              {tr("Tidak bisa mengajukan proyek baru (pernah gagal bayar)", "Can't propose new projects (has defaulted before)")}
+              {tr("Diblokir dari proyek baru karena pernah gagal bayar", "Blocked from new projects after defaulting")}
             </Badge>
           )}
         </div>
@@ -111,7 +111,7 @@ export default function FarmerReportPage() {
         <Card className="bg-linear-to-br from-white to-emas-50/60">
           <p className="max-w-3xl leading-relaxed text-stone-700">
             {tr(
-              "Banyak petani kecil tidak punya riwayat kredit di bank. Rapor ini mencatat setiap musim yang didanai lewat BagiPanen, dari ketepatan waktu panen sampai seberapa akurat perkiraan hasilnya, supaya bisa jadi bukti kelayakan saat mengajukan modal berikutnya.",
+              "Petani kecil umumnya tidak punya riwayat kredit di bank, dan rapor ini dipakai sebagai gantinya. Tiap musim yang didanai lewat BagiPanen dicatat di sini, termasuk panennya tepat waktu atau tidak dan seberapa dekat hasilnya dengan perkiraan. Catatan itulah yang dia bawa waktu mengajukan modal berikutnya.",
               "Many small farmers have no credit history at a bank. This report card records every season funded through BagiPanen, from harvest punctuality to how accurate the yield estimate was, so it can serve as proof of trustworthiness when asking for the next round of capital.",
             )}
           </p>

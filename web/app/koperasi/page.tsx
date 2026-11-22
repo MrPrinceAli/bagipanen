@@ -33,12 +33,12 @@ export default function KoperasiPage() {
         eyebrow={tr("Mitra", "Partners")}
         title={tr("Koperasi pendamping", "Partner cooperatives")}
         description={tr(
-          "Koperasi mendaftarkan petani anggotanya, memeriksa lahan sebagai kunci kedua pencairan setelah agen AI, lalu membantu penjualan hasil panennya.",
+          "Koperasi mendaftarkan petani anggotanya, lalu ikut membantu menjual hasil panennya. Di antara keduanya, mereka memeriksa lahan sebagai kunci kedua pencairan, sesudah agen AI memeriksa fotonya.",
           "Cooperatives register their member farmers, check the field as the second key for releasing funds after the AI agent, then help sell the harvest.",
         )}
         actions={
           <ButtonLink href="/petani" variant="garis">
-            {tr("Lihat petani binaannya", "See their member farmers")} <ArrowRight className="size-4" aria-hidden />
+            {tr("Lihat petani anggotanya", "See their member farmers")} <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
         }
       />
@@ -59,7 +59,7 @@ export default function KoperasiPage() {
           <SectionTitle
             eyebrow={tr("Daftar", "Directory")}
             description={tr(
-              "Tiap koperasi memegang kunci kedua pencairan. Alamat dompetnya bisa dicek langsung di penjelajah blok.",
+              "Tiap koperasi memegang kunci kedua pencairan, dan alamat dompetnya bisa kamu cek sendiri di penjelajah blok.",
               "Each cooperative holds the second key for releasing funds. Its wallet address can be checked on the block explorer.",
             )}
           >
