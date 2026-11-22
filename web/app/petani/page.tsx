@@ -4,11 +4,9 @@ import { tr, trTerm } from "@/lib/i18n";
 import { ArrowRight, CloudRainWind, HandCoins, MapPin, ShieldCheck, Users, Wheat } from "lucide-react";
 import Link from "next/link";
 import { type Address, isAddressEqual } from "viem";
-import { KoperasiLogo } from "@/components/KoperasiLogo";
-import { AddressLink } from "@/components/common";
 import { FarmerAvatar } from "@/components/FarmerAvatar";
 import { Reveal } from "@/components/scroll";
-import { Badge, Card, EmptyState, Loading, PageBody, PageHero, SectionTitle, Stat } from "@/components/ui";
+import { Badge, EmptyState, Loading, PageBody, PageHero, SectionTitle, Stat } from "@/components/ui";
 import { useCampaignList } from "@/lib/campaigns";
 import { formatPercent } from "@/lib/format";
 import { useFarmerDirectory } from "@/lib/registry";
@@ -136,37 +134,6 @@ export default function FarmerDirectoryPage() {
           )}
         </section>
 
-        {data && data.cooperatives.length > 0 && (
-          <section>
-            <SectionTitle
-              eyebrow={tr("Koperasi", "Cooperatives")}
-              description={tr(
-                "Koperasi mendaftarkan petani anggotanya dan menjadi kunci kedua pencairan dana, setelah agen AI.",
-                "Cooperatives register their member farmers and hold the second key for releasing funds, after the AI agent.",
-              )}
-            >
-              {tr("Koperasi pendamping", "Partner cooperatives")}
-            </SectionTitle>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {data.cooperatives.map((c) => {
-                const members = farmers.filter((f) => f.cooperative && isAddressEqual(f.cooperative, c.address)).length;
-                const projects = (campaigns ?? []).filter((x) => isAddressEqual(x.cooperative, c.address)).length;
-                return (
-                  <Card key={c.address} className="flex flex-col gap-2">
-                    <div className="flex items-start gap-3">
-                      <KoperasiLogo nama={c.name} />
-                      <p className="min-w-0 font-semibold text-hutan-950">{c.name}</p>
-                    </div>
-                    <p className="text-sm text-stone-600">
-                      {tr(`${members} petani anggota · ${projects} proyek`, `${members} member farmers · ${projects} projects`)}
-                    </p>
-                    <AddressLink address={c.address} className="text-xs text-stone-500" />
-                  </Card>
-                );
-              })}
-            </div>
-          </section>
-        )}
       </PageBody>
     </>
   );

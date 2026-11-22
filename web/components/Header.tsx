@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Coins } from "lucide-react";
+import { Coins, Landmark, ScanEye, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -16,6 +16,7 @@ import { ROLE_LABEL, useRole } from "@/lib/role";
 import { useTx } from "@/lib/tx";
 import { Button, Container, cn, Spinner } from "./ui";
 import { LangToggle } from "./LangToggle";
+import { MenuTurun, type ItemTurun } from "./MenuTurun";
 import { JudgeBanner, WalletButton } from "./wallet";
 
 /** Logo BagiPanen: petani bercaping memikul dua keranjang hasil panen. */
@@ -63,17 +64,53 @@ export function Header() {
     role === "petani" || role === "investor"
       ? { href: "/dashboard", label: "Dashboard" }
       : role === "koperasi"
-        ? { href: "/koperasi", label: tr("Koperasi", "Cooperative") }
+        ? { href: "/koperasi/ruang", label: tr("Koperasi", "Cooperative") }
         : role === "admin"
           ? { href: "/admin", label: "Admin" }
           : null;
   const nav: { href: string; label: string; short?: string }[] = [
     { href: "/", label: tr("Beranda", "Home") },
     { href: "/proyek", label: tr("Proyek", "Projects") },
-    { href: "/petani", label: tr("Petani", "Farmers") },
-    { href: "/transparansi", label: tr("Transparansi", "Transparency") },
-    { href: "/agent", label: tr("Agen AI", "AI Agent") },
     ...(roleHome ? [roleHome] : []),
+  ];
+
+  // Dua kelompok, masing-masing menjawab satu pertanyaan: siapa yang di lapangan,
+  // dan bagaimana membuktikannya.
+  const kelompok: { judul: string; item: ItemTurun[] }[] = [
+    {
+      judul: tr("Mitra", "Partners"),
+      item: [
+        {
+          href: "/petani",
+          label: tr("Petani", "Farmers"),
+          sub: tr("Rapor tiap petani: proyek, panen, dan gagal panennya.", "Each farmer's record: projects, harvests, and failures."),
+          icon: Users,
+        },
+        {
+          href: "/koperasi",
+          label: tr("Koperasi", "Cooperatives"),
+          sub: tr("Pendamping petani sekaligus kunci kedua pencairan dana.", "They support farmers and hold the second key for releasing funds."),
+          icon: ShieldCheck,
+        },
+      ],
+    },
+    {
+      judul: tr("Transparansi", "Transparency"),
+      item: [
+        {
+          href: "/transparansi",
+          label: tr("Aliran dana", "Fund flow"),
+          sub: tr("Ke mana uang tiap proyek pergi, dibaca dari kontrak.", "Where each project's money goes, read from the contract."),
+          icon: Landmark,
+        },
+        {
+          href: "/agent",
+          label: tr("Agen pemeriksa", "Verifier agent"),
+          sub: tr("Identitas ERC-8004, putusan, dan rekam jejaknya.", "Its ERC-8004 identity, verdicts, and track record."),
+          icon: ScanEye,
+        },
+      ],
+    },
   ];
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
@@ -110,7 +147,18 @@ export function Header() {
         {/* Garis rambut menembus header, seperti situs acuan: menyambungkan logo,
             menu, dan tombol jadi satu baris horizontal, bukan tiga kelompok terpisah. */}
         <span className={cn("ml-5 hidden h-px flex-1 xl:block", diHero ? "bg-white/25" : "bg-tinta/15")} aria-hidden />
-        <nav className="hidden items-center gap-0.5 xl:flex">{nav.map((n) => link(n))}</nav>
+        <nav className="hidden items-center gap-0.5 xl:flex">
+          {nav.map((n) => link(n))}
+          {kelompok.map((k) => (
+            <MenuTurun
+              key={k.judul}
+              judul={k.judul}
+              item={k.item}
+              terang={diHero}
+              aktif={k.item.some((x) => isActive(x.href))}
+            />
+          ))}
+        </nav>
         <span className={cn("mr-2 hidden h-px flex-1 xl:block", diHero ? "bg-white/25" : "bg-tinta/15")} aria-hidden />
         <div className="ml-auto flex items-center gap-2 xl:ml-0">
           <div className="hidden sm:block">
@@ -127,7 +175,9 @@ export function Header() {
       </Container>
       <div className={cn("border-t xl:hidden", diHero ? "border-white/20" : "border-garis")}>
         <Container className="flex items-center gap-2 py-2">
-          <nav className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto">{nav.map((n) => link(n, true))}</nav>
+          <nav className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto">
+            {[...nav, ...kelompok.flatMap((k) => k.item.map((x) => ({ href: x.href, label: x.label })))].map((n) => link(n, true))}
+          </nav>
           <div className="sm:hidden">
             <FaucetButton compact />
           </div>

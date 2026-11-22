@@ -33,7 +33,7 @@ function home(role: Role): { href: string; label: string } {
     case "petani":
       return { href: "/dashboard", label: tr("Dashboard petani", "farmer dashboard") };
     case "koperasi":
-      return { href: "/koperasi", label: tr("Ruang kerja koperasi", "cooperative workspace") };
+      return { href: "/koperasi/ruang", label: tr("Ruang kerja koperasi", "cooperative workspace") };
     case "admin":
       return { href: "/admin", label: tr("Panel admin", "admin panel") };
     case "agen":

@@ -270,7 +270,7 @@ export default function DashboardPage() {
           <InvestorDashboard />
         ) : (
           <RoleGate need="dashboard" role={role}>
-            {role === "koperasi" && <ButtonLink href="/koperasi">{tr("Buka halaman koperasi", "Open the cooperative page")}</ButtonLink>}
+            {role === "koperasi" && <ButtonLink href="/koperasi/ruang">{tr("Buka halaman koperasi", "Open the cooperative page")}</ButtonLink>}
             {role === "admin" && <ButtonLink href="/admin">{tr("Buka halaman admin", "Open the admin page")}</ButtonLink>}
           </RoleGate>
         )}
