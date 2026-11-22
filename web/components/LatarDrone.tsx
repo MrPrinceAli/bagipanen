@@ -73,9 +73,10 @@ export function LatarDrone() {
               i === ke ? "opacity-100" : "opacity-0",
             )}
           >
-            {/* Dorongan drone hanya berjalan pada foto yang sedang tampil, dan
-                mulai lagi dari awal tiap kali fotonya berganti. */}
-            <div className={cn("absolute inset-0", i === ke && "drone-terbang")}>
+            {/* Fotonya diam. Yang bergerak hanya saat pergantian: foto baru
+                masuk sambil mengendap dari sedikit lebih besar ke ukuran
+                aslinya, lalu berhenti di situ. */}
+            <div className={cn("absolute inset-0", i === ke && "drone-mendarat")}>
               <Image src={f.src} alt="" fill priority={i === 0} sizes="100vw" placeholder="blur" className="object-cover" />
             </div>
           </div>

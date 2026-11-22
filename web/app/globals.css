@@ -818,23 +818,22 @@ html[data-intro] body > :not(#page-loader) {
   }
 }
 
-/* ---------- Latar drone di halaman masuk ----------
-   Tiap foto digerakkan tiga arah sekaligus: dorong maju (scale), geser
-   menyamping, dan miring kurang dari satu derajat. Dorongannya satu arah dan
-   selesai dalam 13 detik, lebih lama sedikit daripada 8 detik tampilnya satu
-   foto, jadi gerakannya tidak pernah terlihat berhenti atau memutar balik.
-   Bayangan awan berputar sendiri di 71 detik. */
-.drone-terbang {
-  animation: drone-melayang 13s ease-out both;
+/* ---------- Latar foto di halaman masuk ----------
+   Fotonya diam selama ditampilkan. Zoom yang jalan terus menarik mata
+   menjauh dari kartu masuk, padahal kartu itu satu-satunya pekerjaan
+   halaman ini. Gerakan hanya ada di detik pergantian: foto lama memudar,
+   foto baru mengendap dari 1,04 ke ukuran aslinya lalu berhenti. */
+.drone-mendarat {
+  animation: drone-mendarat 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform;
 }
 
-@keyframes drone-melayang {
+@keyframes drone-mendarat {
   from {
-    transform: scale(1.08) translate3d(-1.4%, 1.2%, 0) rotate(-0.3deg);
+    transform: scale(1.04);
   }
   to {
-    transform: scale(1.28) translate3d(1.8%, -1.6%, 0) rotate(0.4deg);
+    transform: scale(1);
   }
 }
 
@@ -858,7 +857,7 @@ html[data-intro] body > :not(#page-loader) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drone-terbang,
+  .drone-mendarat,
   .drone-awan {
     animation: none;
   }
