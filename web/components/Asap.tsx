@@ -36,7 +36,10 @@ export function useAsap() {
 
 const SEMBUR_MS = 900;
 const MAJU_MS = 1250;
-const TAHAN_MS = 260;
+// Cukup untuk menutupi pemasangan halaman baru, tapi tidak lebih. Layar
+// putih rata yang bertahan lebih dari setengah detik terbaca sebagai
+// halaman yang membeku, bukan sebagai asap.
+const TAHAN_MS = 480;
 const MUNDUR_MS = 1650;
 
 /* ------------------------------------------------------------------ */
@@ -138,6 +141,7 @@ type Butir = {
   benih: number;
   rupa: number;
   puncak: number;
+  pudar: number;
 };
 
 /** Medan olak: dua gelombang sinus bersilang yang bergeser menurut waktu. */
@@ -199,6 +203,9 @@ export function AsapProvider({ children }: { children: ReactNode }) {
         benih: Math.random(),
         rupa: Math.floor(Math.random() * rupa.length),
         puncak: 0.5 + Math.random() * 0.45,
+        // Tiap butir memudar pada temponya sendiri, jadi asapnya menipis
+        // compang-camping, bukan serentak seperti lampu diredupkan.
+        pudar: 0.62 + Math.random() * 0.95,
         // `saat` tidak disimpan: umur butir diurus lewat tahap keseluruhan.
       });
       void saat;
@@ -246,11 +253,15 @@ export function AsapProvider({ children }: { children: ReactNode }) {
         }
       }
 
+      // Saat menyingkap, asap tidak boleh berhenti di tempat lalu hilang. Daya
+      // apungnya dinaikkan dan gesekannya dikurangi, jadi kepulannya terangkat
+      // dan membuyar seperti asap yang ditinggal apinya.
+      const membuyar = lewat >= MAJU_MS + TAHAN_MS;
       for (const b of butir) {
         const [ox, oy] = olak(b.x, b.y, detik);
-        b.vx += ox * dt;
-        b.vy += (oy - 34) * dt; // daya apung: asap naik
-        const rem = Math.pow(0.34, dt); // gesekan udara
+        b.vx += ox * (membuyar ? 1.5 : 1) * dt;
+        b.vy += (oy - (membuyar ? 120 : 34)) * dt; // daya apung: asap naik
+        const rem = Math.pow(membuyar ? 0.62 : 0.34, dt); // gesekan udara
         b.vx *= rem;
         b.vy *= rem;
         b.x += b.vx * dt;
@@ -260,9 +271,13 @@ export function AsapProvider({ children }: { children: ReactNode }) {
       }
 
       ctx.clearRect(0, 0, w, h);
-      const naik = Math.min(1, tahap * 1.8);
+      // Butiran saling bertumpuk, jadi kepekatan yang terlihat jauh lebih
+      // tinggi daripada alfa satu butir. Saat menyingkap, alfanya diturunkan
+      // mengikuti pangkat 2,6: kalau lurus, layar bertahan putih sampai detik
+      // terakhir lalu hilang sekaligus — persis patahan yang terlihat.
+      const lemah = membuyar ? Math.pow(tahap, 2.6) : Math.min(1, tahap * 1.8);
       for (const b of butir) {
-        const a = b.puncak * naik;
+        const a = b.puncak * Math.min(1, lemah * b.pudar);
         if (a <= 0.01) continue;
         ctx.globalAlpha = a;
         ctx.translate(b.x, b.y);
@@ -272,9 +287,10 @@ export function AsapProvider({ children }: { children: ReactNode }) {
       }
       ctx.globalAlpha = 1;
 
-      // Lapisan rata hanya di puncak, untuk memastikan halaman lama benar-benar
-      // tertutup saat rutenya diganti. Di luar itu yang terlihat murni asap.
-      const rata = Math.max(0, (tahap - 0.88) / 0.12);
+      // Lapisan rata hanya menutup detik pergantian rute: muncul di 12%
+      // terakhir gerakan menutup, dan surut dalam 18% pertama gerakan
+      // menyingkap. Sisanya murni asap.
+      const rata = membuyar ? Math.max(0, (tahap - 0.82) / 0.18) : Math.max(0, (tahap - 0.88) / 0.12);
       if (rata > 0) {
         ctx.fillStyle = `rgba(246,247,243,${rata})`;
         ctx.fillRect(0, 0, w, h);
