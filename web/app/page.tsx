@@ -318,9 +318,9 @@ function HeroTeks() {
           <h1 className="judul-warisan mt-6 text-[2.1rem] text-balance sm:text-[2.9rem] xl:text-[3.4rem]">
             <span className="text-white">{tr("Tanpa ijon, tanpa tengkulak.", "No ijon, no middlemen.")}</span>{" "}
             {/* Tiga hal membedakan klausa kedua dari yang pertama: jenis huruf
-                (DM Sans lawan Fraunces), beratnya, dan warnanya — kuning yang
-                sama dengan tombol Login dan lambang BagiPanen. */}
-            <span className="pe-[0.08em] font-[family-name:var(--font-dm)] font-semibold tracking-[-0.02em] text-[#e6b043]">
+                (Bricolage Grotesque lawan Fraunces), beratnya, dan warnanya —
+                kuning yang sama dengan tombol Login dan lambang BagiPanen. */}
+            <span className="pe-[0.08em] font-[family-name:var(--font-aksen)] font-bold tracking-[-0.03em] text-[#e6b043]">
               {tr("Panen dibagi smart\u00a0contract.", "The harvest is split by smart\u00a0contract.")}
             </span>
           </h1>

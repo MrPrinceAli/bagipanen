@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans, Fraunces, Space_Grotesk } from "next/font/google";
 import { AsapProvider } from "@/components/Asap";
 import { Kerangka } from "@/components/Kerangka";
 import { InitialLoader, NavigationLoader } from "@/components/PageLoader";
@@ -11,6 +11,9 @@ import { Providers } from "./providers";
 const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"] });
 const dmSans = DM_Sans({ variable: "--font-dm", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], style: ["normal", "italic"] });
+// Hanya untuk satu klausa: kalimat kuning di judul hero. Sengaja bukan salah
+// satu dari tiga font lain, supaya klausa itu benar-benar terbaca terpisah.
+const bricolage = Bricolage_Grotesque({ variable: "--font-aksen", subsets: ["latin"], weight: ["700"] });
 
 export const metadata: Metadata = {
   title: "BagiPanen · Modal tanam tanpa ijon",
@@ -24,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${grotesk.variable} ${dmSans.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="id" className={`${grotesk.variable} ${dmSans.variable} ${fraunces.variable} ${bricolage.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         {/* Tanpa JavaScript, layar pembuka tidak pernah selesai → sembunyikan. */}
         <noscript>
