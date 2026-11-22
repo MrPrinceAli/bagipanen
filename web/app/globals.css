@@ -843,7 +843,7 @@ html[data-intro] body > :not(#page-loader) {
     radial-gradient(42% 30% at 22% 30%, rgb(11 29 21 / 0.28), transparent 70%),
     radial-gradient(34% 26% at 68% 58%, rgb(11 29 21 / 0.22), transparent 72%),
     radial-gradient(28% 22% at 45% 82%, rgb(11 29 21 / 0.18), transparent 74%);
-  filter: blur(26px);
+  filter: blur(18px);
   animation: drone-awan-lewat 71s linear infinite;
   will-change: transform;
 }

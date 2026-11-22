@@ -244,7 +244,7 @@ export default function LoginPage() {
       </div>
 
       <div className="relative flex flex-1 items-center justify-center px-4 pt-4 pb-20 sm:pb-24">
-        <div className="w-full max-w-[23rem] rounded-[1.75rem] bg-white/80 p-6 shadow-[0_30px_70px_-30px_rgb(11_29_21/0.45)] ring-1 ring-white/70 backdrop-blur-2xl sm:p-7">
+        <div className="w-full max-w-[23rem] rounded-[1.75rem] bg-white/80 p-6 shadow-[0_30px_70px_-30px_rgb(11_29_21/0.45)] ring-1 ring-white/70 backdrop-blur-xl sm:p-7">
           <Suspense fallback={null}>
             <LoginCard />
           </Suspense>

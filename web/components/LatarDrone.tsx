@@ -30,10 +30,24 @@ const TAHAN_MS = 8000;
 export function LatarDrone() {
   const [ke, setKe] = useState(0);
   const [jalan, setJalan] = useState(true);
+  // Foto dipasang satu per satu. Memasang keempatnya sekaligus berarti dua
+  // megabyte gambar diunduh sebelum orang sempat menekan apa pun, dan halaman
+  // masuk terasa berat justru karena hiasannya.
+  const [siap, setSiap] = useState<number[]>([0]);
 
   useEffect(() => {
     if (!jalan) return;
     const t = setTimeout(() => setKe((i) => (i + 1) % FOTO.length), TAHAN_MS);
+    return () => clearTimeout(t);
+  }, [ke, jalan]);
+
+  // Foto berikutnya disiapkan di pertengahan tayangan foto sekarang, jadi
+  // silangnya tetap mulus tanpa mengunduh semuanya di muka.
+  useEffect(() => {
+    const pasang = (i: number) => setSiap((d) => (d.includes(i) ? d : [...d, i]));
+    pasang(ke);
+    if (!jalan) return;
+    const t = setTimeout(() => pasang((ke + 1) % FOTO.length), TAHAN_MS / 2);
     return () => clearTimeout(t);
   }, [ke, jalan]);
 
@@ -50,7 +64,8 @@ export function LatarDrone() {
   return (
     <>
       <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
-        {FOTO.map((f, i) => (
+        {FOTO.map((f, i) =>
+          !siap.includes(i) ? null : (
           <div
             key={f.oleh}
             className={cn(
@@ -64,7 +79,8 @@ export function LatarDrone() {
               <Image src={f.src} alt="" fill priority={i === 0} sizes="100vw" placeholder="blur" className="object-cover" />
             </div>
           </div>
-        ))}
+          ),
+        )}
         <div className="drone-awan absolute -inset-[25%]" />
         <div className="absolute inset-0 bg-[radial-gradient(130%_95%_at_50%_45%,transparent_30%,rgb(244_245_241/0.45)_72%,rgb(244_245_241/0.85)_100%)]" />
         <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-dasar/85 to-transparent" />
