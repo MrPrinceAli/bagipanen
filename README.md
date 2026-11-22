@@ -12,7 +12,7 @@
 </p>
 
 <p>
-<a href="https://gitlab.com/jimvalco1/bagipanen/-/pipelines"><img src="https://gitlab.com/jimvalco1/bagipanen/badges/main/pipeline.svg" alt="Agen AI verifikator"></a>
+<a href="https://gitlab.com/MrPrinceAli/bagipanen/-/pipelines"><img src="https://gitlab.com/MrPrinceAli/bagipanen/badges/main/pipeline.svg" alt="Agen AI verifikator"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-BUSL%201.1%20·%20kontrak%20MIT-2c6a48" alt="BUSL 1.1, kontrak MIT"></a>
 <img src="https://img.shields.io/badge/kontrak-5%20terverifikasi%20BscScan-2c6a48" alt="5 kontrak terverifikasi">
 <img src="https://img.shields.io/badge/Foundry-90%20test%20·%20100%25%20coverage-2c6a48" alt="90 Foundry tests, 100% coverage">
@@ -57,7 +57,7 @@ BagiPanen adalah platform pendanaan modal tanam untuk petani Indonesia di BNB Ch
 | 🌐 **Demo web** | **[bagipanen.vercel.app](https://bagipanen.vercel.app)** (BSC testnet) |
 | 🤖 **Agen AI** | [#2544 di IdentityRegistry ERC-8004](https://testnet.bscscan.com/address/0x8004A818BFB912233c491871b3d84c89A494BD9e) · halaman `/agent` di demo |
 | 📜 **Kontrak** | [CampaignFactory di BscScan](https://testnet.bscscan.com/address/0xDaAAb760e8ba84dFBB209a1ec944875d71584809#code) · [daftar lengkap](#alamat-kontrak) |
-| ⚙️ **Agen di cloud** | [GitLab CI · pipeline agen](https://gitlab.com/jimvalco1/bagipanen/-/pipelines) (dipicu tiap foto bukti masuk, cadangan tiap 6 jam) |
+| ⚙️ **Agen di cloud** | [GitLab CI · pipeline agen](https://gitlab.com/MrPrinceAli/bagipanen/-/pipelines) (dipicu tiap foto bukti masuk, cadangan tiap 6 jam) |
 | ✅ **Hasil uji** | [docs/acceptance.md](docs/acceptance.md) (lokal & BSC testnet) |
 
 <details>
@@ -260,7 +260,7 @@ Mode lokal tidak butuh akun, API key, maupun MetaMask. Chain, penyimpanan file, 
 **Prasyarat:** Node.js 20+, Git, dan [Foundry](https://book.getfoundry.sh/getting-started/installation) (`forge`, `anvil`, `cast`).
 
 ```bash
-git clone https://gitlab.com/jimvalco1/bagipanen.git && cd bagipanen
+git clone https://gitlab.com/MrPrinceAli/bagipanen.git && cd bagipanen
 git submodule update --init --depth 1     # library Foundry (forge-std, OpenZeppelin)
 (cd web && npm install) && (cd agent && npm install)
 ```

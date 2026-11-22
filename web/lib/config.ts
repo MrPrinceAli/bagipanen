@@ -48,7 +48,7 @@ export const HIDDEN_FROM_HOME: ReadonlySet<string> = new Set(
 );
 
 /** Repo kode sumber & log agen AI di GitLab CI (agen berjalan di cloud, lihat README). */
-export const REPO_URL = "https://gitlab.com/jimvalco1/bagipanen";
+export const REPO_URL = "https://gitlab.com/MrPrinceAli/bagipanen";
 export const AGENT_WORKFLOW_URL = `${REPO_URL}/-/pipelines`;
 
 /** Kurs tetap untuk perkiraan rupiah (PRD: Rp16.000 per USDT). */
