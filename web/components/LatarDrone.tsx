@@ -1,33 +1,97 @@
-import Image from "next/image";
-import droneImage from "@/public/drone-sawah.jpg";
+"use client";
+
+import Image, { type StaticImageData } from "next/image";
+import { useEffect, useState } from "react";
+import { tr } from "@/lib/i18n";
+import { cn } from "./ui";
+import fotoSawah from "@/public/drone-sawah.jpg";
+import fotoTerasering from "@/public/drone-terasering.jpg";
+import fotoPetak from "@/public/drone-petak.jpg";
+import fotoNgadas from "@/public/drone-ngadas.jpg";
+
+type Foto = { src: StaticImageData; tempat: string; oleh: string; lisensi: string };
+
+/** Empat rekaman udara lahan petani Indonesia, semuanya berlisensi bebas. */
+const FOTO: Foto[] = [
+  { src: fotoSawah, tempat: tr("Sawah Ubud, Bali", "Rice fields in Ubud, Bali"), oleh: "Artem Beliaikin", lisensi: "CC0" },
+  { src: fotoTerasering, tempat: tr("Terasering di kaki gunung", "Terraces at the foot of a mountain"), oleh: "RahmadHimawan Photography", lisensi: "CC BY-SA 4.0" },
+  { src: fotoPetak, tempat: tr("Petak sayur berundak", "Stepped vegetable plots"), oleh: "Naila Fathinah", lisensi: "CC BY-SA 4.0" },
+  { src: fotoNgadas, tempat: tr("Ladang Ngadas, Jawa Timur", "Ngadas fields, East Java"), oleh: "Ivuvisual", lisensi: "CC BY-SA 4.0" },
+];
+
+const TAHAN_MS = 8000;
 
 /**
- * Latar halaman masuk: foto udara hamparan sawah, digerakkan pelan seperti
- * rekaman drone yang sedang melayang maju. Gerakannya ditumpuk tiga lapis
- * (dorong maju, geser menyamping, miring sedikit) supaya tidak terbaca
- * sebagai zoom datar, lalu ditutup kabut tipis dan bayangan awan yang
- * lewat agar kartu masuk tetap terbaca di atasnya.
+ * Latar halaman masuk: rekaman udara lahan petani yang berganti sendiri.
+ * Tiap foto didorong maju pelan seperti drone yang melayang, lalu menyilang
+ * ke foto berikutnya. Kabut tipis di tepi layar menjaga kartu masuk tetap
+ * terbaca, dan indikator di bawah memberi tahu ada berapa foto.
  */
 export function LatarDrone() {
+  const [ke, setKe] = useState(0);
+  const [jalan, setJalan] = useState(true);
+
+  useEffect(() => {
+    if (!jalan) return;
+    const t = setTimeout(() => setKe((i) => (i + 1) % FOTO.length), TAHAN_MS);
+    return () => clearTimeout(t);
+  }, [ke, jalan]);
+
+  useEffect(() => {
+    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const cek = () => setJalan(!m.matches);
+    cek();
+    m.addEventListener("change", cek);
+    return () => m.removeEventListener("change", cek);
+  }, []);
+
+  const kini = FOTO[ke];
+
   return (
-    <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
-      <div className="drone-terbang absolute inset-0">
-        <Image
-          src={droneImage}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          placeholder="blur"
-          className="object-cover"
-        />
+    <>
+      <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
+        {FOTO.map((f, i) => (
+          <div
+            key={f.oleh}
+            className={cn(
+              "absolute inset-0 transition-opacity duration-[1400ms] ease-in-out",
+              i === ke ? "opacity-100" : "opacity-0",
+            )}
+          >
+            {/* Dorongan drone hanya berjalan pada foto yang sedang tampil, dan
+                mulai lagi dari awal tiap kali fotonya berganti. */}
+            <div className={cn("absolute inset-0", i === ke && "drone-terbang")}>
+              <Image src={f.src} alt="" fill priority={i === 0} sizes="100vw" placeholder="blur" className="object-cover" />
+            </div>
+          </div>
+        ))}
+        <div className="drone-awan absolute -inset-[25%]" />
+        <div className="absolute inset-0 bg-[radial-gradient(130%_95%_at_50%_45%,transparent_30%,rgb(244_245_241/0.45)_72%,rgb(244_245_241/0.85)_100%)]" />
+        <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-dasar/85 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-dasar/80 to-transparent" />
       </div>
-      {/* Bayangan awan melintas di atas petak sawah */}
-      <div className="drone-awan absolute -inset-[25%]" />
-      {/* Kabut ketinggian: tepi layar memutih, tengah tetap jernih */}
-      <div className="absolute inset-0 bg-[radial-gradient(130%_95%_at_50%_45%,transparent_30%,rgb(244_245_241/0.45)_72%,rgb(244_245_241/0.85)_100%)]" />
-      <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-dasar/85 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-dasar/80 to-transparent" />
-    </div>
+
+      {/* Indikator foto + kredit pemotretnya. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-white/60 px-2.5 py-2 ring-1 ring-white/60 backdrop-blur-md">
+          {FOTO.map((f, i) => (
+            <button
+              key={f.oleh}
+              type="button"
+              onClick={() => setKe(i)}
+              aria-label={tr(`Foto ${i + 1}: ${f.tempat}`, `Photo ${i + 1}: ${f.tempat}`)}
+              aria-current={i === ke}
+              className={cn(
+                "h-1.5 rounded-full transition-all duration-500",
+                i === ke ? "w-7 bg-daun-tua" : "w-1.5 bg-daun-tua/25 hover:bg-daun-tua/50",
+              )}
+            />
+          ))}
+        </div>
+        <p className="text-center text-[10.5px] text-redup/80">
+          {kini.tempat} · {tr("foto", "photo")} {kini.oleh} ({kini.lisensi})
+        </p>
+      </div>
+    </>
   );
 }

@@ -69,6 +69,11 @@ export function Footer() {
                 {tr("Agen AI verifikator", "AI verifier agent")}
               </Link>
             </li>
+            <li>
+              <Link href="/pengaman" className="hover:text-white">
+                {tr("Pengaman dana", "Safeguards")}
+              </Link>
+            </li>
           </ul>
         </div>
         <div>

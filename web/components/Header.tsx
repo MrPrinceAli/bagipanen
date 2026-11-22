@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Coins, Landmark, ScanEye, ShieldCheck, Users } from "lucide-react";
+import { Coins, Landmark, Lock, ScanEye, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -108,6 +108,12 @@ export function Header() {
           label: tr("Agen pemeriksa", "Verifier agent"),
           sub: tr("Identitas ERC-8004, putusan, dan rekam jejaknya.", "Its ERC-8004 identity, verdicts, and track record."),
           icon: ScanEye,
+        },
+        {
+          href: "/pengaman",
+          label: tr("Pengaman", "Safeguards"),
+          sub: tr("Empat hal yang menjaga uangmu, dari dua kunci sampai saksi cuaca.", "The four things guarding your money, from two keys to the weather witness."),
+          icon: Lock,
         },
       ],
     },

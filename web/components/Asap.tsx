@@ -22,9 +22,12 @@ export function useAsap() {
   return useContext(AsapCtx);
 }
 
-const MAJU_MS = 640;
-const TAHAN_MS = 140;
-const MUNDUR_MS = 980;
+// Sengaja lambat. Asap yang menutup layar dalam setengah detik hanya terbaca
+// sebagai kilatan putih; pada tempo ini kepulannya sempat terlihat tumbuh,
+// berguling, dan naik sebelum halaman berganti.
+const MAJU_MS = 1250;
+const TAHAN_MS = 260;
+const MUNDUR_MS = 1500;
 
 type Kepul = {
   tx: number;
@@ -34,6 +37,10 @@ type Kepul = {
   arah: number;
   tunda: number;
   gelap: boolean;
+  fase: number;
+  putar: number;
+  naik: number;
+  olak: number;
 };
 
 function mulus(t: number) {
@@ -42,7 +49,7 @@ function mulus(t: number) {
 
 /** Kepulan disebar sebagai kisi berjitter supaya layar benar-benar tertutup. */
 function bikinKepul(w: number, h: number): Kepul[] {
-  const langkah = Math.max(96, Math.min(w, h) / 6);
+  const langkah = Math.max(104, Math.min(w, h) / 5);
   const kolom = Math.ceil(w / langkah) + 2;
   const baris = Math.ceil(h / langkah) + 2;
   const out: Kepul[] = [];
@@ -51,41 +58,60 @@ function bikinKepul(w: number, h: number): Kepul[] {
       out.push({
         tx: (i - 0.5) * langkah + (Math.random() - 0.5) * langkah * 0.9,
         ty: (j - 0.5) * langkah + (Math.random() - 0.5) * langkah * 0.9,
-        r: langkah * (0.9 + Math.random() * 0.7),
-        goyang: Math.random() * langkah * 1.1,
+        r: langkah * (0.95 + Math.random() * 0.8),
+        goyang: Math.random() * langkah * 1.2,
         arah: Math.random() * Math.PI * 2,
-        tunda: Math.random() * 0.28,
-        gelap: Math.random() > 0.72,
+        tunda: Math.random() * 0.34,
+        gelap: Math.random() > 0.7,
+        fase: Math.random() * Math.PI * 2,
+        putar: (Math.random() - 0.5) * 1.6,
+        naik: 6 + Math.random() * 14,
+        olak: langkah * (0.06 + Math.random() * 0.1),
       });
     }
   }
   return out;
 }
 
-function gambar(ctx: CanvasRenderingContext2D, kepul: Kepul[], asal: Titik, t: number, w: number, h: number) {
+function gambar(ctx: CanvasRenderingContext2D, kepul: Kepul[], asal: Titik, t: number, detik: number, w: number, h: number) {
   ctx.clearRect(0, 0, w, h);
   for (const p of kepul) {
     const lokal = Math.min(1, Math.max(0, (t - p.tunda) / (1 - p.tunda)));
     if (lokal <= 0) continue;
     const e = mulus(lokal);
     const simpang = Math.sin(e * Math.PI) * p.goyang;
-    const x = asal.x + (p.tx - asal.x) * e + Math.cos(p.arah) * simpang;
-    const y = asal.y + (p.ty - asal.y) * e + Math.sin(p.arah) * simpang;
-    const r = Math.max(1, p.r * (0.22 + 0.78 * e));
-    const a = Math.min(1, e * 1.7);
+    // Olakan berjalan menurut waktu, bukan menurut kemajuan, jadi kepulannya
+    // tetap berguling walau gerak majunya sudah berhenti.
+    const olakX = Math.sin(detik * 0.9 + p.fase) * p.olak;
+    const olakY = Math.cos(detik * 0.75 + p.fase * 1.7) * p.olak * 0.8 - detik * p.naik * e;
+    const x = asal.x + (p.tx - asal.x) * e + Math.cos(p.arah) * simpang + olakX;
+    const y = asal.y + (p.ty - asal.y) * e + Math.sin(p.arah) * simpang + olakY;
+    const r = Math.max(1, p.r * (0.18 + 0.82 * e));
+    const a = Math.min(1, e * 1.5);
     const warna = p.gelap ? "223,227,219" : "246,247,243";
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(${warna},${0.95 * a})`);
-    g.addColorStop(0.55, `rgba(${warna},${0.5 * a})`);
-    g.addColorStop(1, `rgba(${warna},0)`);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    // Tiga gumpal kecil per kepulan, diputar pelan. Satu lingkaran mulus
+    // terbaca sebagai titik cahaya; tiga gumpal yang bertindih memberi tepi
+    // bergelombang seperti asap sungguhan.
+    const sudut = p.fase + detik * p.putar * 0.4;
+    for (let k = 0; k < 3; k++) {
+      const su = sudut + (k * Math.PI * 2) / 3;
+      const jarak = r * 0.3;
+      const gx = x + Math.cos(su) * jarak;
+      const gy = y + Math.sin(su) * jarak * 0.85;
+      const gr = r * (0.72 + k * 0.1);
+      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      g.addColorStop(0, `rgba(${warna},${0.5 * a})`);
+      g.addColorStop(0.5, `rgba(${warna},${0.28 * a})`);
+      g.addColorStop(1, `rgba(${warna},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   // Lapis rata di puncak gerakan: menjamin halaman lama benar-benar tertutup
   // saat rutenya diganti, tanpa menghilangkan tekstur asap di tepi waktu.
-  const rata = Math.max(0, (t - 0.62) / 0.38);
+  const rata = Math.max(0, (t - 0.72) / 0.28);
   if (rata > 0) {
     ctx.fillStyle = `rgba(246,247,243,${rata})`;
     ctx.fillRect(0, 0, w, h);
@@ -145,7 +171,7 @@ export function AsapProvider({ children }: { children: ReactNode }) {
         setAktif(false);
         return;
       }
-      gambar(ctx, kepul, asal, Math.min(1, t), w, h);
+      gambar(ctx, kepul, asal, Math.min(1, t), dt / 1000, w, h);
       requestAnimationFrame(langkah);
     };
     requestAnimationFrame(langkah);

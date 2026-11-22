@@ -125,11 +125,20 @@ export function TombolTanya() {
         aria-label={buka ? tr("Tutup tanya jawab", "Close FAQ") : tr("Buka tanya jawab", "Open FAQ")}
         className={cn(
           "fixed right-[max(1.25rem,env(safe-area-inset-right))] bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-50",
-          "inline-flex h-12 items-center gap-2 rounded-full bg-daun pr-4 pl-3.5 font-semibold text-white shadow-lift",
-          "transition hover:bg-[#176c2d] focus-visible:ring-2 focus-visible:ring-daun focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.97]",
+          "group relative inline-flex h-12 items-center gap-2 rounded-full bg-daun pr-4 pl-3.5 font-semibold text-white shadow-lift",
+          "transition hover:-translate-y-0.5 hover:bg-[#176c2d] hover:shadow-[0_16px_32px_-14px_rgb(11_29_21/0.6)]",
+          "focus-visible:ring-2 focus-visible:ring-daun focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 active:scale-[0.97]",
+          // Saat panelnya tertutup, tombol berdenyut sekali tiap 13 detik:
+          // satu riak tipis dan ikonnya menoleh sebentar. Cukup untuk
+          // tertangkap sudut mata, terlalu jarang untuk mengganggu.
+          !buka && "tanya-tombol",
         )}
       >
-        {buka ? <X className="size-5 shrink-0" aria-hidden /> : <MessageCircleQuestion className="size-5 shrink-0" aria-hidden />}
+        {buka ? (
+          <X className="size-5 shrink-0" aria-hidden />
+        ) : (
+          <MessageCircleQuestion className="tanya-ikon size-5 shrink-0 transition-transform duration-300 group-hover:-rotate-12" aria-hidden />
+        )}
         <span className="text-sm">{tr("Tanya", "Ask")}</span>
       </button>
     </>

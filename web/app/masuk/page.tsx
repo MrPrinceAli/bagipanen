@@ -2,7 +2,7 @@
 
 import { tr } from "@/lib/i18n";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { ArrowLeft, ArrowRight, Building2, Check, HandCoins, KeyRound, Loader2, LogIn, LogOut, ShieldCheck, Sprout, UserCog, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Check, HandCoins, KeyRound, Loader2, LogOut, ShieldCheck, Sprout, UserCog, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -172,9 +172,7 @@ function PilihPeran({ judul }: { judul: string }) {
 function SignIn() {
   return (
     <div className="flex flex-col items-center text-center">
-      <span className="grid size-12 place-items-center rounded-2xl bg-white text-tinta shadow-[0_6px_18px_-8px_rgb(11_29_21/0.45)] ring-1 ring-garis">
-        <LogIn className="size-5" aria-hidden />
-      </span>
+      <LogoMark className="size-14 rounded-2xl shadow-[0_8px_20px_-10px_rgb(11_29_21/0.5)]" />
       <h1 className="judul mt-4 text-2xl text-tinta">{tr("Masuk dengan dompet", "Sign in with a wallet")}</h1>
       <p className="mt-1.5 max-w-[19rem] text-sm leading-relaxed text-pretty text-redup">
         {tr(
@@ -233,24 +231,19 @@ export default function LoginPage() {
     <div className="relative isolate flex min-h-svh flex-col overflow-hidden bg-dasar">
       <LatarDrone />
 
-      {/* Bar atas: lambang di kiri, tombol kembali di kanan. Tidak ada menu,
-          supaya halaman ini hanya punya satu pekerjaan. */}
-      <div className="relative flex items-center justify-between px-4 py-4 sm:px-6 sm:py-5">
-        <TautanAsap href="/" className="flex items-center gap-2 rounded-full bg-white/70 py-1.5 pr-4 pl-1.5 ring-1 ring-white/60 backdrop-blur-md transition hover:bg-white/90">
-          <LogoMark className="size-7" />
-          <span className="judul-kecil text-sm font-semibold text-tinta">BagiPanen</span>
-        </TautanAsap>
+      {/* Bar atas hanya memuat satu jalan keluar. Lambangnya sudah ada di
+          kartu, jadi tidak diulang di sini. */}
+      <div className="relative flex items-center justify-end px-6 py-5 sm:px-10 sm:py-6">
         <TautanAsap
           href="/"
-          aria-label={tr("Kembali ke beranda", "Back to home")}
           title={tr("Kembali ke beranda", "Back to home")}
-          className="grid size-10 place-items-center rounded-full bg-white/70 text-tinta ring-1 ring-white/60 backdrop-blur-md transition hover:bg-white/90"
+          className="inline-flex items-center gap-2 rounded-full bg-white/70 py-2 pr-4 pl-2.5 text-sm font-semibold text-tinta ring-1 ring-white/60 backdrop-blur-md transition hover:bg-white/90"
         >
-          <ArrowLeft className="size-4.5" aria-hidden />
+          <ArrowLeft className="size-4" aria-hidden /> {tr("Kembali", "Back")}
         </TautanAsap>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
+      <div className="relative flex flex-1 items-center justify-center px-4 pt-4 pb-20 sm:pb-24">
         <div className="w-full max-w-[23rem] rounded-[1.75rem] bg-white/80 p-6 shadow-[0_30px_70px_-30px_rgb(11_29_21/0.45)] ring-1 ring-white/70 backdrop-blur-2xl sm:p-7">
           <Suspense fallback={null}>
             <LoginCard />
