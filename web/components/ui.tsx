@@ -32,12 +32,15 @@ export function PageHero({
   description,
   actions,
   children,
+  latar,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   children?: ReactNode;
+  /** Lapisan hiasan di belakang teks, mis. siluet foto lahan. */
+  latar?: ReactNode;
 }) {
   return (
     <section className="relative overflow-hidden bg-dasar text-tinta">
@@ -45,6 +48,7 @@ export function PageHero({
         className="absolute inset-0 bg-[radial-gradient(55%_60%_at_88%_-15%,rgb(87_199_106/0.13),transparent_70%),radial-gradient(50%_55%_at_-5%_110%,rgb(30_133_56/0.09),transparent_70%)]"
         aria-hidden
       />
+      {latar}
       <Container className="relative pt-10 pb-24 sm:pt-14 sm:pb-28">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl animate-fade-up">

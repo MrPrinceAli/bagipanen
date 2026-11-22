@@ -5,7 +5,8 @@ import { ChevronDown, Plus, RotateCcw, Search, Sprout } from "lucide-react";
 import { useState } from "react";
 import { CampaignCard } from "@/components/CampaignCard";
 import { Reveal } from "@/components/scroll";
-import { ButtonLink, cn, EmptyState, Notice, PageBody, PageHero, SectionTitle, Skeleton } from "@/components/ui";
+import { SiluetLahan } from "@/components/SiluetLahan";
+import { ButtonLink, cn, EmptyState, Notice, PageBody, PageHero, Skeleton } from "@/components/ui";
 import { useCampaignList, useCampaignTitles } from "@/lib/campaigns";
 import { HIDDEN_FROM_HOME } from "@/lib/config";
 import { useRole } from "@/lib/role";
@@ -88,11 +89,12 @@ export default function ProjectsPage() {
     <>
       <PageHero
         eyebrow={tr("Proyek tanam", "Crop projects")}
-        title={tr("Lahan yang didanai, dari berbagai penjuru Indonesia", "Funded fields from across Indonesia")}
+        title={tr("Pilih petani yang mau kamu dukung", "Choose a farmer to support")}
         description={tr(
-          "Setiap proyek adalah satu musim tanam satu petani. Saring menurut status, komoditas, atau provinsinya, lalu buka yang mau kamu dukung.",
-          "Each project is one growing season of one farmer. Filter by status, crop, or province, then open the one you want to back.",
+          "Satu proyek berarti satu musim tanam satu petani, lengkap dengan rencana biaya dan perkiraan panennya. Saring menurut status, komoditas, atau provinsinya.",
+          "One project is one growing season of one farmer, with its cost plan and harvest estimate. Filter by status, crop, or province.",
         )}
+        latar={<SiluetLahan />}
         actions={
           <ButtonLink href={role === "petani" ? "/create" : "/masuk?next=%2Fcreate"} variant="daun">
             <Plus className="size-4" aria-hidden /> {tr("Ajukan proyek tanam", "Propose a crop project")}
@@ -100,18 +102,8 @@ export default function ProjectsPage() {
         }
       />
       <PageBody>
-
-        <SectionTitle
-          eyebrow={tr("Proyek tanam", "Crop projects")}
-          description={tr(
-            "Setiap proyek adalah satu musim tanam satu petani, lengkap dengan rencana biaya dan perkiraan panennya.",
-            "Each project is one growing season of one farmer, with its cost plan and harvest estimate.",
-          )}
-        >
-          {tr("Pilih petani yang mau kamu dukung", "Choose a farmer to support")}
-        </SectionTitle>
-
-        {/* Bar filter */}
+        {/* Bar filter. Judul bagian yang dulu berdiri di sini dibuang: eyebrow,
+            judul, dan keterangannya mengulang hero persis di atasnya. */}
         <div className="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-soft ring-1 ring-krem-200 lg:flex-row lg:items-center">
           <div className="grid grid-cols-4 gap-1 rounded-xl bg-krem-100 p-1 lg:flex" role="tablist" aria-label={tr("Status proyek", "Project status")}>
             {STATUS_FILTERS.map((f) => {
