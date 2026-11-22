@@ -78,5 +78,7 @@ snapshot:
     - git add web/data/log-snapshot.json
     # Keluar tenang kalau tidak ada perubahan: bukan kegagalan.
     - git diff --cached --quiet && exit 0
-    - git commit -m "chore: perbarui snapshot log web"
+    # Dikutip penuh: tanpa itu "chore:" membuat YAML membaca barisnya sebagai
+    # pasangan kunci, bukan perintah.
+    - 'git commit -m "chore: perbarui snapshot log web"'
     - git push "https://snapshot-push:${SNAPSHOT_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "HEAD:${CI_DEFAULT_BRANCH}"
