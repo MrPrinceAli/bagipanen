@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "./ui";
 
 /**
@@ -161,6 +161,23 @@ export function AsapProvider({ children }: { children: ReactNode }) {
   // disentuh selama lebih dari tiga detik, dan itu terasa berat.
   const [menadah, setMenadah] = useState(false);
 
+  // Tekstur gumpal dibuat sekali, di waktu senggang setelah halaman siap.
+  // Dulu ia dibuat di dalam penangan klik: ratusan ribu perhitungan noise
+  // tepat saat orang menekan tombol, dan kalau sesuatu gagal di sana seluruh
+  // peralihan ikut mati tanpa jejak.
+  useEffect(() => {
+    const siapkan = () => {
+      try {
+        ambilGumpal();
+      } catch {
+        /* dibiarkan: peralihan tetap jalan tanpa tekstur, lihat penjaga di selimuti */
+      }
+    };
+    const w = window as typeof window & { requestIdleCallback?: (cb: () => void) => number };
+    if (typeof w.requestIdleCallback === "function") w.requestIdleCallback(siapkan);
+    else setTimeout(siapkan, 1200);
+  }, []);
+
   const selimuti = useCallback<Selimut>((asal, lalu) => {
     const c = kanvas.current;
     const kurangGerak = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -190,7 +207,15 @@ export function AsapProvider({ children }: { children: ReactNode }) {
     c.style.height = `${h}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const rupa = ambilGumpal();
+    let rupa: HTMLCanvasElement[];
+    try {
+      rupa = ambilGumpal();
+    } catch {
+      // Tanpa tekstur tidak ada asap, tetapi pindah halaman jauh lebih penting
+      // daripada hiasannya.
+      lalu();
+      return;
+    }
     const diagonal = Math.hypot(w, h);
     const butir: Butir[] = [];
     // Jumlahnya mengikuti luas layar: layar ponsel tidak perlu dibebani
@@ -231,6 +256,17 @@ export function AsapProvider({ children }: { children: ReactNode }) {
     let lahirTertunda = 0;
     let pindah = false;
 
+    // rAF bisa tersendat atau berhenti (tab disembunyikan, main thread penuh
+    // saat layar pembuka). Perpindahan halaman tidak boleh ikut tergantung
+    // padanya, jadi ada pengaman berbasis timer.
+    const pindahSekali = () => {
+      if (pindah) return;
+      pindah = true;
+      lalu();
+      setMenadah(false);
+    };
+    const pengaman = setTimeout(pindahSekali, MAJU_MS + 400);
+
     const langkah = (saat: number) => {
       const dt = Math.min(0.05, (saat - sebelum) / 1000);
       sebelum = saat;
@@ -244,13 +280,13 @@ export function AsapProvider({ children }: { children: ReactNode }) {
       else tahap = 1 - (lewat - MAJU_MS - TAHAN_MS) / MUNDUR_MS;
 
       if (!pindah && lewat >= MAJU_MS) {
-        pindah = true;
-        lalu();
-        // Halaman tujuan sudah dipasang: lepas tadahan kliknya di sini, jangan
-        // menunggu asapnya habis.
-        setMenadah(false);
+        // Halaman tujuan dipasang di sini, dan tadahan kliknya dilepas saat
+        // itu juga — tidak menunggu asapnya habis.
+        clearTimeout(pengaman);
+        pindahSekali();
       }
       if (tahap <= 0) {
+        clearTimeout(pengaman);
         ctx.clearRect(0, 0, w, h);
         jalan.current = false;
         setAktif(false);

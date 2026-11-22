@@ -84,27 +84,26 @@ export default function KoperasiPage() {
       <section className="bg-dasar pb-14">
         <Container>
           <div className="relative">
-            {/* Siluet lumbung desa menembus batas kartu: mulai di atas kartu,
-                berhenti tepat di tengahnya. Tepi fotonya sengaja dibiarkan
-                siku di atas kartu yang bersudut bulat — tabrakan bentuk itu
-                yang membuatnya terbaca sebagai lapisan, bukan hiasan. */}
+            {/* Siluet lumbung desa selebar layar, mulai di atas kartu dan
+                berhenti tepat di tengahnya. Kartunya sendiri pekat dan duduk
+                di atas foto (z-20), jadi fotonya hanya terlihat di atas dan di
+                sisi kiri-kanan kartu, terpotong siku di tengah — tabrakan
+                bentuk itu yang membuatnya terbaca sebagai lapisan. */}
             <div
-              className="pointer-events-none absolute inset-x-0 -top-[clamp(8rem,22vh,13rem)] z-10 h-[calc(50%+clamp(8rem,22vh,13rem))] [mask-image:linear-gradient(to_top,black_70%,transparent)]"
+              className="pointer-events-none absolute left-1/2 -top-[clamp(8rem,22vh,13rem)] z-10 h-[calc(50%+clamp(8rem,22vh,13rem))] w-screen -translate-x-1/2 [mask-image:linear-gradient(to_top,black_70%,transparent)]"
               aria-hidden
             >
               <Image
                 src={lumbung}
                 alt=""
                 fill
-                sizes="(min-width: 1280px) 1216px, 100vw"
+                sizes="100vw"
                 placeholder="blur"
                 className="object-cover object-[50%_46%] opacity-[0.19] grayscale brightness-[0.9] contrast-[1.35]"
               />
             </div>
-          <div className="relative overflow-hidden rounded-[2rem] bg-daun-tua px-6 py-10 text-white sm:px-10 sm:py-12">
-            {/* z-20: isi kartu duduk di atas lapisan foto, jadi tulisannya
-                tetap tajam sementara fotonya tetap menembus batas kartu. */}
-            <div className="relative z-20 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-center lg:gap-14">
+          <div className="relative z-20 overflow-hidden rounded-[2rem] bg-daun-tua px-6 py-10 text-white sm:px-10 sm:py-12">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-center lg:gap-14">
               <div className="min-w-0">
                 <p className="label-atas text-daun-terang">{tr("Perannya", "Their role")}</p>
                 <h2 className="judul-sedang mt-3 text-[1.7rem] text-balance sm:text-[2.1rem]">
@@ -145,7 +144,7 @@ export default function KoperasiPage() {
               </div>
             </div>
 
-            <dl className="relative z-20 mt-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
+            <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
               {[
                 [tr("Koperasi terdaftar", "Registered cooperatives"), data ? koperasi.length : "…"],
                 [tr("Petani anggota", "Member farmers"), data ? petani.length : "…"],

@@ -698,9 +698,15 @@ html[data-intro="land"] body > :not(#page-loader) {
     transform 1.15s cubic-bezier(0.65, 0, 0.25, 1),
     filter 1.15s cubic-bezier(0.65, 0, 0.25, 1);
 }
+/* Hanya buram, tanpa diperbesar. Pembesaran menggeser posisi tombol di
+   belakang veil sampai puluhan piksel, sehingga klik yang menembus veil
+   meleset. Veil-nya opak, jadi pembesaran itu toh tidak pernah terlihat;
+   gerak "mendarat" tetap ada lewat fase land. */
 html[data-intro="hold"] body > :not(#page-loader) {
-  transform: scale(1.05);
   filter: blur(8px);
+}
+html[data-intro="land"] body > :not(#page-loader) {
+  transform: scale(1.03);
 }
 /* Pusat pembesaran = tengah layar (bukan tengah halaman yang panjang), agar isi tidak bergeser. */
 html[data-intro] body > :not(#page-loader) {

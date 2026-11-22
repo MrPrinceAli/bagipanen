@@ -121,12 +121,22 @@ export function InitialLoader() {
     const started = 0;
     let v = 0;
     let raf = 0;
+    // Sentuhan pertama mengakhiri layar pembuka saat itu juga: orang yang
+    // sudah ingin menekan sesuatu tidak perlu menunggu animasinya selesai.
+    let lekas = false;
+    const percepat = () => {
+      lekas = true;
+      loaded = true;
+    };
+    for (const ev of ["pointerdown", "keydown", "wheel", "touchstart"]) {
+      window.addEventListener(ev, percepat, { once: true, passive: true, capture: true });
+    }
     const tick = () => {
       const elapsed = performance.now() - started;
       if (elapsed > MAX_MS) loaded = true;
       const eased = 1 - Math.pow(1 - Math.min(1, elapsed / minMs), 2.2);
-      const target = Math.min(loaded ? 100 : 92, eased * 100);
-      v += (target - v) * 0.2;
+      const target = lekas ? 100 : Math.min(loaded ? 100 : 92, eased * 100);
+      v += (target - v) * (lekas ? 0.55 : 0.2);
       const shown = target === 100 && v > 99.5 ? 100 : Math.floor(v);
       setValue((prev) => (prev === shown ? prev : shown));
       if (shown < 100) raf = requestAnimationFrame(tick);
@@ -149,7 +159,12 @@ export function InitialLoader() {
       }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      for (const ev of ["pointerdown", "keydown", "wheel", "touchstart"]) {
+        window.removeEventListener(ev, percepat, { capture: true } as EventListenerOptions);
+      }
+    };
   }, []);
 
   if (phase === "gone") return null;
@@ -162,8 +177,11 @@ export function InitialLoader() {
       aria-live="polite"
       aria-label={`${tr("Memuat BagiPanen", "Loading BagiPanen")} ${value}%`}
       className={cn(
-        "fixed inset-0 z-[100] grid place-items-center bg-dasar text-tinta",
-        phase === "reveal" && "pointer-events-none",
+        // Tidak pernah menadah klik. Sebelumnya ia menadah sampai fase reveal,
+        // sehingga klik pertama pada tombol apa pun hilang selama layar
+        // pembuka masih menahan — dan di jaringan lambat itu bisa belasan
+        // detik. Orang mengira tombolnya rusak lalu menekan dua kali.
+        "pointer-events-none fixed inset-0 z-[100] grid place-items-center bg-dasar text-tinta",
       )}
     >
       <div className="pola-bedengan absolute inset-0" aria-hidden />
