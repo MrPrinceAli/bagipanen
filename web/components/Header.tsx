@@ -73,7 +73,6 @@ export function Header() {
     { href: "/petani", label: tr("Petani", "Farmers") },
     { href: "/transparansi", label: tr("Transparansi", "Transparency") },
     { href: "/agent", label: tr("Agen AI", "AI Agent") },
-    { href: "/faq", label: "FAQ" },
     ...(roleHome ? [roleHome] : []),
   ];
 

@@ -3,6 +3,7 @@ import { DM_Sans, Fraunces, Space_Grotesk } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { TombolTanya } from "@/components/TombolTanya";
 import { TransisiHalaman } from "@/components/TransisiHalaman";
 import { InitialLoader, NavigationLoader } from "@/components/PageLoader";
 import "./globals.css";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <TransisiHalaman>{children}</TransisiHalaman>
           </main>
           <Footer />
+          <TombolTanya />
         </Providers>
       </body>
     </html>
