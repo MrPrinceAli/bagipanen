@@ -146,7 +146,7 @@ export function IconBubble({ icon: Icon, tone = "green", className }: { icon: Lu
 /* Tombol                                                              */
 /* ------------------------------------------------------------------ */
 
-export type ButtonVariant = "primary" | "gold" | "secondary" | "ghost" | "danger" | "light" | "daun" | "garis";
+export type ButtonVariant = "primary" | "gold" | "secondary" | "ghost" | "danger" | "light" | "daun" | "garis" | "kuning";
 type ButtonSize = "sm" | "md" | "lg";
 
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", className?: string) {
@@ -160,6 +160,9 @@ export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize
     // Arah terang: hijau pekat untuk aksi utama, garis tipis untuk aksi kedua.
     daun: "bg-daun text-white hover:bg-[#176c2d] disabled:bg-daun-lembut disabled:text-daun/50",
     garis: "border border-garis bg-dasar-kartu text-tinta hover:border-redup disabled:text-redup/50",
+    // Kuning lambang BagiPanen (#e6b043) dengan teks hijau tua, sama seperti
+    // pasangan warna pada lambangnya.
+    kuning: "bg-[#e6b043] text-[#0b1d15] hover:bg-[#edc56a] disabled:bg-[#f4dca0] disabled:text-[#0b1d15]/50",
   }[variant];
   const sizes = { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-sm", lg: "h-13 px-7 text-base" }[size];
   return cn(

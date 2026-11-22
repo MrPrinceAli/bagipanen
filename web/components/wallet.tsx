@@ -71,7 +71,7 @@ export function WalletButton() {
           return (
             <Link
               href="/masuk"
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-daun px-4 text-sm font-semibold text-white transition hover:bg-[#176c2d]"
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-[#e6b043] px-4 text-sm font-semibold text-[#0b1d15] transition hover:bg-[#edc56a]"
             >
               <Wallet className="size-4" aria-hidden /> Login
             </Link>
@@ -103,7 +103,7 @@ export function ConnectPrompt() {
   return (
     <ConnectButton.Custom>
       {({ openConnectModal, mounted }) => (
-        <Button variant="daun" onClick={openConnectModal} disabled={!mounted}>
+        <Button variant="kuning" onClick={openConnectModal} disabled={!mounted}>
           <Wallet className="size-4" aria-hidden /> {tr("Hubungkan dompet", "Connect wallet")}
         </Button>
       )}
