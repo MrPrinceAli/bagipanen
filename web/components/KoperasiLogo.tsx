@@ -1,19 +1,27 @@
 import { cn } from "./ui";
 
 /**
- * Lambang koperasi contoh. Dibuat dari nama koperasinya sendiri lewat hash
- * sederhana, jadi satu koperasi selalu mendapat lambang yang sama tanpa perlu
- * menyimpan berkas gambar apa pun.
+ * Lambang koperasi contoh, dihitung dari nama koperasinya sendiri lewat hash,
+ * jadi satu koperasi selalu mendapat lambang yang sama tanpa menyimpan berkas.
  *
- * Motifnya mengambil perbendaharaan lambang koperasi Indonesia: roda gigi,
- * untaian padi, terasering, pohon, matahari terbit, dan aliran air. Semuanya
- * fiktif dan tidak meniru lambang organisasi yang benar-benar ada.
+ * Motifnya mengambil perbendaharaan lambang koperasi Indonesia: gigi roda,
+ * rantai, padi dan kapas, timbangan, serta bintang dalam perisai dari lambang
+ * 1947, ditambah bunga teratai yang menggantikannya lewat Permenkop 2012, dan
+ * dua motif agraris yang lazim dipakai koperasi tani yaitu terasering dan
+ * pohon beringin.
+ *
+ * Semua koperasi di sini fiktif. Lambangnya memakai kosakata umum itu, bukan
+ * menyalin lambang resmi Koperasi Indonesia maupun organisasi yang nyata.
  */
 const PALET = [
-  { tua: "#0b2414", muda: "#57c76a", dasar: "#ddf3d9" },
-  { tua: "#135526", muda: "#85cd96", dasar: "#e8f3e4" },
-  { tua: "#176c2d", muda: "#b4e2be", dasar: "#f0f8f2" },
-  { tua: "#0e3a1c", muda: "#2f9c49", dasar: "#e2efe3" },
+  { bg: "#e7f3e9", utama: "#1e8538", aksen: "#85cd96" }, // hijau daun
+  { bg: "#fdf2db", utama: "#a35a09", aksen: "#efb73f" }, // emas padi
+  { bg: "#fbe9e4", utama: "#a93520", aksen: "#e79478" }, // merah bata
+  { bg: "#e4eef7", utama: "#1b5a8c", aksen: "#84b4d9" }, // biru laut
+  { bg: "#ddf0ed", utama: "#0f766e", aksen: "#6cc6bc" }, // tosca
+  { bg: "#f2ece0", utama: "#73562f", aksen: "#c4a775" }, // cokelat tanah
+  { bg: "#f6e6ec", utama: "#882c46", aksen: "#cf8a9f" }, // maroon
+  { bg: "#eaeaf7", utama: "#403bbd", aksen: "#a3a1e6" }, // nila
 ];
 
 function hash(s: string) {
@@ -25,74 +33,77 @@ function hash(s: string) {
   return Math.abs(h);
 }
 
-/** Dua huruf dari kata bermakna pada nama koperasi, melewati kata umum. */
-function inisial(nama: string) {
-  const lewati = new Set(["koperasi", "tani", "kelompok", "unit", "desa"]);
-  const kata = nama
-    .replace(/,.*$/, "")
-    .split(/\s+/)
-    .filter((k) => k && !lewati.has(k.toLowerCase()));
-  const pakai = kata.length ? kata : nama.split(/\s+/);
-  return (pakai[0][0] + (pakai[1]?.[0] ?? pakai[0][1] ?? "")).toUpperCase();
-}
-
-function Motif({ jenis, tua, muda }: { jenis: number; tua: string; muda: string }) {
+function Motif({ jenis, utama, aksen }: { jenis: number; utama: string; aksen: string }) {
   switch (jenis) {
-    case 0: // roda gigi — lambang koperasi yang paling lazim
+    case 0: // gigi roda
       return (
         <g>
-          {Array.from({ length: 12 }, (_, i) => (
-            <rect key={i} x="30.4" y="3" width="3.2" height="6" rx="1" fill={muda} transform={`rotate(${i * 30} 32 32)`} />
+          {Array.from({ length: 10 }, (_, i) => (
+            <rect key={i} x="30.2" y="8" width="3.6" height="7" rx="1.2" fill={aksen} transform={`rotate(${i * 36} 32 32)`} />
           ))}
-          <circle cx="32" cy="32" r="22" fill="none" stroke={muda} strokeWidth="3" />
+          <circle cx="32" cy="32" r="16" fill="none" stroke={utama} strokeWidth="5" />
+          <circle cx="32" cy="32" r="5" fill={aksen} />
         </g>
       );
-    case 1: // untaian padi di kiri dan kanan
+    case 1: // padi dan kapas
       return (
-        <g stroke={muda} strokeWidth="2.4" strokeLinecap="round" fill="none">
-          <path d="M20 50c-3-10-2-20 3-28" />
-          <path d="M44 50c3-10 2-20-3-28" />
+        <g>
+          <path d="M32 50V26" stroke={utama} strokeWidth="3" strokeLinecap="round" />
           {[0, 1, 2, 3].map((i) => (
             <g key={i}>
-              <path d={`M${21 + i * 0.9} ${44 - i * 7}c-4-1-6-4-6-7 3 0 6 2 7 5`} />
-              <path d={`M${43 - i * 0.9} ${44 - i * 7}c4-1 6-4 6-7-3 0-6 2-7 5`} />
+              <ellipse cx={26 - i * 0.6} cy={42 - i * 6} rx="4.6" ry="2.6" fill={aksen} transform={`rotate(-32 ${26 - i * 0.6} ${42 - i * 6})`} />
+              <ellipse cx={38 + i * 0.6} cy={42 - i * 6} rx="4.6" ry="2.6" fill={utama} transform={`rotate(32 ${38 + i * 0.6} ${42 - i * 6})`} />
             </g>
           ))}
+          <circle cx="32" cy="18" r="4" fill={aksen} />
         </g>
       );
-    case 2: // terasering
+    case 2: // timbangan
       return (
-        <g fill={muda}>
-          <path d="M10 44h44v4H10z" opacity="0.9" />
-          <path d="M15 36h34v4H15z" opacity="0.75" />
-          <path d="M21 28h22v4H21z" opacity="0.6" />
-          <path d="M27 20h10v4H27z" opacity="0.45" />
+        <g stroke={utama} strokeWidth="3" strokeLinecap="round" fill="none">
+          <path d="M32 16v30M20 46h24M16 22h32" />
+          <path d="M8 22l8 12h-16z" fill={aksen} stroke="none" />
+          <path d="M56 22l8 12h-16z" fill={aksen} stroke="none" transform="translate(-8 0)" />
+          <circle cx="32" cy="16" r="3" fill={utama} stroke="none" />
         </g>
       );
-    case 3: // pohon
-      return (
-        <g>
-          <path d="M32 14c9 0 15 7 15 14s-6 13-15 13-15-6-15-13 6-14 15-14z" fill={muda} />
-          <rect x="30" y="38" width="4" height="14" rx="2" fill={tua} />
-          <path d="M22 52h20" stroke={tua} strokeWidth="3" strokeLinecap="round" />
-        </g>
-      );
-    case 4: // matahari terbit di atas lahan
+    case 3: // bintang dalam perisai
       return (
         <g>
-          <circle cx="32" cy="30" r="11" fill={muda} />
-          {Array.from({ length: 8 }, (_, i) => (
-            <rect key={i} x="31" y="10" width="2" height="5" rx="1" fill={muda} transform={`rotate(${i * 45} 32 30)`} />
-          ))}
-          <path d="M12 46h40" stroke={tua} strokeWidth="3" strokeLinecap="round" />
+          <path d="M32 10l18 6v14c0 12-8 19-18 24-10-5-18-12-18-24V16z" fill="none" stroke={utama} strokeWidth="3.5" />
+          <path d="M32 21l3.2 9.6h10.1l-8.2 5.9 3.2 9.6-8.3-6-8.3 6 3.2-9.6-8.2-5.9h10.1z" fill={aksen} />
         </g>
       );
-    default: // aliran air irigasi
+    case 4: // rantai
       return (
-        <g stroke={muda} strokeWidth="3" strokeLinecap="round" fill="none">
-          <path d="M12 26c5-5 10-5 15 0s10 5 15 0 7-4 10-1" />
-          <path d="M12 36c5-5 10-5 15 0s10 5 15 0 7-4 10-1" />
-          <path d="M12 46c5-5 10-5 15 0s10 5 15 0 7-4 10-1" />
+        <g fill="none" stroke={utama} strokeWidth="4">
+          <rect x="8" y="24" width="22" height="16" rx="8" />
+          <rect x="34" y="24" width="22" height="16" rx="8" stroke={aksen} />
+          <rect x="21" y="24" width="22" height="16" rx="8" strokeOpacity="0.55" />
+        </g>
+      );
+    case 5: // bunga teratai
+      return (
+        <g>
+          <path d="M32 14c5 7 5 15 0 22-5-7-5-15 0-22z" fill={utama} />
+          <path d="M32 36C25 32 20 25 19 17c7 2 12 7 13 15z" fill={aksen} />
+          <path d="M32 36c7-4 12-11 13-19-7 2-12 7-13 15z" fill={aksen} />
+          <path d="M32 38C23 38 15 34 10 28c3 11 11 18 22 18s19-7 22-18c-5 6-13 10-22 10z" fill={utama} />
+        </g>
+      );
+    case 6: // pohon beringin
+      return (
+        <g>
+          <path d="M32 12c11 0 19 7 19 15 0 7-6 12-14 13v8h-10v-8c-8-1-14-6-14-13 0-8 8-15 19-15z" fill={aksen} />
+          <path d="M28 40h8v12h-8z" fill={utama} />
+          <path d="M18 52h28" stroke={utama} strokeWidth="4" strokeLinecap="round" />
+        </g>
+      );
+    default: // terasering dan matahari
+      return (
+        <g>
+          <circle cx="32" cy="18" r="8" fill={aksen} />
+          <path d="M12 50h40M16 42h32M21 34h22" stroke={utama} strokeWidth="4.5" strokeLinecap="round" />
         </g>
       );
   }
@@ -101,32 +112,24 @@ function Motif({ jenis, tua, muda }: { jenis: number; tua: string; muda: string 
 export function KoperasiLogo({ nama, className }: { nama: string; className?: string }) {
   const h = hash(nama);
   const p = PALET[h % PALET.length];
-  // Hash terpisah untuk motif. Menurunkannya dari hash yang sama membuat
-  // sebarannya mengelompok: pada sepuluh koperasi contoh hanya tiga dari enam
-  // motif yang pernah muncul.
-  const jenis = hash(`${nama}|motif`) % 6;
-  const kode = inisial(nama);
+  // Hash terpisah untuk motif dan bentuk. Menurunkannya dari hash yang sama
+  // membuat sebarannya mengelompok dan banyak varian tidak pernah muncul.
+  const jenis = hash(`${nama}|motif`) % 8;
+  const bentuk = hash(`${nama}|bentuk`) % 3;
 
   return (
-    <span
-      className={cn("grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl", className)}
-      style={{ backgroundColor: p.dasar }}
-      aria-hidden
-    >
+    <span className={cn("grid size-12 shrink-0 place-items-center overflow-hidden", className)} aria-hidden>
       <svg viewBox="0 0 64 64" className="size-full">
-        <Motif jenis={jenis} tua={p.tua} muda={p.muda} />
-        <text
-          x="32"
-          y="60"
-          textAnchor="middle"
-          fontSize="13"
-          fontWeight="700"
-          letterSpacing="0.5"
-          fill={p.tua}
-          fontFamily="var(--font-judul), sans-serif"
-        >
-          {kode}
-        </text>
+        {bentuk === 0 ? (
+          <circle cx="32" cy="32" r="31" fill={p.bg} stroke={p.utama} strokeOpacity="0.25" strokeWidth="2" />
+        ) : bentuk === 1 ? (
+          <path d="M32 1l29 9.5v22C61 50 48 59.5 32 63 16 59.5 3 50 3 32.5v-22z" fill={p.bg} stroke={p.utama} strokeOpacity="0.25" strokeWidth="2" />
+        ) : (
+          <rect x="1" y="1" width="62" height="62" rx="16" fill={p.bg} stroke={p.utama} strokeOpacity="0.25" strokeWidth="2" />
+        )}
+        <g transform="translate(32 33) scale(0.76) translate(-32 -33)">
+          <Motif jenis={jenis} utama={p.utama} aksen={p.aksen} />
+        </g>
       </svg>
     </span>
   );

@@ -3,6 +3,7 @@
 import { tr, trTerm } from "@/lib/i18n";
 import { ArrowRight, Bot, Check, ChevronDown, ExternalLink, FileCode2, HandCoins, Landmark, LockKeyhole, Sprout, Wheat } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { AddressLink, StatusBadge } from "@/components/common";
 import { Reveal } from "@/components/scroll";
 import { Card, CardTitle, cn, Loading, PageBody, PageHero, SectionTitle, Stat } from "@/components/ui";
@@ -54,6 +55,9 @@ const flow = () => [
  * delapan proyek atau lebih, menampilkan lima kolom sekaligus membuat
  * daftarnya terlalu padat untuk dipindai.
  */
+/** Jumlah proyek yang tampil sebelum tombol "lihat lainnya" ditekan. */
+const BATAS = 4;
+
 function ProjectRow({ p }: { p: Project }) {
   const c = p.summary;
   const { data: meta } = useIpfsJson<CampaignMetadata>(c.metadataCID);
@@ -108,6 +112,7 @@ function ProjectRow({ p }: { p: Project }) {
 
 export default function TransparencyPage() {
   const { data, isLoading } = useTransparency();
+  const [semua, setSemua] = useState(false);
   const { data: agent } = useAgentProfile();
   const t = data?.totals;
   const FLOWS = flow();
@@ -238,9 +243,24 @@ export default function TransparencyPage() {
                   <span>{tr("Proyek · klik untuk rinciannya", "Project · click for details")}</span>
                   <span>{tr("Didanai", "Funded")}</span>
                 </div>
-                {data.projects.map((p) => (
+                {/* Empat proyek dulu. Sisanya di balik satu tombol supaya
+                    halamannya tidak memanjang jauh ke bawah. */}
+                {(semua ? data.projects : data.projects.slice(0, BATAS)).map((p) => (
                   <ProjectRow key={p.summary.address} p={p} />
                 ))}
+                {data.projects.length > BATAS && (
+                  <button
+                    type="button"
+                    onClick={() => setSemua((v) => !v)}
+                    aria-expanded={semua}
+                    className="flex w-full items-center justify-center gap-2 border-t border-garis py-3 text-sm font-semibold text-daun transition hover:text-daun-tua"
+                  >
+                    {semua
+                      ? tr("Tampilkan lebih sedikit", "Show fewer")
+                      : tr(`Lihat ${data.projects.length - BATAS} proyek lainnya`, `See ${data.projects.length - BATAS} more projects`)}
+                    <ChevronDown className={cn("size-4 transition-transform duration-200", semua && "rotate-180")} aria-hidden />
+                  </button>
+                )}
               </>
             )}
           </Card>
