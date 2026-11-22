@@ -1,18 +1,26 @@
-import Image from "next/image";
-import foto from "@/public/hero/sidrap.jpg";
+import Image, { type StaticImageData } from "next/image";
+import lahan from "@/public/hero/sidrap.jpg";
 
 /**
- * Siluet lahan dari foto sungguhan, untuk latar kepala halaman proyek.
+ * Siluet dari foto sungguhan untuk latar kepala halaman.
  *
- * Bedanya dengan siluet di halaman koperasi: yang itu digambar sebagai SVG
- * karena bangunannya generik, sedangkan di sini yang ingin ditunjukkan adalah
- * lahan nyata, lengkap dengan petani dan sapinya. Fotonya sumber yang sama
- * dengan sampul proyek Sidrap (Wikimedia Commons, lihat docs/demo-photos).
- *
- * Supaya tetap jadi latar dan bukan gambar utama, fotonya dibuat kelabu,
- * kontrasnya dinaikkan sampai tinggal bentuknya, lalu dipudarkan ke atas.
+ * Fotonya dibuat kelabu, kontrasnya dinaikkan sampai tinggal bentuknya, lalu
+ * dipudarkan ke atas, jadi ia membawa suasana tanpa ikut bersaing dengan
+ * judul di depannya. Dipakai halaman proyek (lahan yang sedang dibajak) dan
+ * halaman koperasi (lumbung desa), dengan foto yang berbeda tapi perlakuan
+ * yang sama persis.
  */
-export function SiluetLahan() {
+export function SiluetLahan({
+  foto = lahan,
+  fokus = "50% 65%",
+  kuat = 0.22,
+}: {
+  foto?: StaticImageData;
+  /** Titik fokus object-position; dipakai memilih bagian foto yang terbaca. */
+  fokus?: string;
+  /** Kepekatan siluet. Foto berlangit luas perlu angka lebih tinggi. */
+  kuat?: number;
+}) {
   return (
     <div
       className="pointer-events-none absolute inset-x-0 bottom-0 h-[clamp(11rem,32vh,18rem)] [mask-image:linear-gradient(to_top,black_42%,transparent)]"
@@ -24,7 +32,8 @@ export function SiluetLahan() {
         fill
         sizes="100vw"
         placeholder="blur"
-        className="object-cover object-[50%_65%] opacity-[0.22] grayscale contrast-[1.35] brightness-[0.88]"
+        style={{ objectPosition: fokus, opacity: kuat }}
+        className="object-cover grayscale brightness-[0.88] contrast-[1.35]"
       />
     </div>
   );

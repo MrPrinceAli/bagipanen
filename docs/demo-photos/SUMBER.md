@@ -15,6 +15,8 @@ Foto berlisensi bebas dari [Wikimedia Commons](https://commons.wikimedia.org), d
 
 Foto hero di beranda (`web/public/hero-lahan.jpg`) adalah potongan landscape dari `lahan-awal.jpg`. Atribusinya tercantum di footer situs.
 
+Latar siluet kepala halaman memakai dua foto: `web/public/hero/sidrap.jpg` (membajak sawah, di halaman Proyek) dan `web/public/hero/koperasi-lumbung.jpg` (di halaman Koperasi). Yang kedua dari [Lepubung Lepoq Lung Anai.JPG](https://commons.wikimedia.org/wiki/File:Lepubung_Lepoq_Lung_Anai.JPG) oleh Ezagren, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), lumbung desa di Lung Anai, Kalimantan Timur. Keduanya ditampilkan kelabu dan transparan sebagai latar, bukan sebagai foto utama.
+
 Latar hero beranda yang berganti-ganti memakai salinan beresolusi tinggi dari sampul delapan proyek contoh, ada di `web/public/hero/` (lebar sampai 3.072 px, dibatasi resolusi sumbernya). Sampul yang sama di IPFS hanya 1.280 px — cukup untuk kartu proyek, tetapi lembek saat direntangkan penuh layar. Sumber, pembuat, dan lisensinya sama persis dengan tabel sampul di bawah.
 
 ## Cara pakai

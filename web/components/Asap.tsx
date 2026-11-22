@@ -156,11 +156,19 @@ export function AsapProvider({ children }: { children: ReactNode }) {
   const kanvas = useRef<HTMLCanvasElement | null>(null);
   const jalan = useRef(false);
   const [aktif, setAktif] = useState(false);
+  // Kanvas hanya menadah klik sampai rutenya benar-benar berganti. Kalau ia
+  // menadah sepanjang animasi, halaman baru sudah terlihat tapi menolak
+  // disentuh selama lebih dari tiga detik, dan itu terasa berat.
+  const [menadah, setMenadah] = useState(false);
 
   const selimuti = useCallback<Selimut>((asal, lalu) => {
     const c = kanvas.current;
     const kurangGerak = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!c || kurangGerak || jalan.current) {
+    // Sedang berjalan: klik kedua diabaikan saja. Meneruskannya ke `lalu()`
+    // akan melompat ke halaman tujuan tanpa asap, dan itu terbaca sebagai
+    // kedipan.
+    if (jalan.current) return;
+    if (!c || kurangGerak) {
       lalu();
       return;
     }
@@ -213,6 +221,7 @@ export function AsapProvider({ children }: { children: ReactNode }) {
 
     jalan.current = true;
     setAktif(true);
+    setMenadah(true);
 
     const mulai = performance.now();
     let sebelum = mulai;
@@ -234,11 +243,15 @@ export function AsapProvider({ children }: { children: ReactNode }) {
       if (!pindah && lewat >= MAJU_MS) {
         pindah = true;
         lalu();
+        // Halaman tujuan sudah dipasang: lepas tadahan kliknya di sini, jangan
+        // menunggu asapnya habis.
+        setMenadah(false);
       }
       if (tahap <= 0) {
         ctx.clearRect(0, 0, w, h);
         jalan.current = false;
         setAktif(false);
+        setMenadah(false);
         return;
       }
 
@@ -307,7 +320,7 @@ export function AsapProvider({ children }: { children: ReactNode }) {
       <canvas
         ref={kanvas}
         aria-hidden
-        className={cn("fixed inset-0 z-[95]", aktif ? "pointer-events-auto" : "pointer-events-none opacity-0")}
+        className={cn("fixed inset-0 z-[95]", aktif ? "" : "opacity-0", menadah ? "pointer-events-auto" : "pointer-events-none")}
       />
     </AsapCtx.Provider>
   );
