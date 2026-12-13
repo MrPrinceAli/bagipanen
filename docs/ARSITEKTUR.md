@@ -28,7 +28,7 @@ Tiga bagian yang berdiri sendiri, bertemu di chain:
 ```
 ┌─────────────────────┐     ┌──────────────────────┐     ┌─────────────────────┐
 │  web/  (Next.js)    │     │  BSC Testnet (97)    │     │  agent/  (Node.js)  │
-│  Vercel             │     │                      │     │  GitLab CI          │
+│  Vercel             │     │                      │     │  GitHub Actions     │
 │                     │     │  CampaignFactory     │     │                     │
 │  - 14 halaman       │◄───►│  HarvestCampaign ×N  │◄───►│  pipeline 7 langkah │
 │  - 6 API route      │     │  ReputationBook      │     │  baca ProofSubmitted│
@@ -59,7 +59,7 @@ Yang penting dari gambar itu: **web dan agen tidak pernah saling bicara langsung
 | Kontrak | Solidity 0.8.24 + OpenZeppelin v5, Foundry | `forge test` cepat, dan OZ v5 sudah pakai `Ownable(msg.sender)` eksplisit |
 | Stablecoin | MockUSDT, 18 desimal | token demo; `mint` terbuka maks 10.000 per panggilan |
 | Web | Next.js App Router, React, Tailwind, wagmi v2 + RainbowKit | Vercel gratis, dan wagmi menangani MetaMask + connector buatan sendiri |
-| Agen | Node.js 20 + TypeScript + viem | satu proses, bisa jalan di laptop maupun GitLab CI tanpa perubahan |
+| Agen | Node.js 20 + TypeScript + viem | satu proses, bisa jalan di laptop maupun GitHub Actions tanpa perubahan |
 | Penilaian foto | Gemini Flash (vision), `responseSchema` | paket gratis, output JSON terstruktur |
 | Cuaca | Open-Meteo | gratis, tanpa API key |
 | Penyimpanan | IPFS lewat Pinata | foto dan putusan harus bisa diperiksa siapa saja |
@@ -357,7 +357,7 @@ Tiga berkas state di `agent/data/`, semua ditulis atomik (tulis ke `.tmp` lalu r
 
 `state.json` menyimpan `genesisHash` karena kalau chain lokal di-restart, hash genesis-nya berubah — dan state lama jadi tidak sahih. Agen mendeteksinya lalu membuang semuanya dan mulai ulang, bukan membaca blok yang tidak ada hubungannya.
 
-**Cold start** menyelesaikan masalah khusus. Runner GitLab CI kadang mulai tanpa cache. Kalau agen lalu membaca ulang semua bukti dari awal, ia akan memanggil Gemini puluhan kali dan mencoba menulis putusan untuk milestone yang sudah lama selesai. `rememberIfDecided()` menanganinya: untuk bukti yang sudah diputus, ia **hanya mengunduh foto dan menyimpan sidik jarinya**, tanpa memanggil Gemini dan tanpa transaksi ([agent/src/index.ts:99-109](../agent/src/index.ts#L99-L109)). Deteksi duplikat tetap bekerja, biaya nol.
+**Cold start** menyelesaikan masalah khusus. Runner GitHub Actions kadang mulai tanpa cache. Kalau agen lalu membaca ulang semua bukti dari awal, ia akan memanggil Gemini puluhan kali dan mencoba menulis putusan untuk milestone yang sudah lama selesai. `rememberIfDecided()` menanganinya: untuk bukti yang sudah diputus, ia **hanya mengunduh foto dan menyimpan sidik jarinya**, tanpa memanggil Gemini dan tanpa transaksi ([agent/src/index.ts:99-109](../agent/src/index.ts#L99-L109)). Deteksi duplikat tetap bekerja, biaya nol.
 
 **Kegagalan** ditangani bertingkat: 3 percobaan dengan jeda 15 detik → kalau masih gagal, masuk `deferred.json` dengan jeda bertambah. Tapi kalau kontraknya yang **revert**, bukti langsung dibuang dari antrean — revert berarti keadaan sudah berubah, mengulang tidak ada gunanya (`isContractRevert`).
 
@@ -479,9 +479,9 @@ Batas platform Vercel ±4,5 MB lebih ketat dari batas aplikasi 5 MB, jadi di pro
 
 ### 7.5 Pemicu agen
 
-Kuota GitLab Free hanya 400 menit komputasi per bulan dan satu jadwal dibatasi 24 pipeline per hari, jadi agen tidak bisa dijadwalkan tiap beberapa menit seperti dulu di GitHub Actions. Menunggu jadwal 6 jam jelas terlalu lama untuk demo langsung.
+GitHub Actions cron punya jadwal `*/5 * * * *`, tapi GitHub sering menundanya — dalam praktiknya bisa beberapa jam di jam sibuk. Untuk demo langsung itu terlalu lama.
 
-`/api/agent-wake` menyelesaikannya ([web/app/api/agent-wake/route.ts](../web/app/api/agent-wake/route.ts)): setelah petani mengirim foto, web memicu pipeline agen saat itu juga lewat pipeline trigger token GitLab. Inilah jalur utamanya, bukan pelengkap. Pengamannya:
+`/api/agent-wake` menyelesaikannya ([web/app/api/agent-wake/route.ts](../web/app/api/agent-wake/route.ts)): setelah petani mengirim foto, web memicu workflow agen saat itu juga lewat `workflow_dispatch`. Pengamannya:
 
 - memicu **hanya kalau** kontrak resmi itu benar-benar punya bukti yang menunggu putusan (`m.status === ProofSubmitted && !m.aiDecided`);
 - dilewati kalau agen sudah `queued` atau `in_progress` — tidak menumpuk run;
@@ -557,7 +557,7 @@ BagiPanen/
 │   ├── erc8004-notes.md    riset registri, sumber primer
 │   └── acceptance.md       hasil uji lokal & testnet
 └── .github/workflows/
-    ├── .gitlab-ci.yml      agen (dipicu web + jadwal 6 jam) & snapshot log
+    ├── agent.yml           agen tiap ~5 menit + workflow_dispatch
     └── log-snapshot.yml    snapshot log berkala
 ```
 
@@ -632,7 +632,7 @@ Daftar ini bagian dari dokumen, bukan lampiran. Arsitektur yang menyembunyikan b
 
 - **mUSDT token demo**, bisa di-mint siapa saja maks 10.000 per panggilan.
 - **Latensi putusan ±30–50 detik** di testnet. Penyebab utamanya paket gratis Gemini (503/429 lalu pindah model). Di mode lokal dengan MockVision, ≤ 30 detik.
-- **Jadwal GitLab hanya jaring pengaman.** Kuota gratisnya membatasi jadwal ke tiap 6 jam, jadi `/api/agent-wake` yang jadi tumpuan, bukan jadwalnya.
+- **Cron GitHub Actions tidak tepat waktu.** Jadwalnya `*/5`, praktiknya bisa tertunda jauh. Untuk demo langsung, `/api/agent-wake` yang jadi tumpuan.
 - **Foto demo dari Wikimedia Commons** (CC, sumber dicatat di `docs/demo-photos/SUMBER.md`). Bukan foto lapangan, jadi tidak punya EXIF — agen mencatat "EXIF tidak ada" tanpa menolak, sesuai aturan. EXIF tidak pernah dipalsukan.
 - **Registri ERC-8004 bisa di-upgrade** oleh pemiliknya, dan spesifikasinya masih status Draft. ABI bisa berubah. `isAgent` sengaja memakai `try/catch` agar kegagalan menutup pintu, bukan membukanya.
 - **Unggahan di Vercel ±4,5 MB**, lebih ketat dari batas aplikasi 5 MB.

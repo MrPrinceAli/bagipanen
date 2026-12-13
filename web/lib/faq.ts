@@ -81,7 +81,7 @@ const groups = (): Group[] => [
       },
       {
         q: tr("Kenapa putusan agen kadang butuh beberapa menit?", "Why does the agent's verdict sometimes take a few minutes?"),
-        a: tr("Begitu fotonya masuk, web langsung membangunkan agen di GitLab CI, jadi biasanya putusannya keluar di bawah satu menit. Kalau pemicunya gagal, ada jadwal cadangan tiap 6 jam. Selama agen belum menjawab, status buktinya tetap “Bukti masuk”, dan koperasi tetap boleh memutuskan lebih dulu.", "As soon as the photo arrives, the site wakes the agent on GitLab CI, so the verdict usually lands in under a minute. If that trigger fails, a fallback schedule runs every 6 hours. While it waits, the proof stays at “Proof submitted”, and the cooperative may decide first."),
+        a: tr("Agen dijalankan GitHub Actions setiap ±5 menit sekali, dan jadwal itu kadang meleset beberapa menit. Selama agen belum menjawab, status buktinya tetap “Bukti masuk”, dan koperasi tetap boleh memutuskan lebih dulu.", "The agent runs on GitHub Actions about every 5 minutes, and the schedule is sometimes late. While it waits, the proof stays at “Proof submitted”, and the cooperative may decide first."),
       },
       {
         q: tr("Data disimpan di mana?", "Where is the data stored?"),
