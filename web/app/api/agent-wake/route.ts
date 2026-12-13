@@ -10,6 +10,7 @@ export const runtime = "nodejs";
 const PROOF_SUBMITTED = 1;
 const WORKFLOW = "agent.yml";
 const MIN_INTERVAL_MS = 45_000;
+const STALE_QUEUE_MS = 15 * 60_000; // run antre lebih tua dari ini dianggap macet
 let lastDispatch = 0;
 
 /**
@@ -51,11 +52,17 @@ export async function POST(request: Request) {
     });
 
   // Jangan menumpuk run: jika agen sudah mengantre/berjalan, run itu akan memproses bukti ini.
+  // Run "queued" yang lebih tua dari STALE_QUEUE_MS diabaikan: GitHub kadang menyisakan run
+  // antre yang tidak pernah jalan dan tidak bisa dibatalkan, dan run seperti itu tidak boleh
+  // menahan pemicu selamanya.
   for (const status of ["queued", "in_progress"]) {
-    const res = await gh(`/runs?status=${status}&per_page=1`);
-    if (res.ok && ((await res.json()) as { total_count?: number }).total_count) {
-      return Response.json({ dispatched: false, reason: "agen sedang berjalan" });
-    }
+    const res = await gh(`/runs?status=${status}&per_page=10`);
+    if (!res.ok) continue;
+    const { workflow_runs = [] } = (await res.json()) as { workflow_runs?: { created_at: string }[] };
+    const live = workflow_runs.some(
+      (r) => status === "in_progress" || Date.now() - Date.parse(r.created_at) < STALE_QUEUE_MS,
+    );
+    if (live) return Response.json({ dispatched: false, reason: "agen sedang berjalan" });
   }
   const res = await gh("/dispatches", { method: "POST", body: JSON.stringify({ ref: "main" }) });
   if (!res.ok) return Response.json({ error: `GitHub menolak pemicu (HTTP ${res.status}).` }, { status: 502 });
