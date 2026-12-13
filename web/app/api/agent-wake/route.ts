@@ -14,7 +14,7 @@ let lastDispatch = 0;
 
 /**
  * POST /api/agent-wake — body { campaign }. Dipanggil web setelah petani mengirim foto bukti:
- * memicu workflow agen di GitHub Actions saat itu juga, tanpa menunggu jadwal ±5 menit.
+ * memicu workflow agen di GitHub Actions saat itu juga, tanpa menunggu jadwal cadangan ±30 menit.
  * Aman dipanggil siapa saja: hanya memicu jika kontrak resmi itu benar-benar punya bukti yang
  * menunggu putusan agen, dan dilewati bila agen sudah berjalan/mengantre.
  * Butuh GITHUB_DISPATCH_TOKEN (fine-grained PAT, repo ini saja, izin Actions: read & write).

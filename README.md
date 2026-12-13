@@ -57,7 +57,7 @@ BagiPanen adalah platform pendanaan modal tanam untuk petani Indonesia di BNB Ch
 | 🌐 **Demo web** | **[bagipanen.vercel.app](https://bagipanen.vercel.app)** (BSC testnet) |
 | 🤖 **Agen AI** | [#2544 di IdentityRegistry ERC-8004](https://testnet.bscscan.com/address/0x8004A818BFB912233c491871b3d84c89A494BD9e) · halaman `/agent` di demo |
 | 📜 **Kontrak** | [CampaignFactory di BscScan](https://testnet.bscscan.com/address/0xDaAAb760e8ba84dFBB209a1ec944875d71584809#code) · [daftar lengkap](#alamat-kontrak) |
-| ⚙️ **Agen di cloud** | [GitHub Actions · Agen AI verifikator](https://github.com/MrPrinceAli/bagipanen/actions/workflows/agent.yml) (tiap ±5 menit, log publik) |
+| ⚙️ **Agen di cloud** | [GitHub Actions · Agen AI verifikator](https://github.com/MrPrinceAli/bagipanen/actions/workflows/agent.yml) (dibangunkan tiap foto bukti masuk, cadangan tiap ±30 menit, log publik) |
 | ✅ **Hasil uji** | [docs/acceptance.md](docs/acceptance.md) (lokal & BSC testnet) |
 
 <details>
@@ -328,7 +328,7 @@ Semua layanan memakai paket gratis. Daftar variabelnya ada di [.env.example](.en
 
 ### Agen di cloud (GitHub Actions)
 
-[`.github/workflows/agent.yml`](.github/workflows/agent.yml) membangunkan agen setiap ±5 menit untuk **satu putaran** (`npm start -- --once`): membaca bukti baru di chain, menilainya, mencatat putusan, lalu berhenti. Gratis untuk repo publik dan tidak bergantung pada laptop siapa pun.
+[`.github/workflows/agent.yml`](.github/workflows/agent.yml) membangunkan agen setiap ±30 menit sebagai cadangan, untuk **satu putaran** (`npm start -- --once`): membaca bukti baru di chain, menilainya, mencatat putusan, lalu berhenti. Gratis untuk repo publik dan tidak bergantung pada laptop siapa pun.
 
 - **State antar-run** (blok terakhir, sidik jari foto, antrean ulang) disimpan dengan cache Actions. Kalau cache kosong, agen memulihkan sidik jari foto lama langsung dari chain + IPFS tanpa memanggil Gemini, jadi deteksi foto daur ulang tetap jalan.
 - **Secrets** (Settings → Secrets and variables → Actions): `AGENT_PRIVATE_KEY`, `GEMINI_API_KEY`, `PINATA_JWT`, `IPFS_GATEWAY`, `BSC_TESTNET_RPC`, `LOGS_RPC` (RPC log berkunci, juga dipakai workflow snapshot). Model bisa diatur lewat *variables* `GEMINI_MODEL` dan `GEMINI_FALLBACK_MODELS`.
@@ -360,7 +360,7 @@ Hasil uji acceptance per butir PRD, di lokal dan BSC testnet, ada di [docs/accep
 
 ## 📝 Catatan jujur
 
-- **Agen AI berjalan di GitHub Actions setiap ±5 menit**, bukan terus-menerus. Jadwal GitHub kadang terlambat beberapa menit, jadi putusan bisa datang 5–15 menit setelah foto dikirim; selama itu bukti berstatus "Bukti dikirim" dan koperasi tetap bisa memutuskan lebih dulu. Untuk demo langsung, agen yang sama bisa dijalankan di laptop (`npm run dev:agent`) dengan jeda ±10 detik.
+- **Agen AI berjalan di GitHub Actions, bukan terus-menerus.** Saat foto dikirim lewat web dan `GITHUB_DISPATCH_TOKEN` terisi, agen langsung dibangunkan. Selain itu ada jadwal cadangan tiap ±30 menit yang kadang terlambat, jadi bukti yang terlewat pemicu bisa menunggu 30 menit atau lebih; selama itu bukti berstatus "Bukti dikirim" dan koperasi tetap bisa memutuskan lebih dulu. Untuk demo langsung, agen yang sama bisa dijalankan di laptop (`npm run dev:agent`) dengan jeda ±10 detik.
 - **Latensi putusan di testnet ±30–50 detik** (target PRD ≤ 30 detik tercapai di mode lokal). Penyebab utamanya Gemini paket gratis: model utama sering sibuk (503) atau kuota hariannya habis (429), sehingga agen pindah ke model cadangan. Rinciannya ada di [docs/acceptance.md](docs/acceptance.md#bsc-testnet-gelombang-8).
 - **Foto demo diambil dari Wikimedia Commons** (berlisensi CC, sumbernya dicatat). Foto ini bukan foto lapangan asli dan tidak punya EXIF. Agen mencatat "EXIF tidak ada" tanpa menolak, sesuai aturan PRD. Data EXIF tidak pernah dipalsukan.
 - **mUSDT adalah token demo** yang bisa di-mint siapa saja (maks 10.000 per panggilan). Admin memakai satu wallet (multisig ada di roadmap).

@@ -1,12 +1,14 @@
-# Agen AI verifikator di cloud: GitHub membangunkan agen setiap ~5 menit untuk satu putaran
-# (baca bukti baru di BSC testnet → nilai → catat putusan onchain), jadi tidak bergantung laptop.
+# Agen AI verifikator di cloud. Jalur utamanya /api/agent-wake, yang memicu workflow ini begitu
+# petani mengirim foto bukti. Jadwal di bawah adalah cadangan tiap ~30 menit (menit ke-7 dan ke-37,
+# menghindari antrean padat GitHub di awal jam) untuk bukti yang terlewat pemicu. Tiap putaran
+# membaca bukti baru di BSC testnet, menilainya, lalu mencatat putusan onchain, jadi tidak bergantung laptop.
 # State agen (blok terakhir, sidik jari foto, antrean ulang) disimpan antar-run dengan cache Actions.
 # Rahasia diisi di Settings → Secrets and variables → Actions (lihat README, bagian Agen di cloud).
 name: Agen AI verifikator
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 concurrency:

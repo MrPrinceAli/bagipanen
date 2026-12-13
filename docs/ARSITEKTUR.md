@@ -479,7 +479,7 @@ Batas platform Vercel ±4,5 MB lebih ketat dari batas aplikasi 5 MB, jadi di pro
 
 ### 7.5 Pemicu agen
 
-GitHub Actions cron punya jadwal `*/5 * * * *`, tapi GitHub sering menundanya — dalam praktiknya bisa beberapa jam di jam sibuk. Untuk demo langsung itu terlalu lama.
+GitHub Actions cron punya jadwal cadangan `7,37 * * * *` (±30 menit), tapi GitHub sering menundanya — dalam praktiknya bisa beberapa jam di jam sibuk. Untuk demo langsung itu terlalu lama.
 
 `/api/agent-wake` menyelesaikannya ([web/app/api/agent-wake/route.ts](../web/app/api/agent-wake/route.ts)): setelah petani mengirim foto, web memicu workflow agen saat itu juga lewat `workflow_dispatch`. Pengamannya:
 
@@ -557,7 +557,7 @@ BagiPanen/
 │   ├── erc8004-notes.md    riset registri, sumber primer
 │   └── acceptance.md       hasil uji lokal & testnet
 └── .github/workflows/
-    ├── agent.yml           agen tiap ~5 menit + workflow_dispatch
+    ├── agent.yml           agen cadangan tiap ~30 menit + workflow_dispatch
     └── log-snapshot.yml    snapshot log berkala
 ```
 
@@ -632,7 +632,7 @@ Daftar ini bagian dari dokumen, bukan lampiran. Arsitektur yang menyembunyikan b
 
 - **mUSDT token demo**, bisa di-mint siapa saja maks 10.000 per panggilan.
 - **Latensi putusan ±30–50 detik** di testnet. Penyebab utamanya paket gratis Gemini (503/429 lalu pindah model). Di mode lokal dengan MockVision, ≤ 30 detik.
-- **Cron GitHub Actions tidak tepat waktu.** Jadwalnya `*/5`, praktiknya bisa tertunda jauh. Untuk demo langsung, `/api/agent-wake` yang jadi tumpuan.
+- **Cron GitHub Actions tidak tepat waktu.** Jadwal cadangannya `7,37` (±30 menit), praktiknya bisa tertunda jauh. Untuk demo langsung, `/api/agent-wake` yang jadi tumpuan.
 - **Foto demo dari Wikimedia Commons** (CC, sumber dicatat di `docs/demo-photos/SUMBER.md`). Bukan foto lapangan, jadi tidak punya EXIF — agen mencatat "EXIF tidak ada" tanpa menolak, sesuai aturan. EXIF tidak pernah dipalsukan.
 - **Registri ERC-8004 bisa di-upgrade** oleh pemiliknya, dan spesifikasinya masih status Draft. ABI bisa berubah. `isAgent` sengaja memakai `try/catch` agar kegagalan menutup pintu, bukan membukanya.
 - **Unggahan di Vercel ±4,5 MB**, lebih ketat dari batas aplikasi 5 MB.
