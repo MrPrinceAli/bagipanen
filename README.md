@@ -1,12 +1,12 @@
 <div align="center">
 
-<a href="https://bagipanen.vercel.app"><img src="docs/assets/banner.svg" alt="BagiPanen — Tanpa ijon, tanpa tengkulak. Hasil panen dibagi smart contract." width="100%"></a>
+<a href="https://bagipanen.ai.id"><img src="docs/assets/banner.svg" alt="BagiPanen — Tanpa ijon, tanpa tengkulak. Hasil panen dibagi smart contract." width="100%"></a>
 
 <h3>Modal tanam yang adil untuk petani, transparan untuk investor, diverifikasi AI, tercatat onchain.</h3>
 
 <p>
-<a href="https://bagipanen.vercel.app"><img src="https://img.shields.io/badge/demo-live-e6b043?style=for-the-badge&logo=vercel&logoColor=0b1d15" alt="Demo live"></a>
-<a href="https://bagipanen.vercel.app/coba"><img src="https://img.shields.io/badge/coba%20sebagai-juri-3d855d?style=for-the-badge" alt="Panduan juri"></a>
+<a href="https://bagipanen.ai.id"><img src="https://img.shields.io/badge/demo-live-e6b043?style=for-the-badge&logo=vercel&logoColor=0b1d15" alt="Demo live"></a>
+<a href="https://bagipanen.ai.id/coba"><img src="https://img.shields.io/badge/coba%20sebagai-juri-3d855d?style=for-the-badge" alt="Panduan juri"></a>
 <a href="https://testnet.bscscan.com/address/0xDaAAb760e8ba84dFBB209a1ec944875d71584809#code"><img src="https://img.shields.io/badge/BNB%20Smart%20Chain-Testnet-F0B90B?style=for-the-badge&logo=binance&logoColor=white" alt="BNB Smart Chain Testnet"></a>
 <a href="https://testnet.bscscan.com/address/0x8004A818BFB912233c491871b3d84c89A494BD9e"><img src="https://img.shields.io/badge/ERC--8004-agen%20%232544-0b1d15?style=for-the-badge" alt="ERC-8004 agent #2544"></a>
 </p>
@@ -33,7 +33,7 @@
 <img src="https://img.shields.io/badge/RWA-stablecoin-e6b043" alt="RWA stablecoin">
 </p>
 
-<b><a href="https://bagipanen.vercel.app">Demo</a></b> ·
+<b><a href="https://bagipanen.ai.id">Demo</a></b> ·
 <a href="#-coba-sekarang-untuk-juri">Coba sekarang</a> ·
 <a href="#-masalah--solusi">Masalah &amp; solusi</a> ·
 <a href="#%EF%B8%8F-arsitektur">Arsitektur</a> ·
@@ -54,7 +54,7 @@ BagiPanen adalah platform pendanaan modal tanam untuk petani Indonesia di BNB Ch
 
 | | |
 | --- | --- |
-| 🌐 **Demo web** | **[bagipanen.vercel.app](https://bagipanen.vercel.app)** (BSC testnet) |
+| 🌐 **Demo web** | **[bagipanen.ai.id](https://bagipanen.ai.id)** (BSC testnet) |
 | 🤖 **Agen AI** | [#2544 di IdentityRegistry ERC-8004](https://testnet.bscscan.com/address/0x8004A818BFB912233c491871b3d84c89A494BD9e) · halaman `/agent` di demo |
 | 📜 **Kontrak** | [CampaignFactory di BscScan](https://testnet.bscscan.com/address/0xDaAAb760e8ba84dFBB209a1ec944875d71584809#code) · [daftar lengkap](#alamat-kontrak) |
 | ⚙️ **Agen di cloud** | [GitHub Actions · Agen AI verifikator](https://github.com/MrPrinceAli/bagipanen/actions/workflows/agent.yml) (dibangunkan tiap foto bukti masuk, cadangan tiap ±30 menit, log publik) |
@@ -63,7 +63,7 @@ BagiPanen adalah platform pendanaan modal tanam untuk petani Indonesia di BNB Ch
 <details>
 <summary><b>English summary</b></summary>
 
-BagiPanen is a crop-funding dApp on BNB Chain. Investors fund one growing season of a smallholder farmer with a stablecoin (MockUSDT on testnet). The money sits in a per-campaign escrow contract and is released in three tranches (planting 40%, growing 35%, pre-harvest 25%) only when **both** an AI agent and the farmer's cooperative approve a field photo. The AI agent has an on-chain identity in the official **ERC-8004 Identity Registry** (agent #2544), and cooperatives rate each of its verdicts in the official **ERC-8004 Reputation Registry**. It checks EXIF GPS/date, duplicate photos, 14-day weather (Open-Meteo), and asks **Gemini** to assess the photo. Each verdict is stored as JSON on IPFS (Pinata). After harvest, the contract repays investors' principal first, then splits profit 55% farmer / 40% investors / 5% reserve pool. Every season builds an on-chain **farmer report card** that can serve as an alternative credit history. The UI is in Indonesian. It is live on BSC testnet with all contracts verified; the AI agent runs autonomously in the cloud (GitHub Actions, every ~5 minutes), and eight demo projects across Indonesia cover every state, including failed funding (100% refund) and crop failure (reserve-pool compensation).
+BagiPanen is a crop-funding dApp on BNB Chain. Investors fund one growing season of a smallholder farmer with a stablecoin (MockUSDT on testnet). The money sits in a per-campaign escrow contract and is released in three tranches (planting 40%, growing 35%, pre-harvest 25%) only when **both** an AI agent and the farmer's cooperative approve a field photo. The AI agent has an on-chain identity in the official **ERC-8004 Identity Registry** (agent #2544), and cooperatives rate each of its verdicts in the official **ERC-8004 Reputation Registry**. It checks EXIF GPS/date, duplicate photos, 14-day weather (Open-Meteo), and asks **Gemini** to assess the photo. Each verdict is stored as JSON on IPFS (Pinata). After harvest, the contract repays investors' principal first, then splits profit 55% farmer / 40% investors / 5% reserve pool. Every season builds an on-chain **farmer report card** that can serve as an alternative credit history. The UI is in Indonesian. It is live on BSC testnet with all contracts verified; the AI agent runs autonomously in the cloud (GitHub Actions: woken as soon as a proof photo is submitted, with a backup run about every 30 minutes), and eight demo projects across Indonesia cover every state, including failed funding (100% refund) and crop failure (reserve-pool compensation).
 </details>
 
 ## 📸 Tampilan
@@ -77,8 +77,12 @@ BagiPanen is a crop-funding dApp on BNB Chain. Investors fund one growing season
 <td width="50%"><img src="docs/assets/agent.png" alt="Agen AI"><br><sub><b>Agen AI #2544</b>: identitas ERC-8004 + putusan publik</sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/assets/proyek.png" alt="Daftar proyek tanam"><br><sub><b>Proyek tanam</b>: saring menurut status, komoditas, dan provinsi</sub></td>
+<td width="50%"><img src="docs/assets/transparansi.png" alt="Halaman transparansi"><br><sub><b>Transparansi</b>: aliran dana dibaca langsung dari kontrak</sub></td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/assets/rapor.png" alt="Rapor Petani"><br><sub><b>Rapor Petani</b>: riwayat kredit alternatif onchain</sub></td>
-<td width="50%" align="center"><img src="docs/assets/mobile.png" alt="Tampilan mobile" width="230"><br><sub>Mobile-first</sub></td>
+<td width="50%" align="center"><img src="docs/assets/mobile.png" alt="Tampilan mobile" width="230"><br><sub><b>Mobile-first</b>: halaman proyek di HP</sub></td>
 </tr>
 </table>
 
@@ -86,23 +90,23 @@ BagiPanen is a crop-funding dApp on BNB Chain. Investors fund one growing season
 
 Yang dibutuhkan: MetaMask dan sedikit tBNB untuk gas. **Tidak ada uang sungguhan:** semua berjalan di BSC testnet dengan stablecoin demo (mUSDT).
 
-> Panduan interaktif dengan centang otomatis per langkah: **[bagipanen.vercel.app/coba](https://bagipanen.vercel.app/coba)**.
+> Panduan interaktif dengan centang otomatis per langkah: **[bagipanen.ai.id/coba](https://bagipanen.ai.id/coba)**.
 >
-> **Tanpa MetaMask?** Buka **[/masuk](https://bagipanen.vercel.app/masuk)** → *Coba tanpa dompet* dan pilih peran **Investor**, **Petani**, atau **Koperasi** (akun demo testnet), atau **Admin** (lihat saja). Alur yang bisa dicoba penuh: sebagai Petani kirim foto ke *Proyek demo juri #1* → agen AI di cloud menilainya ±1 menit → sebagai Koperasi konfirmasi sampai dana tahap cair. Kunci akun demo hanya ada di server (`/api/demo-tx` menandatangani transaksi ke kontrak BagiPanen saja); di BagiPanen sungguhan setiap orang masuk dengan dompetnya sendiri.
+> **Tanpa MetaMask?** Buka **[/masuk](https://bagipanen.ai.id/masuk)** → *Coba tanpa dompet* dan pilih peran **Investor**, **Petani**, atau **Koperasi** (akun demo testnet), atau **Admin** (lihat saja). Alur yang bisa dicoba penuh: sebagai Petani kirim foto ke *Proyek demo juri #1* → agen AI di cloud menilainya ±1 menit → sebagai Koperasi konfirmasi sampai dana tahap cair. Kunci akun demo hanya ada di server (`/api/demo-tx` menandatangani transaksi ke kontrak BagiPanen saja); di BagiPanen sungguhan setiap orang masuk dengan dompetnya sendiri.
 
-1. Buka **[bagipanen.vercel.app](https://bagipanen.vercel.app)**, klik **Hubungkan dompet**, lalu pilih MetaMask. Kalau diminta pindah jaringan, setujui pindah ke **BSC Testnet** (chain 97). Di HP, buka tautannya dari browser di dalam aplikasi MetaMask.
+1. Buka **[bagipanen.ai.id](https://bagipanen.ai.id)**, klik **Hubungkan dompet**, lalu pilih MetaMask. Kalau diminta pindah jaringan, setujui pindah ke **BSC Testnet** (chain 97). Di HP, buka tautannya dari browser di dalam aplikasi MetaMask.
 2. Ambil tBNB gratis dari [faucet QuickNode](https://faucet.quicknode.com/binance-smart-chain/bnb-testnet) atau [faucet BNB Chain](https://www.bnbchain.org/en/testnet-faucet). Faucet BNB Chain mensyaratkan saldo BNB mainnet. 0,005 tBNB sudah cukup untuk puluhan transaksi.
 3. Klik **Minta mUSDT** di header untuk mendapat 1.000 mUSDT.
 4. Pilih proyek berstatus **Cari dana** di beranda, misalnya **"Bawang merah musim kemarau di Rejoso, Nganjuk"** atau **"Kentang dataran tinggi di Berastagi, Karo"** (keduanya terbuka sampai 17 November 2026). Danai lewat dua langkah, *Izinkan mUSDT → Danai*. Token porsi (BPS) langsung muncul di dashboard.
 
 Yang bisa dilihat tanpa wallet:
 
-- **Proyek selesai** — [Padi Sidrap](https://bagipanen.vercel.app/campaign/0xd2cF6F942c33be09CEd219AC8413653935A52219) dan [Jagung Tanah Laut](https://bagipanen.vercel.app/campaign/0xE9F65054880f9b63c06736030c99f8D2FdE1722E): timeline tiga tahap dengan foto bukti dan alasan putusan Gemini, nota panen, bagi hasil, klaim investor, serta riwayat transaksi dengan tautan BscScan.
-- **Gagal panen** — [Padi Demak](https://bagipanen.vercel.app/campaign/0x0f31dCAFb0770788a05CA2820D3Fe07B2690Eb47): tahap Tanam cair, lalu admin menandai gagal panen. Sisa dana 540 mUSDT + kompensasi dana cadangan 30 mUSDT dibagi ke investor sesuai porsi.
-- **Gagal pendanaan** — [Kentang Dieng](https://bagipanen.vercel.app/campaign/0x2e67FB4A9349a73F5a82bcb5751ddf370f5891F9): target tidak tercapai sampai tenggat, investor refund 100%.
-- **Rapor Petani:** klik nama petani di halaman proyek, misalnya [Pak Andi Baso](https://bagipanen.vercel.app/petani/0x7aE6ae33d47b40b9d7afd5DC23c98af3b40DcB73) (Sidrap) atau [Pak Kasmuri](https://bagipanen.vercel.app/petani/0x063B8Bb28af8183803b09Dd28a2c04cb8183DaD7) (Demak, tercatat gagal panen).
+- **Proyek selesai** — [Padi Sidrap](https://bagipanen.ai.id/campaign/0xd2cF6F942c33be09CEd219AC8413653935A52219) dan [Jagung Tanah Laut](https://bagipanen.ai.id/campaign/0xE9F65054880f9b63c06736030c99f8D2FdE1722E): timeline tiga tahap dengan foto bukti dan alasan putusan Gemini, nota panen, bagi hasil, klaim investor, serta riwayat transaksi dengan tautan BscScan.
+- **Gagal panen** — [Padi Demak](https://bagipanen.ai.id/campaign/0x0f31dCAFb0770788a05CA2820D3Fe07B2690Eb47): tahap Tanam cair, lalu admin menandai gagal panen. Sisa dana 540 mUSDT + kompensasi dana cadangan 30 mUSDT dibagi ke investor sesuai porsi.
+- **Gagal pendanaan** — [Kentang Dieng](https://bagipanen.ai.id/campaign/0x2e67FB4A9349a73F5a82bcb5751ddf370f5891F9): target tidak tercapai sampai tenggat, investor refund 100%.
+- **Rapor Petani:** klik nama petani di halaman proyek, misalnya [Pak Andi Baso](https://bagipanen.ai.id/petani/0x7aE6ae33d47b40b9d7afd5DC23c98af3b40DcB73) (Sidrap) atau [Pak Kasmuri](https://bagipanen.ai.id/petani/0x063B8Bb28af8183803b09Dd28a2c04cb8183DaD7) (Demak, tercatat gagal panen).
 - **Agen AI** (`/agent`): identitas onchain, **reputasi di ERC-8004 ReputationRegistry** (persentase kesepakatan koperasi dengan putusan agen), isi agent card, statistik, dan 10 putusan terakhir. Log kerjanya di [GitHub Actions](https://github.com/MrPrinceAli/bagipanen/actions/workflows/agent.yml).
-- **Penolakan oleh agen** (proyek uji coba awal di Garut, tidak tampil di beranda): [foto jagung ditolak Gemini lalu diunggah ulang](https://bagipanen.vercel.app/campaign/0xa13f0bB50045F5e8cA1054b9AeF070CD9D9c58bE) dan [foto yang sama dipakai ulang → ditolak sebagai duplikat](https://bagipanen.vercel.app/campaign/0xB0C1d27dd190d3d95327676f689E06D18930cb75).
+- **Penolakan oleh agen** (proyek uji coba awal di Garut, tidak tampil di beranda): [foto jagung ditolak Gemini lalu diunggah ulang](https://bagipanen.ai.id/campaign/0xa13f0bB50045F5e8cA1054b9AeF070CD9D9c58bE) dan [foto yang sama dipakai ulang → ditolak sebagai duplikat](https://bagipanen.ai.id/campaign/0xB0C1d27dd190d3d95327676f689E06D18930cb75).
 
 Peran Petani, Koperasi, dan Admin terikat ke wallet demo kami. Alurnya ditunjukkan di video demo dan bisa dicoba penuh di [mode lokal](#-menjalankan-di-lokal) tanpa akun apa pun.
 
@@ -394,4 +398,4 @@ Foto demo berasal dari Wikimedia Commons; sumber dan lisensinya tercatat di [doc
 
 Versi yang dirilis sebelum 21 Oktober 2026 tetap berlisensi MIT.
 
-<div align="center"><sub>Dibuat dengan 💛 untuk petani Indonesia · <a href="https://bagipanen.vercel.app">bagipanen.vercel.app</a></sub></div>
+<div align="center"><sub>Dibuat dengan 💛 untuk petani Indonesia · <a href="https://bagipanen.ai.id">bagipanen.ai.id</a></sub></div>
